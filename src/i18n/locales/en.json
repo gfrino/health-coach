@@ -1416,30 +1416,56 @@
         "activity": "Your heart rate rose a lot: maybe you were active. This meal is left out of the overall analysis."
       },
       "note": "Before = average from 1 hour to 5 minutes before; after = average from 30 minutes to 2 hours after. Calculated on your phone only.",
-      "summaryTitle": "Meals and heart rate (last 30 days)",
-      "summaryNoData": "No meals with heart rate data yet. Log meals at the right time and wear your watch: the comparison will show up here.",
-      "summaryAvg_one": "{{count}} meal analyzed: after eating, your heart rate changes by {{delta}} bpm on average.",
-      "summaryAvg_other": "{{count}} meals analyzed: after eating, your heart rate changes by {{delta}} bpm on average.",
-      "summaryHrv": "HRV after meals: {{delta}} ms on average.",
       "needMore": "To see whether carbs, sugar or calories make a difference, at least {{min}} analyzed meals are needed (now {{count}}).",
       "nutrients": {
         "carbs": "carbs",
         "sugar": "sugar",
         "calories": "calories"
       },
-      "corr": {
-        "hr": {
-          "up": "More {{nutrient}}, bigger heart rate rise after the meal (r = {{r}}, clear link).",
-          "down": "More {{nutrient}}, smaller heart rate rise after the meal (r = {{r}}, clear link)."
-        },
-        "hrv": {
-          "up": "More {{nutrient}}, higher HRV after the meal (r = {{r}}, clear link).",
-          "down": "More {{nutrient}}, lower HRV after the meal (r = {{r}}, clear link)."
-        },
-        "unclear": "{{nutrient}}: no clear link with heart rate (r = {{r}})."
-      },
       "summaryNote": "A link doesn't prove a cause: sleep, coffee, stress and movement matter too. This is not a medical assessment. Everything is calculated on your phone; export creates a file that you share yourself.",
-      "export": "Export data (CSV)"
+      "export": "Export data (CSV)",
+      "summaryTitle": "Heart and meals",
+      "summarySub_one": "Last 30 days · {{count}} meal analyzed",
+      "summarySub_other": "Last 30 days · {{count}} meals analyzed",
+      "headline": {
+        "few": "More meals with heart rate data are needed: log meals at the right time and wear your watch (at least {{min}} for comparisons).",
+        "link_up": "The more {{nutrient}} you eat, the more your heart rate rises after the meal.",
+        "link_down": "The more {{nutrient}} you eat, the less your heart rate rises after the meal.",
+        "late_up": "After a late dinner, your resting heart rate the next day is {{diff}} bpm higher.",
+        "late_down": "After a late dinner, your resting heart rate the next day is {{diff}} bpm lower.",
+        "meal": "The meal that raises your heart rate the most is {{meal}}: {{delta}} bpm on average.",
+        "stable": "Your heart rate stays steady after meals ({{delta}} bpm on average): a good sign.",
+        "rise": "After eating, your heart rate changes by {{delta}} bpm on average."
+      },
+      "tileHr": "Heart rate after meals",
+      "tileHrv": "HRV after meals",
+      "tileHint": "Average of analyzed meals: 30 minutes to 2 hours after, compared with the hour before.",
+      "byMealTitle": "By meal",
+      "byMealHint": "Average heart rate change after eating",
+      "driversTitle": "What makes a difference",
+      "driversHint": "Link between how much you eat and your body's response (the light band is the uncertainty range)",
+      "target": {
+        "hr": "Heart rate",
+        "hrv": "HRV"
+      },
+      "strength": {
+        "none": "no link",
+        "weak": "weak link",
+        "moderate": "moderate link",
+        "strong": "strong link"
+      },
+      "clear": "CLEAR",
+      "direction": {
+        "hr_up": "More {{nutrient}}, bigger heart rate rise.",
+        "hr_down": "More {{nutrient}}, smaller heart rate rise.",
+        "hrv_up": "More {{nutrient}}, higher HRV after the meal.",
+        "hrv_down": "More {{nutrient}}, lower HRV after the meal."
+      },
+      "lateTitle": "Late dinners (after 9 pm)",
+      "lateBody_up": "The next day your resting heart rate is {{diff}} bpm higher than after earlier dinners ({{late}} late evenings, {{early}} regular).",
+      "lateBody_down": "The next day your resting heart rate is {{diff}} bpm lower than after earlier dinners ({{late}} late evenings, {{early}} regular).",
+      "lateNeed": "The comparison needs at least 4 evenings with dinner after 9 pm and 4 with dinner earlier, plus the next day's resting heart rate.",
+      "topTitle": "Meals with the biggest rise"
     }
   },
   "citations": {

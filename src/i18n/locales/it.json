@@ -1416,30 +1416,56 @@
         "activity": "Il battito è salito molto: forse c'è stata attività fisica. Questo pasto non entra nell'analisi complessiva."
       },
       "note": "Prima = media da 1 ora a 5 minuti prima; dopo = media da 30 minuti a 2 ore dopo. Calcolato solo sul telefono.",
-      "summaryTitle": "Pasti e battito (ultimi 30 giorni)",
-      "summaryNoData": "Nessun pasto con dati sul battito ancora. Registra i pasti all'ora giusta e indossa l'orologio: il confronto comparirà qui.",
-      "summaryAvg_one": "{{count}} pasto analizzato: dopo mangiato il battito cambia in media di {{delta}} bpm.",
-      "summaryAvg_other": "{{count}} pasti analizzati: dopo mangiato il battito cambia in media di {{delta}} bpm.",
-      "summaryHrv": "HRV dopo i pasti: in media {{delta}} ms.",
       "needMore": "Per capire se carboidrati, zuccheri o calorie fanno la differenza servono almeno {{min}} pasti analizzati (ora {{count}}).",
       "nutrients": {
         "carbs": "carboidrati",
         "sugar": "zuccheri",
         "calories": "calorie"
       },
-      "corr": {
-        "hr": {
-          "up": "Più {{nutrient}}, più sale il battito dopo il pasto (r = {{r}}, legame chiaro).",
-          "down": "Più {{nutrient}}, meno sale il battito dopo il pasto (r = {{r}}, legame chiaro)."
-        },
-        "hrv": {
-          "up": "Più {{nutrient}}, più alta l'HRV dopo il pasto (r = {{r}}, legame chiaro).",
-          "down": "Più {{nutrient}}, più bassa l'HRV dopo il pasto (r = {{r}}, legame chiaro)."
-        },
-        "unclear": "{{nutrient}}: nessun legame chiaro con il battito (r = {{r}})."
-      },
       "summaryNote": "Un legame non dimostra una causa: contano anche sonno, caffè, stress e movimento. Non è una valutazione medica. Tutto è calcolato sul telefono; l'esportazione crea un file che condividi tu.",
-      "export": "Esporta i dati (CSV)"
+      "export": "Esporta i dati (CSV)",
+      "summaryTitle": "Cuore e pasti",
+      "summarySub_one": "Ultimi 30 giorni · {{count}} pasto analizzato",
+      "summarySub_other": "Ultimi 30 giorni · {{count}} pasti analizzati",
+      "headline": {
+        "few": "Servono più pasti con i dati del battito: registra i pasti all'ora giusta e indossa l'orologio (almeno {{min}} per i confronti).",
+        "link_up": "Più {{nutrient}} mangi, più il battito sale dopo il pasto.",
+        "link_down": "Più {{nutrient}} mangi, meno il battito sale dopo il pasto.",
+        "late_up": "Dopo una cena tardiva, il giorno seguente il battito a riposo è più alto di {{diff}} bpm.",
+        "late_down": "Dopo una cena tardiva, il giorno seguente il battito a riposo è più basso di {{diff}} bpm.",
+        "meal": "Il pasto che alza di più il battito è la {{meal}}: in media {{delta}} bpm.",
+        "stable": "Il tuo battito resta stabile dopo i pasti ({{delta}} bpm in media): un buon segno.",
+        "rise": "Dopo mangiato il battito cambia in media di {{delta}} bpm."
+      },
+      "tileHr": "Battito dopo i pasti",
+      "tileHrv": "HRV dopo i pasti",
+      "tileHint": "Media dei pasti analizzati: da 30 minuti a 2 ore dopo, rispetto all'ora prima.",
+      "byMealTitle": "Per tipo di pasto",
+      "byMealHint": "Variazione media del battito dopo mangiato",
+      "driversTitle": "Cosa fa la differenza",
+      "driversHint": "Legame tra quanto mangi e la risposta del corpo (la fascia chiara è il margine di incertezza)",
+      "target": {
+        "hr": "Battito",
+        "hrv": "HRV"
+      },
+      "strength": {
+        "none": "nessun legame",
+        "weak": "legame debole",
+        "moderate": "legame moderato",
+        "strong": "legame forte"
+      },
+      "clear": "CHIARO",
+      "direction": {
+        "hr_up": "Più {{nutrient}}, più sale il battito.",
+        "hr_down": "Più {{nutrient}}, meno sale il battito.",
+        "hrv_up": "Più {{nutrient}}, più alta l'HRV dopo il pasto.",
+        "hrv_down": "Più {{nutrient}}, più bassa l'HRV dopo il pasto."
+      },
+      "lateTitle": "Cene tardive (dopo le 21)",
+      "lateBody_up": "Il giorno dopo il battito a riposo è più alto di {{diff}} bpm rispetto alle sere in cui ceni prima ({{late}} sere tardive, {{early}} normali).",
+      "lateBody_down": "Il giorno dopo il battito a riposo è più basso di {{diff}} bpm rispetto alle sere in cui ceni prima ({{late}} sere tardive, {{early}} normali).",
+      "lateNeed": "Per il confronto servono almeno 4 sere con cena dopo le 21 e 4 con cena prima, con il battito a riposo del giorno dopo.",
+      "topTitle": "Pasti con l'aumento maggiore"
     }
   },
   "citations": {

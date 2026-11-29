@@ -1416,30 +1416,56 @@
         "activity": "Dein Puls ist stark gestiegen, vielleicht warst du aktiv. Diese Mahlzeit fließt nicht in die Gesamtauswertung ein."
       },
       "note": "Vorher = Mittelwert von 1 Stunde bis 5 Minuten davor; nachher = Mittelwert von 30 Minuten bis 2 Stunden danach. Nur auf dem Telefon berechnet.",
-      "summaryTitle": "Mahlzeiten und Puls (letzte 30 Tage)",
-      "summaryNoData": "Noch keine Mahlzeiten mit Pulsdaten. Erfasse Mahlzeiten zur richtigen Uhrzeit und trage deine Uhr: Der Vergleich erscheint dann hier.",
-      "summaryAvg_one": "{{count}} Mahlzeit ausgewertet: Nach dem Essen ändert sich dein Puls im Schnitt um {{delta}} bpm.",
-      "summaryAvg_other": "{{count}} Mahlzeiten ausgewertet: Nach dem Essen ändert sich dein Puls im Schnitt um {{delta}} bpm.",
-      "summaryHrv": "HRV nach den Mahlzeiten: im Schnitt {{delta}} ms.",
       "needMore": "Um zu sehen, ob Kohlenhydrate, Zucker oder Kalorien einen Unterschied machen, braucht es mindestens {{min}} ausgewertete Mahlzeiten (jetzt {{count}}).",
       "nutrients": {
         "carbs": "Kohlenhydrate",
         "sugar": "Zucker",
         "calories": "Kalorien"
       },
-      "corr": {
-        "hr": {
-          "up": "Mehr {{nutrient}}, stärkerer Pulsanstieg nach der Mahlzeit (r = {{r}}, klarer Zusammenhang).",
-          "down": "Mehr {{nutrient}}, schwächerer Pulsanstieg nach der Mahlzeit (r = {{r}}, klarer Zusammenhang)."
-        },
-        "hrv": {
-          "up": "Mehr {{nutrient}}, höhere HRV nach der Mahlzeit (r = {{r}}, klarer Zusammenhang).",
-          "down": "Mehr {{nutrient}}, niedrigere HRV nach der Mahlzeit (r = {{r}}, klarer Zusammenhang)."
-        },
-        "unclear": "{{nutrient}}: kein klarer Zusammenhang mit dem Puls (r = {{r}})."
-      },
       "summaryNote": "Ein Zusammenhang beweist keine Ursache: Auch Schlaf, Kaffee, Stress und Bewegung spielen mit. Keine medizinische Beurteilung. Alles wird auf dem Telefon berechnet; der Export erstellt eine Datei, die du selbst teilst.",
-      "export": "Daten exportieren (CSV)"
+      "export": "Daten exportieren (CSV)",
+      "summaryTitle": "Herz und Mahlzeiten",
+      "summarySub_one": "Letzte 30 Tage · {{count}} Mahlzeit ausgewertet",
+      "summarySub_other": "Letzte 30 Tage · {{count}} Mahlzeiten ausgewertet",
+      "headline": {
+        "few": "Es braucht mehr Mahlzeiten mit Pulsdaten: Erfasse Mahlzeiten zur richtigen Uhrzeit und trage deine Uhr (mindestens {{min}} für Vergleiche).",
+        "link_up": "Je mehr {{nutrient}} du isst, desto stärker steigt dein Puls nach der Mahlzeit.",
+        "link_down": "Je mehr {{nutrient}} du isst, desto weniger steigt dein Puls nach der Mahlzeit.",
+        "late_up": "Nach einem späten Abendessen ist dein Ruhepuls am nächsten Tag um {{diff}} bpm höher.",
+        "late_down": "Nach einem späten Abendessen ist dein Ruhepuls am nächsten Tag um {{diff}} bpm niedriger.",
+        "meal": "Die Mahlzeit, die deinen Puls am stärksten erhöht: {{meal}}, im Schnitt {{delta}} bpm.",
+        "stable": "Dein Puls bleibt nach den Mahlzeiten stabil (im Schnitt {{delta}} bpm): ein gutes Zeichen.",
+        "rise": "Nach dem Essen ändert sich dein Puls im Schnitt um {{delta}} bpm."
+      },
+      "tileHr": "Puls nach dem Essen",
+      "tileHrv": "HRV nach dem Essen",
+      "tileHint": "Mittelwert der ausgewerteten Mahlzeiten: 30 Minuten bis 2 Stunden danach, verglichen mit der Stunde davor.",
+      "byMealTitle": "Nach Mahlzeit",
+      "byMealHint": "Durchschnittliche Pulsänderung nach dem Essen",
+      "driversTitle": "Was den Unterschied macht",
+      "driversHint": "Zusammenhang zwischen Essmenge und Reaktion des Körpers (das helle Band ist der Unsicherheitsbereich)",
+      "target": {
+        "hr": "Puls",
+        "hrv": "HRV"
+      },
+      "strength": {
+        "none": "kein Zusammenhang",
+        "weak": "schwacher Zusammenhang",
+        "moderate": "mittlerer Zusammenhang",
+        "strong": "starker Zusammenhang"
+      },
+      "clear": "KLAR",
+      "direction": {
+        "hr_up": "Mehr {{nutrient}}, stärkerer Pulsanstieg.",
+        "hr_down": "Mehr {{nutrient}}, schwächerer Pulsanstieg.",
+        "hrv_up": "Mehr {{nutrient}}, höhere HRV nach der Mahlzeit.",
+        "hrv_down": "Mehr {{nutrient}}, niedrigere HRV nach der Mahlzeit."
+      },
+      "lateTitle": "Spätes Abendessen (nach 21 Uhr)",
+      "lateBody_up": "Am nächsten Tag ist dein Ruhepuls um {{diff}} bpm höher als nach früherem Abendessen ({{late}} späte Abende, {{early}} normale).",
+      "lateBody_down": "Am nächsten Tag ist dein Ruhepuls um {{diff}} bpm niedriger als nach früherem Abendessen ({{late}} späte Abende, {{early}} normale).",
+      "lateNeed": "Für den Vergleich braucht es mindestens 4 Abende mit Essen nach 21 Uhr und 4 mit früherem Essen, dazu den Ruhepuls am nächsten Tag.",
+      "topTitle": "Mahlzeiten mit dem stärksten Anstieg"
     }
   },
   "citations": {

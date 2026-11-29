@@ -9,6 +9,11 @@ import { atTime, timeOf } from '../days';
 
 import {
   analyzeHeartMeals,
+  byMealType,
+  headlineOf,
+  lateMealEffect,
+  strengthOf,
+  topRises,
   groupMeals,
   heartMealsCsv,
   mealResponse,
@@ -160,5 +165,71 @@ describe('ora del pasto', () => {
     const at = atTime('2026-11-20', '13:45');
     expect(timeOf(at)).toBe('13:45');
     expect(new Date(at).getDate()).toBe(20);
+  });
+});
+
+describe('analisi profonde', () => {
+  const day = 24 * 60 * MIN;
+  it('forza della correlazione', () => {
+    expect(strengthOf(0.1)).toBe('none');
+    expect(strengthOf(-0.3)).toBe('weak');
+    expect(strengthOf(0.5)).toBe('moderate');
+    expect(strengthOf(-0.8)).toBe('strong');
+    expect(strengthOf(null)).toBe('none');
+  });
+
+  it("per tipo di pasto e pasti con l'aumento maggiore", () => {
+    const entries: FoodEntry[] = [];
+    let hr: Sample[] = [];
+    for (let i = 0; i < 4; i++) {
+      const lunch = T0 + i * day;
+      const dinner = lunch + 7 * 60 * MIN;
+      entries.push(
+        entry(`l${i}`, lunch, { meal: 'lunch' }),
+        entry(`d${i}`, dinner, { meal: 'dinner' }),
+      );
+      hr = hr.concat(hrAround(lunch, 64, 66), hrAround(dinner, 64, 72));
+    }
+    const a = analyzeHeartMeals(entries, hr, []);
+    const meals = byMealType(a.responses);
+    expect(meals.map((m) => [m.meal, m.avgHrDelta])).toEqual([
+      ['lunch', 2],
+      ['dinner', 8],
+    ]);
+    expect(topRises(a.responses, 2).every((r) => r.event.meal === 'dinner')).toBe(true);
+    expect(headlineOf(a, meals, null)).toEqual({
+      key: 'meal',
+      params: { meal: 'dinner', delta: 8 },
+    });
+  });
+
+  it('cene tardive e battito a riposo del giorno dopo', () => {
+    const entries: FoodEntry[] = [];
+    const rhr: { day: string; value: number }[] = [];
+    const base = new Date('2026-11-01T12:00:00').getTime();
+    for (let i = 0; i < 10; i++) {
+      const late = i % 2 === 0;
+      const d = new Date(base + i * day);
+      d.setHours(late ? 21 : 19, 30, 0, 0);
+      entries.push(entry(`e${i}`, d.getTime()));
+      const next = new Date(base + (i + 1) * day);
+      const key = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+      rhr.push({ day: key, value: late ? 62 : 58 });
+    }
+    const eff = lateMealEffect(entries, rhr)!;
+    expect(eff).toMatchObject({ lateDays: 5, earlyDays: 5, lateRhr: 62, earlyRhr: 58, diff: 4 });
+    expect(lateMealEffect(entries.slice(0, 4), rhr)).toBeNull();
+  });
+
+  it('frase principale: pochi dati, stabile', () => {
+    const empty = analyzeHeartMeals([], [], []);
+    expect(headlineOf(empty, [], null).key).toBe('few');
+    const entries = [0, 1, 2].map((i) => entry(`m${i}`, T0 + i * day));
+    const hr = entries.flatMap((e) => hrAround(e.eatenAt, 64, 65));
+    const a = analyzeHeartMeals(entries, hr, []);
+    expect(headlineOf(a, byMealType(a.responses), null)).toEqual({
+      key: 'stable',
+      params: { delta: 1 },
+    });
   });
 });

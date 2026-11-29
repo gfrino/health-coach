@@ -272,3 +272,121 @@ export function heartMealsCsv(events: MealEvent[], hr: Sample[], hrv: Sample[]):
   }
   return rows.join('\n');
 }
+
+// ── Analisi più profonde per la scheda "Cuore e pasti" ───────────────────────
+
+export type Strength = 'none' | 'weak' | 'moderate' | 'strong';
+
+/** Forza di una correlazione, a parole (|r| < 0,2 nessuna; < 0,4 debole; < 0,6 moderata). */
+export function strengthOf(r: number | null): Strength {
+  const a = Math.abs(r ?? 0);
+  return a < 0.2 ? 'none' : a < 0.4 ? 'weak' : a < 0.6 ? 'moderate' : 'strong';
+}
+
+const MEAL_ORDER: FoodEntry['meal'][] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+export interface MealTypeResponse {
+  meal: FoodEntry['meal'];
+  n: number;
+  avgHrDelta: number;
+}
+
+/** Variazione media del battito per tipo di pasto (solo i pasti analizzati). */
+export function byMealType(responses: MealResponse[]): MealTypeResponse[] {
+  return MEAL_ORDER.flatMap((meal) => {
+    const deltas = responses
+      .filter((r) => r.skip == null && r.event.meal === meal && r.hrDelta != null)
+      .map((r) => r.hrDelta!);
+    if (!deltas.length) return [];
+    return [{ meal, n: deltas.length, avgHrDelta: round1(mean(deltas))! }];
+  });
+}
+
+/** I pasti dopo cui il battito è salito di più. */
+export function topRises(responses: MealResponse[], k = 3): MealResponse[] {
+  return responses
+    .filter((r) => r.skip == null && (r.hrDelta ?? 0) > 0)
+    .sort((a, b) => (b.hrDelta ?? 0) - (a.hrDelta ?? 0))
+    .slice(0, k);
+}
+
+export interface LateMealEffect {
+  lateDays: number;
+  earlyDays: number;
+  lateRhr: number;
+  earlyRhr: number;
+  /** Battito a riposo del giorno dopo: sere con cena tardiva − sere normali (bpm). */
+  diff: number;
+}
+
+const dayKey = (ms: number) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const nextDay = (day: string) => {
+  const d = new Date(`${day}T12:00:00`);
+  d.setDate(d.getDate() + 1);
+  return dayKey(d.getTime());
+};
+
+/**
+ * Cene tardive: l'ultimo pasto del giorno dopo le `lateHour` cambia il battito a riposo del
+ * giorno dopo? Servono almeno `minDays` sere per gruppo, altrimenti null.
+ */
+export function lateMealEffect(
+  entries: FoodEntry[],
+  restingDaily: { day: string; value: number }[],
+  lateHour = 21,
+  minDays = 4,
+): LateMealEffect | null {
+  const lastByDay = new Map<string, number>();
+  for (const e of entries) {
+    const day = dayKey(e.eatenAt);
+    lastByDay.set(day, Math.max(lastByDay.get(day) ?? 0, e.eatenAt));
+  }
+  const rhr = new Map(restingDaily.map((d) => [d.day, d.value]));
+  const late: number[] = [];
+  const early: number[] = [];
+  for (const [day, last] of lastByDay) {
+    const next = rhr.get(nextDay(day));
+    if (next == null) continue;
+    (new Date(last).getHours() >= lateHour ? late : early).push(next);
+  }
+  if (late.length < minDays || early.length < minDays) return null;
+  const lateRhr = round1(mean(late))!;
+  const earlyRhr = round1(mean(early))!;
+  return {
+    lateDays: late.length,
+    earlyDays: early.length,
+    lateRhr,
+    earlyRhr,
+    diff: round1(lateRhr - earlyRhr)!,
+  };
+}
+
+export interface Headline {
+  key: 'few' | 'link' | 'late' | 'meal' | 'stable' | 'rise';
+  params: Record<string, string | number>;
+}
+
+/** La frase in cima alla scheda: il risultato più importante, in ordine di solidità. */
+export function headlineOf(
+  a: HeartMealAnalysis,
+  meals: MealTypeResponse[],
+  late: LateMealEffect | null,
+): Headline {
+  if (a.used < 3) return { key: 'few', params: { count: a.used } };
+  const clear = a.correlations.find((c) => c.target === 'hr' && c.confidence === 'clear');
+  if (clear)
+    return {
+      key: 'link',
+      params: { nutrient: clear.nutrient, dir: (clear.r ?? 0) > 0 ? 'up' : 'down' },
+    };
+  if (late && Math.abs(late.diff) >= 2)
+    return { key: 'late', params: { diff: late.diff, dir: late.diff > 0 ? 'up' : 'down' } };
+  const top = meals.filter((m) => m.n >= 3).sort((x, y) => y.avgHrDelta - x.avgHrDelta)[0];
+  if (top && top.avgHrDelta >= 3)
+    return { key: 'meal', params: { meal: top.meal, delta: top.avgHrDelta } };
+  const delta = a.avgHrDelta ?? 0;
+  return { key: Math.abs(delta) < 3 ? 'stable' : 'rise', params: { delta } };
+}

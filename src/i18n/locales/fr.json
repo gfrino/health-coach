@@ -1416,30 +1416,56 @@
         "activity": "Votre rythme cardiaque a beaucoup augmenté : peut-être une activité physique. Ce repas n'entre pas dans l'analyse globale."
       },
       "note": "Avant = moyenne de 1 heure à 5 minutes avant ; après = moyenne de 30 minutes à 2 heures après. Calculé uniquement sur le téléphone.",
-      "summaryTitle": "Repas et rythme cardiaque (30 derniers jours)",
-      "summaryNoData": "Pas encore de repas avec des données cardiaques. Enregistrez vos repas à la bonne heure et portez votre montre : la comparaison apparaîtra ici.",
-      "summaryAvg_one": "{{count}} repas analysé : après avoir mangé, votre rythme cardiaque varie en moyenne de {{delta}} bpm.",
-      "summaryAvg_other": "{{count}} repas analysés : après avoir mangé, votre rythme cardiaque varie en moyenne de {{delta}} bpm.",
-      "summaryHrv": "VFC après les repas : {{delta}} ms en moyenne.",
       "needMore": "Pour savoir si les glucides, les sucres ou les calories font une différence, il faut au moins {{min}} repas analysés (actuellement {{count}}).",
       "nutrients": {
         "carbs": "glucides",
         "sugar": "sucres",
         "calories": "calories"
       },
-      "corr": {
-        "hr": {
-          "up": "Plus de {{nutrient}}, plus le rythme cardiaque monte après le repas (r = {{r}}, lien net).",
-          "down": "Plus de {{nutrient}}, moins le rythme cardiaque monte après le repas (r = {{r}}, lien net)."
-        },
-        "hrv": {
-          "up": "Plus de {{nutrient}}, VFC plus élevée après le repas (r = {{r}}, lien net).",
-          "down": "Plus de {{nutrient}}, VFC plus basse après le repas (r = {{r}}, lien net)."
-        },
-        "unclear": "{{nutrient}} : pas de lien net avec le rythme cardiaque (r = {{r}})."
-      },
       "summaryNote": "Un lien ne prouve pas une cause : le sommeil, le café, le stress et le mouvement comptent aussi. Ce n'est pas une évaluation médicale. Tout est calculé sur le téléphone ; l'export crée un fichier que vous partagez vous-même.",
-      "export": "Exporter les données (CSV)"
+      "export": "Exporter les données (CSV)",
+      "summaryTitle": "Cœur et repas",
+      "summarySub_one": "30 derniers jours · {{count}} repas analysé",
+      "summarySub_other": "30 derniers jours · {{count}} repas analysés",
+      "headline": {
+        "few": "Il faut plus de repas avec des données cardiaques : enregistrez vos repas à la bonne heure et portez votre montre (au moins {{min}} pour les comparaisons).",
+        "link_up": "Plus vous mangez de {{nutrient}}, plus votre rythme cardiaque monte après le repas.",
+        "link_down": "Plus vous mangez de {{nutrient}}, moins votre rythme cardiaque monte après le repas.",
+        "late_up": "Après un dîner tardif, votre fréquence au repos le lendemain est plus élevée de {{diff}} bpm.",
+        "late_down": "Après un dîner tardif, votre fréquence au repos le lendemain est plus basse de {{diff}} bpm.",
+        "meal": "Le repas qui fait le plus monter votre rythme cardiaque : {{meal}}, {{delta}} bpm en moyenne.",
+        "stable": "Votre rythme cardiaque reste stable après les repas ({{delta}} bpm en moyenne) : bon signe.",
+        "rise": "Après avoir mangé, votre rythme cardiaque varie en moyenne de {{delta}} bpm."
+      },
+      "tileHr": "Rythme après les repas",
+      "tileHrv": "VFC après les repas",
+      "tileHint": "Moyenne des repas analysés : de 30 minutes à 2 heures après, par rapport à l'heure précédente.",
+      "byMealTitle": "Par repas",
+      "byMealHint": "Variation moyenne du rythme cardiaque après avoir mangé",
+      "driversTitle": "Ce qui fait la différence",
+      "driversHint": "Lien entre ce que vous mangez et la réponse du corps (la bande claire est la marge d'incertitude)",
+      "target": {
+        "hr": "Rythme",
+        "hrv": "VFC"
+      },
+      "strength": {
+        "none": "aucun lien",
+        "weak": "lien faible",
+        "moderate": "lien modéré",
+        "strong": "lien fort"
+      },
+      "clear": "NET",
+      "direction": {
+        "hr_up": "Plus de {{nutrient}}, plus le rythme monte.",
+        "hr_down": "Plus de {{nutrient}}, moins le rythme monte.",
+        "hrv_up": "Plus de {{nutrient}}, VFC plus élevée après le repas.",
+        "hrv_down": "Plus de {{nutrient}}, VFC plus basse après le repas."
+      },
+      "lateTitle": "Dîners tardifs (après 21 h)",
+      "lateBody_up": "Le lendemain, votre fréquence au repos est plus élevée de {{diff}} bpm qu'après un dîner plus tôt ({{late}} soirs tardifs, {{early}} normaux).",
+      "lateBody_down": "Le lendemain, votre fréquence au repos est plus basse de {{diff}} bpm qu'après un dîner plus tôt ({{late}} soirs tardifs, {{early}} normaux).",
+      "lateNeed": "La comparaison demande au moins 4 soirs avec un dîner après 21 h et 4 avec un dîner plus tôt, avec la fréquence au repos du lendemain.",
+      "topTitle": "Repas avec la plus forte hausse"
     }
   },
   "citations": {

@@ -20,6 +20,7 @@ export const icons = {
   sleep: { ios: 'bed.double.fill', android: 'bedtime' },
   heart: { ios: 'heart.fill', android: 'favorite' },
   waveform: { ios: 'waveform.path.ecg', android: 'monitor_heart' },
+  share: { ios: 'square.and.arrow.up', android: 'ios_share' },
   scale: { ios: 'scalemass.fill', android: 'monitor_weight' },
   lungs: { ios: 'lungs.fill', android: 'air' },
   workout: { ios: 'figure.run', android: 'directions_run' },
