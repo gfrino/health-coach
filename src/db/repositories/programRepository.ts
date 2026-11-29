@@ -479,6 +479,18 @@ export async function saveCheckin(
   );
 }
 
+/** Testi brevi dei check-in recenti (riassunto o notifica scritta dall'AI), dal più recente. */
+export async function recentCheckinSummaries(
+  db: Db,
+  sinceMs: number,
+): Promise<{ id: string; summary: string; createdAt: number }[]> {
+  const rows = await db.getAllAsync<{ id: string; summary: string | null; created_at: number }>(
+    'SELECT id, summary, created_at FROM daily_checkins WHERE created_at >= ? AND summary IS NOT NULL ORDER BY created_at DESC',
+    [sinceMs],
+  );
+  return rows.map((r) => ({ id: r.id, summary: r.summary!, createdAt: r.created_at }));
+}
+
 /** Testo degli ultimi check-in del coach (per non ripetere gli stessi consigli). */
 export async function recentCheckinTexts(
   db: Db,

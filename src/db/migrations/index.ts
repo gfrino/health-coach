@@ -10,6 +10,7 @@ import { migration009 } from './009_program_schedule';
 import { migration010 } from './010_weight_goal';
 import { migration011 } from './011_food_extras';
 import { migration012 } from './012_profile_photo';
+import { migration013 } from './013_notification_text';
 import type { Migration } from './types';
 
 /**
@@ -30,6 +31,7 @@ export const migrations: readonly Migration[] = [
   migration010,
   migration011,
   migration012,
+  migration013,
 ];
 
 export type { Migration } from './types';

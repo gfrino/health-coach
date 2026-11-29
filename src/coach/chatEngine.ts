@@ -537,10 +537,12 @@ export async function completeOnce(
   settings: AppSettings,
   instruction: string,
   signal?: AbortSignal,
+  options: { refresh?: boolean } = {},
 ): Promise<string> {
   const db = await getDb();
   const { provider, model, apiKey } = await resolveAI(settings);
-  await refreshHealthData();
+  // Le notifiche arrivano subito dopo una sincronizzazione: lì non serve rifarla.
+  if (options.refresh !== false) await refreshHealthData();
   const system = await buildSystemPrompt(db, settings, new Date());
   const result = await provider.sendMessage(
     { system, fallbackSystem: appleFallback(db, settings) },
