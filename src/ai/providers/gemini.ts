@@ -195,11 +195,23 @@ function versionOf(id: string): number {
   return m?.[1] ? parseFloat(m[1]) : 0;
 }
 
+/**
+ * Livello di ragionamento per la chat. Le risposte veloci usano sempre 'low'. I modelli Flash 3.x
+ * di default ragionano a lungo a ogni giro di strumenti e la risposta arrivava dopo molto tempo:
+ * in chat usiamo 'low'. Pro e modelli 2.x restano al default (2.x non accetta thinkingLevel).
+ */
+export function chatThinkingLevel(model: string, quick?: boolean): 'low' | null {
+  if (quick) return 'low';
+  const id = model.replace(/^models\//, '');
+  return versionOf(id) >= 3 && /flash/.test(id) ? 'low' : null;
+}
+
 async function sendGemini(
   context: CoachContext,
   messages: ChatMessage[],
   options: SendOptions,
 ): Promise<SendResult> {
+  const thinking = chatThinkingLevel(options.model, options.quick);
   const res = await request(`${BASE}/${modelPath(options.model)}:streamGenerateContent?alt=sse`, {
     method: 'POST',
     headers: headers(options.apiKey),
@@ -210,7 +222,7 @@ async function sendGemini(
       tools: toGeminiTools(context.tools),
       generationConfig: {
         maxOutputTokens: options.maxOutputTokens ?? 16000,
-        ...(options.quick ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
+        ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
       },
     }),
   });
