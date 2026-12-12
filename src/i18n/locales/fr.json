@@ -559,7 +559,22 @@
     "pasted": "Clé trouvée dans le presse-papiers : vérification…",
     "pasteNothing": "Le presse-papiers ne contient pas de clé {{provider}}. Sur la page du fournisseur, touchez « Copy » à côté de la clé, puis revenez ici.",
     "errorDetail": "Détails : {{detail}}",
-    "unverified": "Clé enregistrée, mais {{provider}} n'a pas répondu au test : elle n'est pas encore confirmée. Réessayez dans un instant avec « Vérifier à nouveau »."
+    "unverified": "Clé enregistrée, mais {{provider}} n'a pas répondu au test : elle n'est pas encore confirmée. Réessayez dans un instant avec « Vérifier à nouveau ».",
+    "wizard": {
+      "yes": "Oui",
+      "no": "Non",
+      "useOnline": "Je préfère ChatGPT, Claude ou Gemini",
+      "noDeviceAI": "Ce téléphone n'a pas {{engine}} : réponds à deux questions et je t'aide à choisir.",
+      "apiTitle": "As-tu déjà du crédit API chez OpenAI, Anthropic ou Google ?",
+      "apiHint": "C'est un crédit prépayé sur la plateforme développeurs, distinct des abonnements ChatGPT Plus, Claude Pro ou Google AI Pro. Si tu ne sais pas ce que c'est, réponds Non.",
+      "googleTitle": "As-tu un compte Google ?",
+      "googleHint": "Avec Gemini, tu crées la clé en quelques étapes avec ton compte Google. En Suisse et dans l'UE, Google peut demander d'ajouter une carte : tu paies à l'usage, généralement quelques centimes par jour.",
+      "geminiNote": "Touche le bouton ci-dessous pour créer la clé avec ton compte Google, puis reviens dans l'app : nous la collons pour toi.",
+      "laterTitle": "Pas de problème",
+      "laterBody": "Tu peux utiliser AlbA sans IA : journal alimentaire, données de santé et graphiques fonctionnent. Connecte le coach quand tu veux depuis l'onglet IA.",
+      "restart": "Modifier mes réponses",
+      "skip": "Configurer l'IA plus tard"
+    }
   },
   "sources": {
     "title": "Connectez vos données",
@@ -775,7 +790,8 @@
     "dataSkipped": "Données de santé non connectées (vous pourrez le faire plus tard)",
     "welcome": "{{name}} vous écrit un message de bienvenue",
     "openChat": "Ouvrir le chat",
-    "welcomeFailed": "Vous pouvez quand même ouvrir le chat et écrire à votre coach."
+    "welcomeFailed": "Vous pouvez quand même ouvrir le chat et écrire à votre coach.",
+    "aiLater": "IA du coach pas encore connectée : à faire quand tu veux depuis l'onglet IA"
   },
   "chat": {
     "you": "Vous",

@@ -559,7 +559,22 @@
     "pasted": "Key found in the clipboard: verifying it…",
     "pasteNothing": "There's no {{provider}} key in the clipboard. On the provider's page tap \"Copy\" next to the key, then come back here.",
     "errorDetail": "Details: {{detail}}",
-    "unverified": "Key saved, but {{provider}} didn't answer the test, so it isn't confirmed yet. Try again shortly with \"Verify again\"."
+    "unverified": "Key saved, but {{provider}} didn't answer the test, so it isn't confirmed yet. Try again shortly with \"Verify again\".",
+    "wizard": {
+      "yes": "Yes",
+      "no": "No",
+      "useOnline": "I'd rather use ChatGPT, Claude or Gemini",
+      "noDeviceAI": "This phone doesn't have {{engine}}: answer two questions and I'll help you choose.",
+      "apiTitle": "Do you already have API credit with OpenAI, Anthropic or Google?",
+      "apiHint": "It's prepaid credit on the developer platform, separate from ChatGPT Plus, Claude Pro or Google AI Pro subscriptions. If you're not sure what it is, answer No.",
+      "googleTitle": "Do you have a Google account?",
+      "googleHint": "With Gemini you create the key in a few steps with your Google account. In Switzerland and the EU Google may ask you to add a card: you pay per use, usually a few cents a day.",
+      "geminiNote": "Tap the button below to create the key with your Google account, then come back to the app: we'll paste it for you.",
+      "laterTitle": "No problem",
+      "laterBody": "You can use AlbA without AI too: food diary, health data and charts all work. Connect the coach whenever you like from the AI tab.",
+      "restart": "Change my answers",
+      "skip": "Set up the AI later"
+    }
   },
   "sources": {
     "title": "Connect your data",
@@ -775,7 +790,8 @@
     "dataSkipped": "Health data not connected (you can do it later)",
     "welcome": "{{name}} is writing you a welcome message",
     "openChat": "Open the chat",
-    "welcomeFailed": "You can still open the chat and write to your coach."
+    "welcomeFailed": "You can still open the chat and write to your coach.",
+    "aiLater": "Coach AI not connected yet: do it anytime from the AI tab"
   },
   "chat": {
     "you": "You",

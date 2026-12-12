@@ -559,7 +559,22 @@
     "pasted": "Chiave trovata negli appunti: la verifico…",
     "pasteNothing": "Negli appunti non c'è una chiave {{provider}}. Sulla pagina del provider premi \"Copy\" accanto alla chiave, poi torna qui.",
     "errorDetail": "Dettagli: {{detail}}",
-    "unverified": "Chiave salvata, ma {{provider}} non ha risposto alla prova: non è ancora confermato che funzioni. Riprova tra poco con «Verifica di nuovo»."
+    "unverified": "Chiave salvata, ma {{provider}} non ha risposto alla prova: non è ancora confermato che funzioni. Riprova tra poco con «Verifica di nuovo».",
+    "wizard": {
+      "yes": "Sì",
+      "no": "No",
+      "useOnline": "Preferisco ChatGPT, Claude o Gemini",
+      "noDeviceAI": "Questo telefono non ha {{engine}}: rispondi a due domande e ti aiuto a scegliere.",
+      "apiTitle": "Hai già del credito API con OpenAI, Anthropic o Google?",
+      "apiHint": "È un credito prepagato sulla piattaforma per sviluppatori, separato dagli abbonamenti ChatGPT Plus, Claude Pro o Google AI Pro. Se non sai cos'è, rispondi No.",
+      "googleTitle": "Hai un account Google?",
+      "googleHint": "Con Gemini la chiave si crea in pochi passi con il tuo account Google. In Svizzera e nell'UE Google può chiedere di aggiungere una carta: si paga a consumo, di solito pochi centesimi al giorno.",
+      "geminiNote": "Tocca il pulsante qui sotto per creare la chiave con il tuo account Google, poi torna nell'app: la incolliamo noi.",
+      "laterTitle": "Nessun problema",
+      "laterBody": "Puoi usare AlbA anche senza AI: diario del cibo, dati di salute e grafici funzionano. Il coach lo colleghi quando vuoi dalla scheda AI.",
+      "restart": "Cambia le risposte",
+      "skip": "Configura l'AI più tardi"
+    }
   },
   "sources": {
     "title": "Collega i tuoi dati",
@@ -775,7 +790,8 @@
     "dataSkipped": "Dati di salute non collegati (puoi farlo in seguito)",
     "welcome": "{{name}} ti sta scrivendo un messaggio di benvenuto",
     "openChat": "Apri la chat",
-    "welcomeFailed": "Puoi comunque aprire la chat e scrivere al coach."
+    "welcomeFailed": "Puoi comunque aprire la chat e scrivere al coach.",
+    "aiLater": "Coach AI da collegare: lo fai quando vuoi dalla scheda AI"
   },
   "chat": {
     "you": "Tu",

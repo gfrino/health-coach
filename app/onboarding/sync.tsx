@@ -34,6 +34,11 @@ export default function SyncStep() {
       setPhase('data');
       if (settings.healthSourceConnectedAt !== null)
         await syncHealthData({ force: true, manual: true });
+      // AI non ancora collegata (scelto «più tardi»): niente benvenuto, la chat spiega come collegarla.
+      if (!settings.ai.provider || !settings.ai.model) {
+        setPhase('done');
+        return;
+      }
       setPhase('welcome');
       try {
         conversationId.current = await generateWelcome(settings, { onText: setPreview });
@@ -51,13 +56,16 @@ export default function SyncStep() {
     router.replace(conversationId.current ? `/coach?c=${conversationId.current}` : '/coach');
   };
 
+  const hasAI = !!settings.ai.provider && !!settings.ai.model;
   const steps: { key: Phase; label: string }[] = [
     { key: 'profile', label: t('sync.profile') },
     {
       key: 'data',
       label: settings.healthSourceConnectedAt ? t('sync.dataConnected') : t('sync.dataSkipped'),
     },
-    { key: 'welcome', label: t('sync.welcome', { name: settings.coach.name }) },
+    hasAI
+      ? { key: 'welcome', label: t('sync.welcome', { name: settings.coach.name }) }
+      : { key: 'welcome', label: t('sync.aiLater') },
   ];
   const order: Phase[] = ['profile', 'data', 'welcome', 'done'];
   const reached = (k: Phase) =>
@@ -82,7 +90,7 @@ export default function SyncStep() {
             key={s.key}
             style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center', minHeight: 32 }}
           >
-            {reached(s.key) ? (
+            {reached(s.key) && (hasAI || s.key !== 'welcome') ? (
               <Icon name="checkCircle" color={colors.success} />
             ) : phase === 'error' && s.key === 'welcome' ? (
               <Icon name="warning" color={colors.warning} />

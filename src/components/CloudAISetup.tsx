@@ -64,8 +64,11 @@ type Status =
 /** Servizi AI online (BYOK): provider → guida → chiave → modello → test. */
 export function CloudAISetup({
   onConnectedChange,
+  initialProvider,
 }: {
   onConnectedChange?: (connected: boolean) => void;
+  /** Servizio già scelto (es. dalle domande dell'onboarding): la guida si apre subito. */
+  initialProvider?: CloudAIProviderId;
 }) {
   const { t } = useTranslation();
   const aiErrorText = useAIErrorText();
@@ -74,7 +77,7 @@ export function CloudAISetup({
   const update = useSettingsStore((s) => s.update);
 
   const [provider, setProvider] = useState<CloudAIProviderId>(
-    ai.provider && ai.provider !== 'device' ? ai.provider : 'gemini',
+    initialProvider ?? (ai.provider && ai.provider !== 'device' ? ai.provider : 'gemini'),
   );
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [keyInput, setKeyInput] = useState('');
@@ -82,14 +85,16 @@ export function CloudAISetup({
   const [model, setModel] = useState<string | null>(ai.provider === provider ? ai.model : null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   /** La guida e la chiave compaiono solo dopo aver scelto un servizio (o se è già in uso). */
-  const [chosen, setChosen] = useState(!!ai.provider && ai.provider !== 'device');
+  const [chosen, setChosen] = useState(
+    !!initialProvider || (!!ai.provider && ai.provider !== 'device'),
+  );
 
   // Porta in vista il passo successivo: la guida dopo la scelta, la chiave al ritorno dal browser.
   const scrollIntoView = useScrollIntoView();
   const guideRef = useRef<View>(null);
   const keyRef = useRef<View>(null);
   const [scrollRequest, setScrollRequest] = useState<{ to: 'guide' | 'key'; n: number } | null>(
-    null,
+    initialProvider ? { to: 'guide', n: 0 } : null,
   );
   useEffect(() => {
     if (!scrollRequest) return;

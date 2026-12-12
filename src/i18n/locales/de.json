@@ -559,7 +559,22 @@
     "pasted": "Schlüssel in der Zwischenablage gefunden: wird geprüft…",
     "pasteNothing": "In der Zwischenablage ist kein {{provider}}-Schlüssel. Tippe auf der Seite des Anbieters neben dem Schlüssel auf „Copy“ und kehre hierher zurück.",
     "errorDetail": "Details: {{detail}}",
-    "unverified": "Schlüssel gespeichert, aber {{provider}} hat auf den Test nicht geantwortet: Er ist noch nicht bestätigt. Versuche es gleich mit «Erneut prüfen»."
+    "unverified": "Schlüssel gespeichert, aber {{provider}} hat auf den Test nicht geantwortet: Er ist noch nicht bestätigt. Versuche es gleich mit «Erneut prüfen».",
+    "wizard": {
+      "yes": "Ja",
+      "no": "Nein",
+      "useOnline": "Lieber ChatGPT, Claude oder Gemini",
+      "noDeviceAI": "Dieses Telefon hat kein {{engine}}: Beantworte zwei Fragen, und ich helfe dir bei der Wahl.",
+      "apiTitle": "Hast du bereits API-Guthaben bei OpenAI, Anthropic oder Google?",
+      "apiHint": "Das ist ein Prepaid-Guthaben auf der Entwicklerplattform, getrennt von Abos wie ChatGPT Plus, Claude Pro oder Google AI Pro. Wenn du nicht weisst, was das ist, antworte mit Nein.",
+      "googleTitle": "Hast du ein Google-Konto?",
+      "googleHint": "Bei Gemini erstellst du den Schlüssel in wenigen Schritten mit deinem Google-Konto. In der Schweiz und in der EU kann Google verlangen, eine Karte hinzuzufügen: Bezahlt wird nach Nutzung, meist wenige Rappen pro Tag.",
+      "geminiNote": "Tippe unten auf die Schaltfläche, um den Schlüssel mit deinem Google-Konto zu erstellen, und kehre dann in die App zurück: Wir fügen ihn für dich ein.",
+      "laterTitle": "Kein Problem",
+      "laterBody": "Du kannst AlbA auch ohne KI nutzen: Ernährungstagebuch, Gesundheitsdaten und Diagramme funktionieren. Den Coach verbindest du jederzeit im Tab KI.",
+      "restart": "Antworten ändern",
+      "skip": "KI später einrichten"
+    }
   },
   "sources": {
     "title": "Deine Daten verbinden",
@@ -775,7 +790,8 @@
     "dataSkipped": "Gesundheitsdaten nicht verbunden (du kannst das später tun)",
     "welcome": "{{name}} schreibt dir eine Willkommensnachricht",
     "openChat": "Chat öffnen",
-    "welcomeFailed": "Du kannst den Chat trotzdem öffnen und deinem Coach schreiben."
+    "welcomeFailed": "Du kannst den Chat trotzdem öffnen und deinem Coach schreiben.",
+    "aiLater": "Coach-KI noch nicht verbunden: jederzeit im Tab KI möglich"
   },
   "chat": {
     "you": "Du",
