@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 /**
  * KeyboardAvoidingView che calcola da solo l'offset: KeyboardAvoidingView confronta la
@@ -20,7 +20,8 @@ export function KeyboardAvoider({ children }: { children: ReactNode }) {
     });
   };
 
-  if (Platform.OS !== 'ios') return <View style={{ flex: 1 }}>{children}</View>;
+  // Anche su Android: con l'edge-to-edge (obbligatorio da Android 15 / SDK 54) la finestra non si
+  // ridimensiona più da sola e la tastiera copriva il campo di testo.
   return (
     <View ref={ref} style={{ flex: 1 }} onLayout={onLayout}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={offset}>

@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Pressable, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -54,7 +54,8 @@ export function OnboardingStep({
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Android edge-to-edge: la finestra non si ridimensiona più, serve il padding anche lì.
+      behavior="padding"
     >
       <Screen
         edges={['top', 'bottom']}

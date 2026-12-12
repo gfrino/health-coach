@@ -1,5 +1,10 @@
 import type { DocumentPart, ImagePart } from '@/ai/types';
 import { getDb, labReportRepository } from '@/db';
+import {
+  outOfRange,
+  type LabReport,
+  type LabResult,
+} from '@/db/repositories/labReportRepository';
 import type { MessageAttachment } from '@/db/repositories/conversationRepository';
 import { bytesToBase64 } from '@/lib/base64';
 
@@ -20,6 +25,36 @@ export interface AttachmentContent {
   texts: { name: string; text: string }[];
   /** File salvati ma non leggibili dal modello (formato o dimensione). */
   unreadable: string[];
+}
+
+/**
+ * Referto già letto (valori estratti): il testo con riassunto e valori basta per parlarne.
+ * Molto più veloce che reinviare foto o PDF a ogni giro di strumenti. null = va letto il file.
+ */
+export function extractedReportText(report: LabReport, results: LabResult[]): string | null {
+  const read = report.extractionStatus === 'extracted' || report.extractionStatus === 'confirmed';
+  if (!read || !results.length) return null;
+  const range = (r: LabResult) => {
+    if (r.refText) return r.refText;
+    if (r.refLow != null && r.refHigh != null) return `${r.refLow}–${r.refHigh}`;
+    if (r.refLow != null) return `≥ ${r.refLow}`;
+    if (r.refHigh != null) return `≤ ${r.refHigh}`;
+    return null;
+  };
+  const lines = results.map((r) => {
+    const value = [r.value ?? r.valueText ?? '?', r.unit].filter(Boolean).join(' ');
+    const ref = range(r);
+    const flag = outOfRange(r);
+    return `- ${r.name}: ${value}${ref ? ` (ref. ${ref})` : ''}${flag ? ` [${flag.toUpperCase()}]` : ''}`;
+  });
+  return [
+    `Values already read from this document${report.reportDate ? ` (date ${report.reportDate})` : ''}:`,
+    ...lines,
+    report.summary ? `Summary: ${report.summary}` : '',
+    `If you need text that is not in these values (comments, conclusions), call read_document with report_id "${report.id}".`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 async function resizeImage(mimeType: string, data: Uint8Array): Promise<ImagePart> {
@@ -71,11 +106,27 @@ async function pushDeviceText(
  */
 export async function loadAttachmentContent(
   attachments: MessageAttachment[],
-  caps: { vision: boolean; pdf: boolean; preferText?: 'pdf' | 'all' },
+  caps: {
+    vision: boolean;
+    pdf: boolean;
+    preferText?: 'pdf' | 'all';
+    /** Referti già letti: si inviano i valori estratti invece del file (vedi extractedReportText). */
+    preferExtracted?: boolean;
+  },
 ): Promise<AttachmentContent> {
   const db = await getDb();
   const out: AttachmentContent = { images: [], documents: [], texts: [], unreadable: [] };
   for (const a of attachments) {
+    if (caps.preferExtracted) {
+      const report = await labReportRepository.getReport(db, a.reportId);
+      const text = report
+        ? extractedReportText(report, await labReportRepository.listResults(db, a.reportId))
+        : null;
+      if (text) {
+        out.texts.push({ name: a.title, text });
+        continue;
+      }
+    }
     const file = await labReportRepository.getReportFile(db, a.reportId);
     if (!file) continue;
     try {

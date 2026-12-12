@@ -383,6 +383,8 @@ async function buildHistory(
     pdf: provider.id !== 'device',
     // PDF: il testo letto sul telefono basta e la risposta arriva molto prima.
     preferText: 'pdf',
+    // Referto già letto: bastano i valori estratti, il file lo apre read_document se serve.
+    preferExtracted: true,
   });
   const extra = [
     ...content.texts.map((d) => `--- Document "${d.name}" ---\n${d.text}\n--- End of document ---`),
