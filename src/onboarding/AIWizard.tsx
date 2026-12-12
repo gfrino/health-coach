@@ -5,6 +5,7 @@ import type { OnDeviceAvailability } from 'on-device-ai';
 
 import { deviceEngineName, isDeviceUnsupported } from '@/ai/providers/device';
 import { AppText, Button, Card, Icon } from '@/components';
+import { BrandLogo } from '@/components/BrandLogo';
 import { CloudAISetup } from '@/components/CloudAISetup';
 import { DeviceAISetup } from '@/components/DeviceAISetup';
 import { useScrollIntoView } from '@/components/ScrollIntoView';
@@ -62,8 +63,19 @@ export function AIWizard({ onReadyChange }: Props) {
     setStage(unsupported ? 'askApi' : 'device');
   };
 
-  const question = (title: string, hint: string) => (
+  // Loghi dei servizi citati: si riconoscono a colpo d'occhio e danno fiducia.
+  const logos = (ids: string[]) => (
+    <View style={{ flexDirection: 'row', gap: spacing.sm }} accessible={false}>
+      {ids.map((id) => (
+        <BrandLogo key={id} id={id} size={36} />
+      ))}
+    </View>
+  );
+  const CLOUD_LOGOS = ['openai', 'anthropic', 'gemini'];
+
+  const question = (title: string, hint: string, ids: string[]) => (
     <Card>
+      {logos(ids)}
       <AppText variant="headline">{title}</AppText>
       <AppText variant="callout" tone="textMuted">
         {hint}
@@ -86,11 +98,14 @@ export function AIWizard({ onReadyChange }: Props) {
       ) : null}
 
       {stage === 'device' && !unsupported ? (
-        <Button
-          label={t('ai.wizard.useOnline')}
-          variant="ghost"
-          onPress={() => setStage('askApi')}
-        />
+        <View style={{ alignItems: 'center', gap: spacing.xs }}>
+          {logos(CLOUD_LOGOS)}
+          <Button
+            label={t('ai.wizard.useOnline')}
+            variant="ghost"
+            onPress={() => setStage('askApi')}
+          />
+        </View>
       ) : null}
 
       <View ref={stageRef} collapsable={false} style={{ gap: spacing.lg }}>
@@ -100,9 +115,11 @@ export function AIWizard({ onReadyChange }: Props) {
           </AppText>
         ) : null}
 
-        {stage === 'askApi' ? question(t('ai.wizard.apiTitle'), t('ai.wizard.apiHint')) : null}
+        {stage === 'askApi'
+          ? question(t('ai.wizard.apiTitle'), t('ai.wizard.apiHint'), CLOUD_LOGOS)
+          : null}
         {stage === 'askGoogle'
-          ? question(t('ai.wizard.googleTitle'), t('ai.wizard.googleHint'))
+          ? question(t('ai.wizard.googleTitle'), t('ai.wizard.googleHint'), ['gemini'])
           : null}
 
         {stage === 'later' ? (
