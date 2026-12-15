@@ -2,8 +2,8 @@
  * Feature flag compilati nell'app. Attivabili anche via EAS Update (sono solo JS).
  */
 export const featureFlags = {
-  /** Acquisti in-app per le integrazioni a pagamento: disattivato nella v1.0. */
-  billingEnabled: false,
+  /** Prova di 15 giorni, poi acquisto una tantum (dalla 1.50.0). */
+  billingEnabled: true,
   /** Push remote per annunci non sanitari (richiede backend configurato). */
   remotePushAnnouncements: false,
 } as const;

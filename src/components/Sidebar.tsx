@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
 
+import { useBillingStore } from '@/billing/billingStore';
 import { appVersion } from '@/config/env';
 import { haptic } from '@/lib/haptics';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -71,6 +72,7 @@ export function Sidebar() {
   const { width } = useWindowDimensions();
   const open = useSidebar((s) => s.open);
   const coachName = useSettingsStore((s) => s.settings.coach.name);
+  const trial = useBillingStore((s) => (s.status === 'trial' ? s.daysLeft : null));
   const pathname = usePathname();
   const params = useGlobalSearchParams<{ section?: string }>();
   // Su /me senza sezione (o su un referto) vale quella mostrata: Oggi di default, Cartella per i referti.
@@ -175,6 +177,15 @@ export function Sidebar() {
           >
             {t('sidebar.version', { version: appVersion })}
           </AppText>
+          {trial != null ? (
+            <AppText
+              variant="caption"
+              tone="primary"
+              style={{ paddingHorizontal: spacing.md, marginBottom: spacing.xs }}
+            >
+              {t('billing.trialLeft', { count: trial })}
+            </AppText>
+          ) : null}
           {ITEMS.filter((it) => it.route === '/settings').map(renderItem)}
         </Animated.View>
       </Pressable>

@@ -1558,5 +1558,25 @@
     "setupNeeded": "Apri AlbA sul telefono e completa la configurazione.",
     "startError": "AlbA non è riuscita ad avviarsi. Aprila sul telefono.",
     "ok": "OK"
+  },
+  "billing": {
+    "title": "La prova gratuita è finita",
+    "body": "Grazie per aver provato Alba! Sblocca il coach con un unico acquisto: niente abbonamento.",
+    "features": {
+      "coach": "Chat e voce con il coach, senza limiti",
+      "notifications": "Notifiche intelligenti dai tuoi dati",
+      "analyses": "Analisi di sonno, recupero, esami e pasti",
+      "forever": "Pagamento una volta sola, per sempre"
+    },
+    "buy": "Sblocca Alba",
+    "buyPrice": "Sblocca Alba per {{price}}",
+    "restore": "Ripristina acquisto",
+    "restoreNone": "Nessun acquisto trovato per questo account dello store.",
+    "error": "Acquisto non riuscito. Riprova.",
+    "note": "I tuoi dati restano consultabili e condivisibili anche senza acquisto. Il pagamento è gestito da Apple o Google.",
+    "terms": "Termini e condizioni",
+    "trialLeft_one": "Prova gratuita: ultimo giorno",
+    "trialLeft_other": "Prova gratuita: {{count}} giorni",
+    "carLocked": "La prova gratuita è finita: sblocca Alba dall'app sul telefono."
   }
 }

@@ -108,7 +108,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: appName,
   slug: 'health-coach',
   owner: process.env.EAS_OWNER ?? 'ticinoweb',
-  version: '1.47.1',
+  version: '1.50.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   scheme: 'healthcoach',
@@ -178,6 +178,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     'expo-font',
     'expo-background-task',
+    // Acquisto una tantum (StoreKit 2 / Google Play Billing).
+    'expo-iap',
     ['expo-notifications', { color: '#3F7D63', defaultChannel: 'coach' }],
     [
       'expo-image-picker',

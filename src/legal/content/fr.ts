@@ -20,6 +20,8 @@ AlbA est un coach de bien-être personnel : l'app lit les données que tu choisi
 - Tu dois avoir au moins 16 ans.
 - Tu es responsable de l'exactitude des données saisies et de la bonne utilisation de l'app.
 
+**Prix et essai gratuit.** L'app peut être utilisée gratuitement pendant 15 jours. Ensuite, le coach (chat, voix, notifications et analyses) se débloque par un achat intégré unique (CHF 5 ou l'équivalent indiqué par le store), sans abonnement. L'achat est géré par Apple ou Google selon leurs conditions et peut être restauré sur d'autres appareils avec le même compte du store. Tes données restent consultables et partageables même sans achat.
+
 ## 4. Intelligence artificielle et services tiers
 - Par défaut, l'app utilise l'IA de ton téléphone (Apple Intelligence ou Gemini Nano), qui fonctionne sur l'appareil. Sur les iPhone avec iOS 27, Apple Intelligence peut utiliser **Private Cloud Compute**, les serveurs privés d'Apple, pour de meilleures réponses ; tu peux le désactiver dans les réglages de l'IA.
 - Si tu choisis un service d'IA en ligne (OpenAI, Anthropic, Google), l'app le contacte directement depuis ton téléphone avec **ta** clé d'accès. Cette relation est régie par les conditions de ce service ; les éventuels frais sont facturés par ce fournisseur sur ton compte. Nous ne sommes pas responsables de la disponibilité, des coûts ou des réponses des services tiers.
@@ -76,6 +78,8 @@ Uniquement dans les cas suivants, et toujours directement de ton téléphone ver
 2. **Apple Private Cloud Compute** (iPhone avec iOS 27, IA du téléphone) : s'il est activé, Apple Intelligence peut traiter la demande (ton message et le résumé des données pertinentes) sur les serveurs privés d'Apple plutôt que sur le téléphone. Apple utilise ces données uniquement pour répondre, ne les conserve pas et ne peut pas les voir ; les serveurs peuvent se trouver hors de Suisse et de l'UE. Tu peux le désactiver dans Fournisseur d'IA › IA du téléphone : tout reste alors sur l'appareil.
 3. **Voix** : la transcription se fait sur le téléphone lorsque c'est possible ; sinon, le service vocal d'Apple ou de Google est utilisé. Dans la **conversation vocale avec OpenAI**, l'audio est transmis en temps réel à OpenAI.
 4. **Partage et exportation** que tu lances (p. ex. ouvrir un document dans une autre app, ou envoyer ton résumé de santé à une autre app comme ChatGPT avec « Partager le résumé »). L'app choisie traite alors les données selon sa propre politique de confidentialité.
+
+5. **Achat** : le paiement est entièrement géré par Apple (App Store) ou Google (Google Play) ; nous ne recevons aucune donnée de paiement. L'app demande seulement au store si l'achat existe.
 
 ## Autorisations
 Santé, micro, reconnaissance vocale, appareil photo et photos ne sont demandés qu'en cas de besoin et tu peux les révoquer à tout moment dans les réglages du téléphone.

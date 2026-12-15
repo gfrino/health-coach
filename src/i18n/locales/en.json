@@ -1558,5 +1558,25 @@
     "setupNeeded": "Open AlbA on your phone and finish setting it up.",
     "startError": "AlbA couldn't start. Open it on your phone.",
     "ok": "OK"
+  },
+  "billing": {
+    "title": "Your free trial has ended",
+    "body": "Thanks for trying Alba! Unlock the coach with a single purchase: no subscription.",
+    "features": {
+      "coach": "Unlimited chat and voice with the coach",
+      "notifications": "Smart notifications from your data",
+      "analyses": "Insights on sleep, recovery, lab results and meals",
+      "forever": "Pay once, yours forever"
+    },
+    "buy": "Unlock Alba",
+    "buyPrice": "Unlock Alba for {{price}}",
+    "restore": "Restore purchase",
+    "restoreNone": "No purchase found for this store account.",
+    "error": "The purchase did not go through. Please try again.",
+    "note": "Your data stays viewable and shareable even without buying. Payment is handled by Apple or Google.",
+    "terms": "Terms and conditions",
+    "trialLeft_one": "Free trial: last day",
+    "trialLeft_other": "Free trial: {{count}} days left",
+    "carLocked": "Your free trial has ended: unlock Alba from the app on your phone."
   }
 }

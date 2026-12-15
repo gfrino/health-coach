@@ -5,6 +5,8 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, MenuButton } from '@/components';
+import { useBillingStore } from '@/billing/billingStore';
+import { Paywall } from '@/billing/Paywall';
 import { ChatView } from '@/components/chat/ChatView';
 import { summarizePendingConversations } from '@/coach/memory';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -16,8 +18,15 @@ export default function CoachScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
   const coachName = useSettingsStore((s) => s.settings.coach.name);
-  const params = useLocalSearchParams<{ c?: string; new?: string; ask?: string; report?: string }>();
+  const params = useLocalSearchParams<{
+    c?: string;
+    new?: string;
+    ask?: string;
+    report?: string;
+  }>();
   const [conversationId, setConversationId] = useState<string | null | undefined>(undefined);
+  // Prova finita senza acquisto: al posto della chat, lo sblocco una tantum.
+  const locked = useBillingStore((s) => s.ready && !s.hasAccess);
 
   useEffect(() => {
     let active = true;
@@ -67,7 +76,9 @@ export default function CoachScreen() {
         }}
       />
       <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: spacing.xs }}>
-        {conversationId === undefined ? null : (
+        {locked ? (
+          <Paywall />
+        ) : conversationId === undefined ? null : (
           <ChatView
             // Chiave legata alla navigazione, non all'id: quando il primo messaggio crea la
             // conversazione la chat non deve rimontarsi (annullerebbe la risposta in corso).

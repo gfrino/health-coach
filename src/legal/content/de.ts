@@ -20,6 +20,8 @@ AlbA ist ein persönlicher Wellness-Coach: Die App liest die Daten, die du freig
 - Du musst mindestens 16 Jahre alt sein.
 - Du bist für die Richtigkeit der eingegebenen Daten und die korrekte Nutzung der App verantwortlich.
 
+**Preis und kostenlose Testphase.** Die App kann 15 Tage lang kostenlos genutzt werden. Danach wird der Coach (Chat, Sprache, Mitteilungen und Analysen) mit einem einmaligen In-App-Kauf freigeschaltet (CHF 5 oder der vom Store angezeigte Gegenwert), ohne Abo. Der Kauf wird von Apple oder Google nach deren Bedingungen abgewickelt und kann auf anderen Geräten mit demselben Store-Konto wiederhergestellt werden. Deine Daten bleiben auch ohne Kauf einsehbar und teilbar.
+
 ## 4. Künstliche Intelligenz und Dienste Dritter
 - Standardmässig nutzt die App die KI deines Telefons (Apple Intelligence oder Gemini Nano), die auf dem Gerät läuft. Auf iPhones mit iOS 27 kann Apple Intelligence für bessere Antworten **Private Cloud Compute** nutzen, die privaten Server von Apple; du kannst das in den KI-Einstellungen ausschalten.
 - Wählst du einen Online-KI-Dienst (OpenAI, Anthropic, Google), kontaktiert die App ihn direkt von deinem Telefon mit **deinem** Zugangsschlüssel. Für dieses Verhältnis gelten die Bedingungen des Dienstes; allfällige Kosten verrechnet der Anbieter deinem Konto. Für Verfügbarkeit, Kosten oder Antworten von Drittdiensten sind wir nicht verantwortlich.
@@ -76,6 +78,8 @@ Nur in den folgenden Fällen und immer direkt von deinem Telefon an den gewählt
 2. **Apple Private Cloud Compute** (iPhone mit iOS 27, KI des Telefons): Wenn es aktiv ist, kann Apple Intelligence die Anfrage (deine Nachricht und die Zusammenfassung der relevanten Daten) auf den privaten Servern von Apple statt auf dem Telefon verarbeiten. Apple nutzt diese Daten nur für die Antwort, speichert sie nicht und kann sie nicht einsehen; die Server können ausserhalb der Schweiz und der EU stehen. Du kannst es unter KI-Anbieter › KI des Telefons ausschalten: Dann bleibt alles auf dem Gerät.
 3. **Sprache**: Die Transkription erfolgt wenn möglich auf dem Telefon, sonst über den Sprachdienst von Apple oder Google. Im **Sprachgespräch mit OpenAI** wird das Audio in Echtzeit an OpenAI übertragen.
 4. **Teilen und Exportieren**, das du selbst auslöst (z. B. ein Dokument in einer anderen App öffnen oder deine Gesundheitszusammenfassung mit «Zusammenfassung teilen» an eine andere App wie ChatGPT senden). Die gewählte App verarbeitet die Daten dann nach ihrer eigenen Datenschutzerklärung.
+
+5. **Kauf**: Die Zahlung wird vollständig von Apple (App Store) oder Google (Google Play) abgewickelt; wir erhalten keine Zahlungsdaten. Die App fragt den Store nur, ob der Kauf besteht.
 
 ## Berechtigungen
 Gesundheit, Mikrofon, Spracherkennung, Kamera und Fotos werden nur bei Bedarf angefragt und können jederzeit in den Einstellungen des Telefons widerrufen werden.

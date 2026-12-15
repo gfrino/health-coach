@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StartupError } from '@/components/StartupError';
+import { BillingManager } from '@/billing/BillingManager';
 import { NotificationRouter } from '@/proactive/NotificationRouter';
 import { ShareIntentImporter } from '@/records/ShareIntentImporter';
 import { HealthSyncManager } from '@/sources/HealthSyncManager';
@@ -70,6 +71,7 @@ function RootNavigator() {
       <ShareIntentImporter />
       <HealthSyncManager />
       <NotificationRouter />
+      <BillingManager />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />
         <Stack.Protected guard={!onboardingCompleted}>

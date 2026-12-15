@@ -1558,5 +1558,25 @@
     "setupNeeded": "Ouvrez AlbA sur votre téléphone et terminez la configuration.",
     "startError": "AlbA n'a pas pu démarrer. Ouvrez-la sur votre téléphone.",
     "ok": "OK"
+  },
+  "billing": {
+    "title": "Ton essai gratuit est terminé",
+    "body": "Merci d'avoir essayé Alba ! Débloque le coach avec un seul achat : sans abonnement.",
+    "features": {
+      "coach": "Chat et voix avec le coach, sans limite",
+      "notifications": "Notifications intelligentes à partir de tes données",
+      "analyses": "Analyses du sommeil, de la récupération, des examens et des repas",
+      "forever": "Un seul paiement, pour toujours"
+    },
+    "buy": "Débloquer Alba",
+    "buyPrice": "Débloquer Alba pour {{price}}",
+    "restore": "Restaurer l'achat",
+    "restoreNone": "Aucun achat trouvé pour ce compte du store.",
+    "error": "L'achat n'a pas abouti. Réessaie.",
+    "note": "Tes données restent consultables et partageables même sans achat. Le paiement est géré par Apple ou Google.",
+    "terms": "Conditions d'utilisation",
+    "trialLeft_one": "Essai gratuit : dernier jour",
+    "trialLeft_other": "Essai gratuit : encore {{count}} jours",
+    "carLocked": "Ton essai gratuit est terminé : débloque Alba depuis l'app sur ton téléphone."
   }
 }

@@ -20,6 +20,8 @@ AlbA is a personal wellness coach: it reads the data you choose to share (Apple 
 - You must be at least 16 years old.
 - You are responsible for the accuracy of the data you enter and for using the app properly.
 
+**Price and free trial.** The app can be used free of charge for 15 days. After that, the coach (chat, voice, notifications and analyses) is unlocked with a one-time in-app purchase (CHF 5 or the equivalent shown by the store), with no subscription. The purchase is processed by Apple or Google under their terms and can be restored on other devices with the same store account. Your data stays viewable and shareable even without the purchase.
+
 ## 4. Artificial intelligence and third-party services
 - By default the app uses your phone's AI (Apple Intelligence or Gemini Nano), which runs on the device. On iPhones with iOS 27, Apple Intelligence can use **Private Cloud Compute**, Apple's private servers, for better answers; you can turn this off in the AI settings.
 - If you choose an online AI service (OpenAI, Anthropic, Google), the app contacts it directly from your phone with **your** access key. Your relationship with that service is governed by its terms; any costs are charged by that provider to your account. We are not responsible for the availability, costs or answers of third-party services.
@@ -76,6 +78,8 @@ Only in the following cases, and always directly from your phone to the service 
 2. **Apple Private Cloud Compute** (iPhone with iOS 27, phone's AI): when it is on, Apple Intelligence can process the request (your message and the summary of relevant data) on Apple's private servers instead of on the phone. Apple uses this data only to answer, does not keep it and cannot see it; the servers may be outside Switzerland and the EU. You can turn it off in AI provider › Phone AI: everything then stays on the device.
 3. **Voice**: transcription happens on the phone when possible; otherwise Apple's or Google's speech service is used. In the **voice conversation with OpenAI**, audio is streamed to OpenAI in real time.
 4. **Sharing and exporting** that you start (e.g. opening a document in another app, or sending your health summary to another app such as ChatGPT with "Share summary"). The app you choose then processes the data under its own privacy policy.
+
+5. **Purchase**: the payment is handled entirely by Apple (App Store) or Google (Google Play); we receive no payment data. The app only asks the store whether the purchase exists.
 
 ## Permissions
 Health, microphone, speech recognition, camera and photos are requested only when needed, and you can revoke them at any time in your phone's settings.

@@ -9,6 +9,7 @@ import {
   programRepository,
   type Db,
 } from '@/db';
+import { hasAccessNow } from '@/billing/accessStore';
 import { loadFoodTargets } from '@/food/target';
 import { defaultWaterTarget } from '@/food/water';
 import i18n from '@/i18n';
@@ -336,6 +337,8 @@ export async function runProactiveCheck(db: Db, now = new Date()): Promise<strin
     const Notifications = notificationsModule();
     await cancelLegacyCheckins(Notifications).catch(() => undefined);
     if (settings.proactivity.mode !== 'proactive') return null;
+    // Prova finita senza acquisto: niente notifiche del coach.
+    if (!(await hasAccessNow(true))) return null;
     const perm = await Notifications.getPermissionsAsync();
     if (!perm.granted) return null;
 

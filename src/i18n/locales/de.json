@@ -1558,5 +1558,25 @@
     "setupNeeded": "Öffne AlbA auf dem Telefon und schließe die Einrichtung ab.",
     "startError": "AlbA konnte nicht starten. Öffne die App auf dem Telefon.",
     "ok": "OK"
+  },
+  "billing": {
+    "title": "Deine kostenlose Testphase ist vorbei",
+    "body": "Danke, dass du Alba ausprobiert hast! Schalte den Coach mit einem einzigen Kauf frei: kein Abo.",
+    "features": {
+      "coach": "Unbegrenzter Chat und Sprache mit dem Coach",
+      "notifications": "Intelligente Mitteilungen aus deinen Daten",
+      "analyses": "Analysen zu Schlaf, Erholung, Laborwerten und Mahlzeiten",
+      "forever": "Einmal zahlen, für immer"
+    },
+    "buy": "Alba freischalten",
+    "buyPrice": "Alba für {{price}} freischalten",
+    "restore": "Kauf wiederherstellen",
+    "restoreNone": "Für dieses Store-Konto wurde kein Kauf gefunden.",
+    "error": "Der Kauf hat nicht geklappt. Bitte versuche es erneut.",
+    "note": "Deine Daten bleiben auch ohne Kauf einsehbar und teilbar. Die Zahlung wickeln Apple oder Google ab.",
+    "terms": "Nutzungsbedingungen",
+    "trialLeft_one": "Testphase: letzter Tag",
+    "trialLeft_other": "Testphase: noch {{count}} Tage",
+    "carLocked": "Deine Testphase ist vorbei: Schalte Alba in der App auf dem Telefon frei."
   }
 }
