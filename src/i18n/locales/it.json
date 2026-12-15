@@ -759,7 +759,7 @@
     "modes": {
       "proactive": {
         "label": "Proattivo",
-        "description": "Un check-in al mattino sulla tua notte, un riepilogo la sera e avvisi quando nota qualcosa di importante."
+        "description": "Ti scrive solo quando i tuoi dati mostrano qualcosa di utile: come hai dormito, il recupero, obiettivi indietro o raggiunti, un allenamento appena finito."
       },
       "passive": {
         "label": "Passivo",
@@ -767,20 +767,12 @@
       }
     },
     "maxNotifications": "Notifiche al giorno (massimo)",
-    "maxNotificationsHint": "Gli avvisi di sicurezza su valori critici vengono sempre mostrati.",
-    "summaryTime": "Riepilogo serale",
+    "maxNotificationsHint": "Il coach ne invia una solo quando ne vale la pena, mai più di così. Gli avvisi di sicurezza su valori critici vengono sempre mostrati.",
     "quietHours": "Fascia di silenzio",
     "quietStart": "Dalle",
     "quietEnd": "Alle",
     "quietHint": "In questa fascia non riceverai notifiche dal coach.",
-    "reports": "Report",
-    "reportTypes": {
-      "daily": "Giornaliero",
-      "weekly": "Settimanale",
-      "monthly": "Mensile"
-    },
-    "morningTime": "Check-in del mattino",
-    "morningHint": "Il coach analizza la tua notte e la giornata che ti aspetta e te la manda a quest'ora."
+    "weeklyReport": "Resoconto della settimana la domenica"
   },
   "sync": {
     "title": "Quasi pronto",
@@ -1001,23 +993,43 @@
       "body": "Oggi {{steps}} passi, di solito ne fai {{usual}}. Bastano 20 minuti per recuperare.",
       "ask": "Oggi mi sono mosso poco: cosa posso fare stasera?"
     },
-    "daily": {
-      "title": "Il riepilogo di oggi",
-      "body": "Oggi {{steps}} passi. Tocca per il commento del coach.",
-      "ask": "Fammi il riepilogo di oggi e dimmi cosa fare stasera per dormire bene."
-    },
     "weekly": {
       "title": "La tua settimana",
       "body": "Sonno medio {{sleep}}, {{steps}} passi al giorno. Tocca per il resoconto.",
       "ask": "Fammi il resoconto della mia settimana e dimmi un obiettivo per la prossima."
     },
     "checkin": {
-      "morningBody": "Tocca per vedere come hai dormito e su cosa puntare oggi.",
-      "eveningBody": "Tocca per il punto del coach sulla giornata e i consigli per dormire bene.",
-      "eveningPrograms_one": "Ti resta 1 azione del programma da spuntare oggi. Tocca per il riepilogo della sera.",
-      "eveningPrograms_other": "Ti restano {{count}} azioni dei programmi da spuntare oggi. Tocca per il riepilogo della sera.",
-      "weeklyBody": "Il riepilogo della settimana è pronto: tocca per leggerlo.",
       "conversationTitle": "Check-in · {{date}}"
+    },
+    "stepsWin": {
+      "title": "Grande giornata! 🎉",
+      "body": "Già {{steps}} passi, più dei tuoi soliti {{usual}}. Continua così!",
+      "ask": "Oggi mi sono mosso tanto: come aiuta i miei obiettivi?"
+    },
+    "water": {
+      "title": "Un bicchiere d'acqua?",
+      "body": "Finora {{ml}} ml su {{target}} ml. Un bicchiere adesso aiuta.",
+      "ask": "Oggi ho bevuto poco: come posso recuperare?"
+    },
+    "protein": {
+      "title": "Proteine a cena",
+      "body": "Finora {{grams}} g di proteine, ne mancano circa {{missing}} g. La cena è l'occasione giusta.",
+      "ask": "Cosa potrei mangiare stasera per raggiungere le proteine?"
+    },
+    "workout": {
+      "title": "Bravo per l'allenamento 💪",
+      "body": "{{minutes}} minuti fatti. Tocca per i consigli sul recupero.",
+      "ask": "Ho appena finito un allenamento: cosa mangio e come recupero?"
+    },
+    "weight": {
+      "title": "Nuova pesata",
+      "body": "Tocca per vedere come procedi verso il tuo obiettivo.",
+      "ask": "Come va il mio peso rispetto all'obiettivo?"
+    },
+    "dataGap": {
+      "title": "Nessun dato nuovo",
+      "body": "Da {{days}} giorni non arrivano dati di salute. L'orologio si sincronizza?",
+      "ask": "I miei dati di salute non arrivano più: cosa devo controllare?"
     }
   },
   "healthLists": {
@@ -1149,7 +1161,8 @@
   "sidebar": {
     "open": "Apri il menu",
     "close": "Chiudi il menu",
-    "subtitle": "Il tuo coach della salute"
+    "subtitle": "Il tuo coach della salute",
+    "version": "Versione {{version}}"
   },
   "recipes": {
     "new": "Nuova ricetta",

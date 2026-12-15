@@ -759,7 +759,7 @@
     "modes": {
       "proactive": {
         "label": "Proaktiv",
-        "description": "Ein Check-in am Morgen zu deiner Nacht, eine Zusammenfassung am Abend und Hinweise, wenn ihm etwas Wichtiges auffällt."
+        "description": "Schreibt dir nur, wenn deine Daten etwas Nützliches zeigen: wie du geschlafen hast, Erholung, Ziele im Rückstand oder erreicht, ein gerade beendetes Training."
       },
       "passive": {
         "label": "Passiv",
@@ -767,20 +767,12 @@
       }
     },
     "maxNotifications": "Benachrichtigungen pro Tag (maximal)",
-    "maxNotificationsHint": "Sicherheitswarnungen zu kritischen Werten werden immer angezeigt.",
-    "summaryTime": "Abendzusammenfassung",
+    "maxNotificationsHint": "Dein Coach schickt nur dann eine, wenn es sich lohnt, nie mehr als das. Sicherheitswarnungen zu kritischen Werten werden immer angezeigt.",
     "quietHours": "Ruhezeit",
     "quietStart": "Von",
     "quietEnd": "Bis",
     "quietHint": "In dieser Zeit erhältst du keine Benachrichtigungen vom Coach.",
-    "reports": "Berichte",
-    "reportTypes": {
-      "daily": "Täglich",
-      "weekly": "Wöchentlich",
-      "monthly": "Monatlich"
-    },
-    "morningTime": "Check-in am Morgen",
-    "morningHint": "Dein Coach analysiert deine Nacht und den bevorstehenden Tag und schickt sie dir zu dieser Uhrzeit."
+    "weeklyReport": "Wochenrückblick am Sonntag"
   },
   "sync": {
     "title": "Fast fertig",
@@ -1001,23 +993,43 @@
       "body": "Heute {{steps}} Schritte, sonst machst du {{usual}}. Schon 20 Minuten helfen.",
       "ask": "Ich habe mich heute wenig bewegt: Was kann ich heute Abend tun?"
     },
-    "daily": {
-      "title": "Dein Tag im Überblick",
-      "body": "Heute {{steps}} Schritte. Tippe für den Kommentar deines Coachs.",
-      "ask": "Fasse meinen Tag zusammen und sag mir, was ich heute Abend für guten Schlaf tun kann."
-    },
     "weekly": {
       "title": "Deine Woche",
       "body": "Schlaf im Schnitt {{sleep}}, {{steps}} Schritte pro Tag. Tippe für den Bericht.",
       "ask": "Erstelle einen Bericht über meine Woche und nenne mir ein Ziel für nächste Woche."
     },
     "checkin": {
-      "morningBody": "Tippe, um zu sehen, wie du geschlafen hast und worauf du dich heute konzentrieren solltest.",
-      "eveningBody": "Tippe für die Einschätzung deines Coachs zum Tag und Tipps für eine gute Nacht.",
-      "eveningPrograms_one": "Heute ist noch 1 Programm-Aktion offen. Tippe für deine Abend-Zusammenfassung.",
-      "eveningPrograms_other": "Heute sind noch {{count}} Programm-Aktionen offen. Tippe für deine Abend-Zusammenfassung.",
-      "weeklyBody": "Dein Wochenrückblick ist bereit: tippe, um ihn zu lesen.",
       "conversationTitle": "Check-in · {{date}}"
+    },
+    "stepsWin": {
+      "title": "Toller Tag! 🎉",
+      "body": "Schon {{steps}} Schritte, mehr als deine üblichen {{usual}}. Weiter so!",
+      "ask": "Ich habe mich heute viel bewegt: Wie hilft das meinen Zielen?"
+    },
+    "water": {
+      "title": "Ein Glas Wasser?",
+      "body": "Bisher {{ml}} ml von {{target}} ml. Ein Glas jetzt hilft.",
+      "ask": "Ich habe heute wenig getrunken: Wie hole ich das auf?"
+    },
+    "protein": {
+      "title": "Eiweiß zum Abendessen",
+      "body": "Bisher {{grams}} g Eiweiß, es fehlen etwa {{missing}} g. Das Abendessen ist deine Chance.",
+      "ask": "Was könnte ich heute Abend essen, um mein Eiweißziel zu erreichen?"
+    },
+    "workout": {
+      "title": "Starkes Training 💪",
+      "body": "{{minutes}} Minuten geschafft. Tippe für Tipps zur Erholung.",
+      "ask": "Ich habe gerade trainiert: Was soll ich essen und wie erhole ich mich?"
+    },
+    "weight": {
+      "title": "Neue Wägung",
+      "body": "Tippe, um zu sehen, wie du deinem Ziel näherkommst.",
+      "ask": "Wie entwickelt sich mein Gewicht im Vergleich zu meinem Ziel?"
+    },
+    "dataGap": {
+      "title": "Keine neuen Daten",
+      "body": "Seit {{days}} Tagen keine neuen Gesundheitsdaten. Synchronisiert deine Uhr?",
+      "ask": "Meine Gesundheitsdaten kommen nicht mehr an: Was soll ich prüfen?"
     }
   },
   "healthLists": {
@@ -1149,7 +1161,8 @@
   "sidebar": {
     "open": "Menü öffnen",
     "close": "Menü schließen",
-    "subtitle": "Dein Gesundheitscoach"
+    "subtitle": "Dein Gesundheitscoach",
+    "version": "Version {{version}}"
   },
   "recipes": {
     "new": "Neues Rezept",

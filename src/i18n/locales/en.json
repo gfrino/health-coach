@@ -759,7 +759,7 @@
     "modes": {
       "proactive": {
         "label": "Proactive",
-        "description": "A morning check-in on your night, an evening summary and heads-ups when it notices something important."
+        "description": "Writes to you only when your data shows something useful: how you slept, recovery, goals behind or reached, a workout just finished."
       },
       "passive": {
         "label": "Passive",
@@ -767,20 +767,12 @@
       }
     },
     "maxNotifications": "Notifications per day (maximum)",
-    "maxNotificationsHint": "Safety alerts about critical values are always shown.",
-    "summaryTime": "Evening summary",
+    "maxNotificationsHint": "Your coach sends one only when there is something worth it, never more than this. Safety alerts about critical values are always shown.",
     "quietHours": "Quiet hours",
     "quietStart": "From",
     "quietEnd": "To",
     "quietHint": "You won't receive notifications from the coach during these hours.",
-    "reports": "Reports",
-    "reportTypes": {
-      "daily": "Daily",
-      "weekly": "Weekly",
-      "monthly": "Monthly"
-    },
-    "morningTime": "Morning check-in",
-    "morningHint": "Your coach analyses your night and your day ahead and sends it to you at this time."
+    "weeklyReport": "Weekly review on Sunday"
   },
   "sync": {
     "title": "Almost ready",
@@ -1001,23 +993,43 @@
       "body": "{{steps}} steps today, you usually do {{usual}}. Just 20 minutes helps.",
       "ask": "I've moved little today: what can I do this evening?"
     },
-    "daily": {
-      "title": "Your day in review",
-      "body": "{{steps}} steps today. Tap for your coach's take.",
-      "ask": "Give me a summary of today and tell me what to do tonight to sleep well."
-    },
     "weekly": {
       "title": "Your week",
       "body": "Average sleep {{sleep}}, {{steps}} steps a day. Tap for the report.",
       "ask": "Give me a report of my week and one goal for next week."
     },
     "checkin": {
-      "morningBody": "Tap to see how you slept and what to focus on today.",
-      "eveningBody": "Tap for your coach's take on today and tips for a good night.",
-      "eveningPrograms_one": "You still have 1 program action to tick today. Tap for your evening summary.",
-      "eveningPrograms_other": "You still have {{count}} program actions to tick today. Tap for your evening summary.",
-      "weeklyBody": "Your week in review is ready: tap to read it.",
       "conversationTitle": "Check-in · {{date}}"
+    },
+    "stepsWin": {
+      "title": "Great day! 🎉",
+      "body": "{{steps}} steps already, more than your usual {{usual}}. Keep it up!",
+      "ask": "I moved a lot today: how does it help my goals?"
+    },
+    "water": {
+      "title": "A glass of water?",
+      "body": "{{ml}} ml so far out of {{target}} ml. A glass now helps.",
+      "ask": "I have drunk little today: how can I catch up?"
+    },
+    "protein": {
+      "title": "Protein for dinner",
+      "body": "{{grams}} g of protein so far, about {{missing}} g to go. Dinner is your chance.",
+      "ask": "What could I eat tonight to reach my protein?"
+    },
+    "workout": {
+      "title": "Well done on your workout 💪",
+      "body": "{{minutes}} minutes done. Tap for recovery tips.",
+      "ask": "I just finished a workout: what should I eat and how do I recover?"
+    },
+    "weight": {
+      "title": "New weigh-in",
+      "body": "Tap to see how you are progressing towards your goal.",
+      "ask": "How is my weight going compared with my goal?"
+    },
+    "dataGap": {
+      "title": "No new data",
+      "body": "Nothing new from your health data for {{days}} days. Is your watch syncing?",
+      "ask": "My health data stopped arriving: what should I check?"
     }
   },
   "healthLists": {
@@ -1149,7 +1161,8 @@
   "sidebar": {
     "open": "Open menu",
     "close": "Close menu",
-    "subtitle": "Your health coach"
+    "subtitle": "Your health coach",
+    "version": "Version {{version}}"
   },
   "recipes": {
     "new": "New recipe",

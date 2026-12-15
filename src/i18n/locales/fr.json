@@ -759,7 +759,7 @@
     "modes": {
       "proactive": {
         "label": "Proactif",
-        "description": "Un check-in le matin sur ta nuit, un résumé le soir et des alertes quand il remarque quelque chose d'important."
+        "description": "T'écrit seulement quand tes données montrent quelque chose d'utile : ton sommeil, ta récupération, des objectifs en retard ou atteints, une séance qui vient de finir."
       },
       "passive": {
         "label": "Passif",
@@ -767,20 +767,12 @@
       }
     },
     "maxNotifications": "Notifications par jour (maximum)",
-    "maxNotificationsHint": "Les alertes de sécurité sur des valeurs critiques sont toujours affichées.",
-    "summaryTime": "Résumé du soir",
+    "maxNotificationsHint": "Ton coach n'en envoie que si cela en vaut la peine, jamais plus. Les alertes de sécurité sur des valeurs critiques sont toujours affichées.",
     "quietHours": "Plage de silence",
     "quietStart": "De",
     "quietEnd": "À",
     "quietHint": "Pendant cette plage, vous ne recevrez aucune notification du coach.",
-    "reports": "Rapports",
-    "reportTypes": {
-      "daily": "Quotidien",
-      "weekly": "Hebdomadaire",
-      "monthly": "Mensuel"
-    },
-    "morningTime": "Check-in du matin",
-    "morningHint": "Ton coach analyse ta nuit et la journée qui t'attend et te l'envoie à cette heure-ci."
+    "weeklyReport": "Bilan de la semaine le dimanche"
   },
   "sync": {
     "title": "Presque prêt",
@@ -1001,23 +993,43 @@
       "body": "{{steps}} pas aujourd'hui, d'habitude tu en fais {{usual}}. 20 minutes suffisent.",
       "ask": "J'ai peu bougé aujourd'hui : que puis-je faire ce soir ?"
     },
-    "daily": {
-      "title": "Le résumé du jour",
-      "body": "{{steps}} pas aujourd'hui. Touche pour l'avis de ton coach.",
-      "ask": "Fais-moi le résumé de ma journée et dis-moi quoi faire ce soir pour bien dormir."
-    },
     "weekly": {
       "title": "Ta semaine",
       "body": "Sommeil moyen {{sleep}}, {{steps}} pas par jour. Touche pour le bilan.",
       "ask": "Fais le bilan de ma semaine et donne-moi un objectif pour la suivante."
     },
     "checkin": {
-      "morningBody": "Touche pour voir comment tu as dormi et sur quoi te concentrer aujourd'hui.",
-      "eveningBody": "Touche pour l'avis de ton coach sur la journée et des conseils pour bien dormir.",
-      "eveningPrograms_one": "Il te reste 1 action de programme à cocher aujourd'hui. Touche pour ton résumé du soir.",
-      "eveningPrograms_other": "Il te reste {{count}} actions de programme à cocher aujourd'hui. Touche pour ton résumé du soir.",
-      "weeklyBody": "Le bilan de ta semaine est prêt : touche pour le lire.",
       "conversationTitle": "Check-in · {{date}}"
+    },
+    "stepsWin": {
+      "title": "Belle journée ! 🎉",
+      "body": "Déjà {{steps}} pas, plus que tes {{usual}} habituels. Continue !",
+      "ask": "J'ai beaucoup bougé aujourd'hui : en quoi cela aide mes objectifs ?"
+    },
+    "water": {
+      "title": "Un verre d'eau ?",
+      "body": "{{ml}} ml jusqu'ici sur {{target}} ml. Un verre maintenant aide.",
+      "ask": "J'ai peu bu aujourd'hui : comment rattraper ?"
+    },
+    "protein": {
+      "title": "Des protéines au dîner",
+      "body": "{{grams}} g de protéines jusqu'ici, il en manque environ {{missing}} g. Le dîner est ta chance.",
+      "ask": "Que pourrais-je manger ce soir pour atteindre mes protéines ?"
+    },
+    "workout": {
+      "title": "Bravo pour ta séance 💪",
+      "body": "{{minutes}} minutes faites. Touche pour des conseils de récupération.",
+      "ask": "Je viens de finir une séance : que manger et comment récupérer ?"
+    },
+    "weight": {
+      "title": "Nouvelle pesée",
+      "body": "Touche pour voir où tu en es par rapport à ton objectif.",
+      "ask": "Comment évolue mon poids par rapport à mon objectif ?"
+    },
+    "dataGap": {
+      "title": "Pas de nouvelles données",
+      "body": "Aucune donnée de santé depuis {{days}} jours. Ta montre se synchronise-t-elle ?",
+      "ask": "Mes données de santé n'arrivent plus : que dois-je vérifier ?"
     }
   },
   "healthLists": {
@@ -1149,7 +1161,8 @@
   "sidebar": {
     "open": "Ouvrir le menu",
     "close": "Fermer le menu",
-    "subtitle": "Ton coach santé"
+    "subtitle": "Ton coach santé",
+    "version": "Version {{version}}"
   },
   "recipes": {
     "new": "Nouvelle recette",

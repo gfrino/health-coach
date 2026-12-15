@@ -21,9 +21,8 @@ export function HealthSyncManager() {
   const onboarded = useSettingsStore((s) => s.settings.onboardingCompleted);
   const proactivity = useSettingsStore((s) => s.settings.proactivity);
   const prefsKey = JSON.stringify(proactivity);
-  // Coach proattivo: permesso per le notifiche (il sistema lo chiede una sola volta), poi i
-  // check-in del mattino e della sera vengono programmati (anche senza dati di salute collegati).
-  // Cambiando orari o modalità si riprogrammano.
+  // Coach proattivo: permesso per le notifiche (il sistema lo chiede una sola volta), poi un
+  // primo controllo dei dati. Cambiando le preferenze si ricontrolla.
   useEffect(() => {
     if (!onboarded) return;
     void (async () => {

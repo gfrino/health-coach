@@ -63,6 +63,7 @@ const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const proactivitySchema = z.object({
   mode: z.enum(['proactive', 'passive']),
   maxNotificationsPerDay: z.number().int().min(0).max(5),
+  /** Non più usati dalla 1.48.0 (notifiche guidate dai dati): restano per compatibilità. */
   eveningSummaryTime: timeOfDay,
   /** Check-in del mattino (analisi della notte): aggiunto dopo, default per chi l'aveva già. */
   morningCheckinTime: timeOfDay.default('08:00'),
@@ -161,7 +162,7 @@ export function getDefaultSettings(region?: string | null): AppSettings {
     },
     proactivity: {
       mode: 'proactive',
-      maxNotificationsPerDay: 2,
+      maxNotificationsPerDay: 3,
       eveningSummaryTime: '20:30',
       morningCheckinTime: '08:00',
       quietHoursStart: '22:00',

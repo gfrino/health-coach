@@ -1,33 +1,24 @@
 import type { AppSettings } from '@/config/settingsSchema';
 import {
+  foodRepository,
   getDb,
   healthDataRepository,
   healthQueries,
   notificationRepository,
+  profileRepository,
   programRepository,
   type Db,
 } from '@/db';
+import { loadFoodTargets } from '@/food/target';
+import { defaultWaterTarget } from '@/food/water';
 import i18n from '@/i18n';
 import { localIsoDate } from '@/lib/dates';
 import { useSettingsStore } from '@/store/settingsStore';
 
-import { loadProgramContext } from '@/programs/summary';
-
+import { firstSentence, LEGACY_CHECKIN_PREFIX } from './digests';
+import { pickNotification, type NotificationCandidate, type ProactiveInput } from './rules';
 import {
-  checkinCandidate,
-  checkinSlots,
-  firstSentence,
-  SCHEDULED_KINDS,
-  type CheckinSlot,
-} from './digests';
-import {
-  minutesOfDay,
-  parseTime,
-  pickNotification,
-  type NotificationCandidate,
-  type ProactiveInput,
-} from './rules';
-import {
+  isSmartSkip,
   parseSmartNotification,
   slotFor,
   smartInstruction,
@@ -36,14 +27,50 @@ import {
 } from './smart';
 
 /**
- * Controllo proattivo dopo ogni sincronizzazione (apertura, background, aggiornamenti di Apple
- * Salute): se c'è qualcosa di utile da dire, una notifica LOCALE. Nessun server, nessun dato fuori
- * dal telefono. Toccandola si apre il coach con la domanda già pronta (`data.ask`).
+ * Notifiche intelligenti guidate dai dati. Nessun orario fisso: dopo ogni sincronizzazione
+ * (apertura, task in background, HealthKit che risveglia l'app quando arrivano nuovi dati)
+ * le regole in `rules.ts` guardano cosa è cambiato; se c'è qualcosa che merita, l'AI scelta
+ * dall'utente scrive UNA notifica LOCALE dai dati attuali, entro il budget giornaliero scelto
+ * nelle impostazioni. Nessun server, nessun dato fuori dal telefono. Toccandola si apre il
+ * coach con la domanda già pronta (`data.ask`).
  */
 
 const DAY = 24 * 60 * 60 * 1000;
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+
+/** Dati extra per le regole (acqua, cibo, allenamenti, peso, dati fermi): mai bloccanti. */
+async function loadGoalInput(
+  db: Db,
+  now: Date,
+  today: string,
+  lastNightEnd: number | null,
+): Promise<Partial<ProactiveInput>> {
+  const to = now.getTime() + 1;
+  const { settings } = useSettingsStore.getState();
+  const profile = await profileRepository.getProfile(db);
+  const water = (await healthQueries.dailyMetric(db, 'water', to - 7 * DAY, to)).days;
+  const food = (await foodRepository.dailyTotals(db, today, today))[0];
+  const targets = await loadFoodTargets(db, now).catch(() => null);
+  const workouts = await healthDataRepository.workoutsBetween(db, to - DAY, to, 1);
+  const weights = (await healthQueries.dailyMetric(db, 'weight', to - DAY, to)).days;
+  const last = await db.getFirstAsync<{ at: number | null }>(
+    `SELECT MAX(start_at) AS at FROM metrics WHERE type IN ('steps', 'heartRate', 'activeEnergy')`,
+    [],
+  );
+  const lastDataAt = Math.max(last?.at ?? 0, lastNightEnd ?? 0) || null;
+  return {
+    waterToday: water.find((d) => d.day === today)?.value ?? 0,
+    waterTarget: settings.food.waterTarget ?? defaultWaterTarget(profile.sex),
+    waterTracked: water.length > 0,
+    foodToday: food ? { count: food.count, protein: food.protein } : null,
+    proteinTarget: targets?.protein?.grams ?? null,
+    lastWorkout: workouts[0] ?? null,
+    weighedToday: weights.some((d) => d.day === today),
+    hasWeightGoal: profile.targetWeightKg != null,
+    lastDataAt: settings.healthSourceConnectedAt != null ? lastDataAt : null,
+  };
+}
 
 export async function loadProactiveInput(
   db: Db,
@@ -64,6 +91,12 @@ export async function loadProactiveInput(
   const cut7 = localIsoDate(new Date(to - 7 * DAY));
   const last7 = (xs: { day: string; value: number }[]) =>
     avg(xs.filter((d) => d.day > cut7).map((d) => d.value));
+  const goals = await loadGoalInput(db, now, today, nights.at(-1)?.endAt ?? null).catch(
+    (e: unknown) => {
+      if (__DEV__) console.warn('[proactive] dati degli obiettivi non letti', e);
+      return {};
+    },
+  );
   return {
     now,
     today,
@@ -76,6 +109,7 @@ export async function loadProactiveInput(
     hrv7: last7(hrv),
     hrv30: avg(hrv.map((d) => d.value)),
     baselineDays: Math.min(rhr.length, hrv.length || rhr.length),
+    ...goals,
     sent: await notificationRepository.recentNotifications(db, to - 8 * DAY),
   };
 }
@@ -85,7 +119,7 @@ export function notificationText(c: NotificationCandidate) {
   const t = i18n.t.bind(i18n) as (key: string, opts?: Record<string, unknown>) => string;
   const locale = i18n.language;
   const p: Record<string, unknown> = { ...c.params };
-  for (const k of ['steps', 'usual'] as const)
+  for (const k of ['steps', 'usual', 'ml', 'target'] as const)
     if (typeof p[k] === 'number') p[k] = (p[k] as number).toLocaleString(locale);
   const variant = typeof c.params.variant === 'string' ? `_${c.params.variant}` : '';
   return {
@@ -105,90 +139,14 @@ function notificationsModule(): NotificationsModule {
 const tr = (key: string, opts?: Record<string, unknown>) =>
   (i18n.t.bind(i18n) as (k: string, o?: Record<string, unknown>) => string)(key, opts);
 
-const CHECKIN_PREFIX = 'checkin:';
-
-/** Testo della notifica di un check-in programmato (dati veri se già disponibili). */
-async function checkinContent(
-  db: Db,
-  slot: CheckinSlot,
-  input: Omit<ProactiveInput, 'now' | 'sent'>,
-  programsLeft: number,
-): Promise<{ title: string; body: string; ask: string }> {
-  const candidate = checkinCandidate(slot, input);
-  const today = slot.day === input.today;
-  if (slot.kind === 'morning') {
-    const ask = tr('proactive.morning.ask');
-    const ready = today ? await programRepository.getCheckin(db, slot.id) : null;
-    if (ready?.summary) return { title: tr('proactive.morning.title'), body: ready.summary, ask };
-    // Notte non ancora arrivata: la domanda mirata preparata dall'AI.
-    const question = today
-      ? readSmart(await programRepository.getCheckin(db, `morning-q:${slot.day}`))
-      : null;
-    if (question) return question;
-    if (candidate) return { ...notificationText(candidate), ask };
-    return { title: tr('proactive.morning.title'), body: tr('proactive.checkin.morningBody'), ask };
-  }
-  // Sera: il testo scritto dall'AI qualche ora prima, se c'è.
-  const evening = today ? readSmart(await programRepository.getCheckin(db, slot.id)) : null;
-  if (evening) return evening;
-  if (candidate?.kind === 'weekly') return notificationText(candidate);
-  const weekly = new Date(`${slot.day}T12:00:00`).getDay() === 0 && input.prefs.reports.weekly;
-  if (weekly)
-    return {
-      title: tr('proactive.weekly.title'),
-      body: tr('proactive.checkin.weeklyBody'),
-      ask: tr('proactive.weekly.ask'),
-    };
-  return {
-    title: tr('proactive.daily.title'),
-    body:
-      slot.day === input.today && programsLeft > 0
-        ? tr('proactive.checkin.eveningPrograms', { count: programsLeft })
-        : tr('proactive.checkin.eveningBody'),
-    ask: tr('proactive.daily.ask'),
-  };
-}
-
-/**
- * Riprogramma i check-in dei prossimi giorni con i testi aggiornati. In modalità passiva (o
- * senza permesso) li toglie. Sicuro da chiamare spesso: sono al massimo 14 notifiche.
- */
-async function scheduleCheckins(
-  Notifications: NotificationsModule,
-  db: Db,
-  input: Omit<ProactiveInput, 'now' | 'sent'>,
-  now: Date,
-): Promise<void> {
+/** Toglie i check-in a orario fisso programmati dalle versioni precedenti (fino a 1.47.x). */
+async function cancelLegacyCheckins(Notifications: NotificationsModule): Promise<void> {
   const pending = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     pending
-      .filter((n) => n.identifier.startsWith(CHECKIN_PREFIX))
+      .filter((n) => n.identifier.startsWith(LEGACY_CHECKIN_PREFIX))
       .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
   );
-  const slots = checkinSlots(input.prefs, now);
-  if (!slots.length) return;
-  const programs = await loadProgramContext(db, now);
-  const programsLeft = programs
-    .flatMap((p) => p.items)
-    .filter((i) => i.frequency === 'daily' && i.scheduledToday !== false && !i.done).length;
-  for (const slot of slots) {
-    const text = await checkinContent(db, slot, input, programsLeft);
-    await Notifications.scheduleNotificationAsync({
-      identifier: `${CHECKIN_PREFIX}${slot.id}`,
-      content: {
-        title: text.title,
-        body: text.body,
-        data: { ask: text.ask, kind: slot.kind, checkinId: slot.id },
-      },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: slot.at },
-    });
-  }
-  if (__DEV__) {
-    const first = slots[0];
-    console.warn(
-      `[proactive] ${slots.length} check-in programmati; prossimo ${first?.id} alle ${first?.at.toLocaleTimeString()}`,
-    );
-  }
 }
 
 /** Istruzione del check-in del mattino; i check-in recenti servono a non ripetersi. */
@@ -210,30 +168,20 @@ The FIRST sentence must be a self-contained summary under 110 characters, withou
 }
 
 const ANALYSIS_TIMEOUT_MS = 25_000;
-const ANALYSIS_RETRY_MS = 30 * 60 * 1000;
-let lastAnalysisAttempt = 0;
 
 /**
- * Analisi del mattino: appena la notte è sincronizzata, il coach (AI scelta dall'utente, sul
- * telefono o con la sua chiave) prepara il check-in come conversazione. La notifica delle
- * ore X ne mostra la prima frase; toccandola si apre l'analisi completa.
+ * Notte appena sincronizzata: il coach (AI scelta dall'utente) prepara il check-in del mattino
+ * come conversazione. La notifica ne mostra la prima frase; toccandola si apre l'analisi.
  */
 async function prepareMorningCheckin(
   db: Db,
   settings: AppSettings,
-  input: Omit<ProactiveInput, 'sent'>,
-): Promise<void> {
-  const { now, today, nights, prefs } = input;
-  const id = `morning:${today}`;
-  const last = nights.at(-1);
-  if (!settings.ai.provider || !settings.ai.model) return;
-  if (!last || last.day !== today || now.getTime() < last.endAt + 20 * 60 * 1000) return;
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  if (minutes > parseTime(prefs.morningCheckinTime) + 4 * 60) return;
-  if (await programRepository.getCheckin(db, id)) return;
-  if (Date.now() - lastAnalysisAttempt < ANALYSIS_RETRY_MS) return;
-  lastAnalysisAttempt = Date.now();
-
+  now: Date,
+): Promise<string | null> {
+  const id = `morning:${localIsoDate(now)}`;
+  const existing = await programRepository.getCheckin(db, id);
+  if (existing?.summary) return id;
+  if (!settings.ai.provider || !settings.ai.model) return null;
   const { generateCheckin } =
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('@/coach/chatEngine') as typeof import('@/coach/chatEngine');
@@ -255,6 +203,10 @@ async function prepareMorningCheckin(
       controller.signal,
     );
     await programRepository.saveCheckin(db, id, res.conversationId, firstSentence(res.text));
+    return id;
+  } catch (e) {
+    if (__DEV__) console.warn('[proactive] analisi del mattino non riuscita', e);
+    return null;
   } finally {
     clearTimeout(timer);
   }
@@ -263,14 +215,6 @@ async function prepareMorningCheckin(
 // ── Notifiche scritte dall'AI ────────────────────────────────────────────────
 
 const SMART_TIMEOUT_MS = 25_000;
-const SMART_RETRY_MS = 30 * 60 * 1000;
-const lastSmartAttempt: Record<string, number> = {};
-
-/** Testo AI salvato in un check-in (JSON); null per i riassunti in testo semplice. */
-function readSmart(c: { summary: string | null } | null): SmartNotification | null {
-  if (!c?.summary?.startsWith('{')) return null;
-  return parseSmartNotification(c.summary);
-}
 
 /** Notifiche e check-in degli ultimi giorni, per non ripetere argomento e consiglio. */
 async function loadRecent(
@@ -282,32 +226,31 @@ async function loadRecent(
     .filter((s) => s.body)
     .map((s) => ({ topic: s.topic ?? s.kind, body: s.body!, at: s.sentAt }));
   const checkins = await programRepository.recentCheckinSummaries(db, now.getTime() - 4 * DAY);
-  const fromCheckins = checkins.map((c) => {
-    const smart = c.summary.startsWith('{') ? parseSmartNotification(c.summary) : null;
-    return {
-      topic: smart?.topic ?? c.id.split(':')[0],
-      body: smart?.body ?? c.summary,
-      at: c.createdAt,
-    };
-  });
+  const fromCheckins = checkins
+    .filter((c) => !c.id.startsWith(SKIP_PREFIX))
+    .map((c) => {
+      const smart = c.summary.startsWith('{') ? parseSmartNotification(c.summary) : null;
+      return {
+        topic: smart?.topic ?? c.id.split(':')[0],
+        body: smart?.body ?? c.summary,
+        at: c.createdAt,
+      };
+    });
   return [...fromSent, ...fromCheckins].sort((a, b) => b.at - a.at);
 }
 
 /**
  * Una notifica scritta dall'AI scelta dall'utente (sul telefono o con la sua chiave), dagli
- * stessi dati del coach. Null se l'AI non è configurata, non risponde in tempo o sbaglia formato:
- * in quel caso resta il testo fisso.
+ * stessi dati del coach. 'skip' = l'AI ritiene che non valga la pena; null = AI non
+ * configurata, lenta o formato sbagliato (resta il testo fisso).
  */
 async function composeSmart(
   db: Db,
   settings: AppSettings,
-  key: string,
   ctx: Omit<SmartContext, 'recent'>,
   sent: ProactiveInput['sent'],
-): Promise<SmartNotification | null> {
+): Promise<SmartNotification | 'skip' | null> {
   if (!settings.ai.provider || !settings.ai.model) return null;
-  if (Date.now() - (lastSmartAttempt[key] ?? 0) < SMART_RETRY_MS) return null;
-  lastSmartAttempt[key] = Date.now();
   const { completeOnce } =
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('@/coach/chatEngine') as typeof import('@/coach/chatEngine');
@@ -321,6 +264,7 @@ async function composeSmart(
       controller.signal,
       { refresh: false },
     );
+    if (ctx.allowSkip && isSmartSkip(text)) return 'skip';
     return parseSmartNotification(text);
   } catch (e) {
     if (__DEV__) console.warn('[proactive] notifica AI non riuscita', e);
@@ -334,81 +278,50 @@ async function composeSmart(
 export function triggerFor(c: NotificationCandidate): string {
   const p = c.params;
   switch (c.kind) {
+    case 'morning':
+      return `last night's sleep just synced (${p.duration} asleep)`;
     case 'recovery':
       return `recovery signal: resting heart rate ${p.rhrUp} bpm above my 30-day average, HRV ${p.hrvDown}% below it`;
     case 'sleepDebt':
       return `sleep debt: ${p.count} of my last ${p.total} nights under 6 hours`;
     case 'activity':
-      return `afternoon check-in (steps so far ${p.steps}, usually ${p.usual} by evening)`;
+      return `I am well behind my usual activity for this time of day (steps so far ${p.steps}, usually ${p.usual} in a full day)`;
+    case 'stepsWin':
+      return `great activity day: ${p.steps} steps so far, usually ${p.usual} (celebrate it and link it to my goals)`;
+    case 'water':
+      return `water so far ${p.ml} ml of my ${p.target} ml target`;
+    case 'protein':
+      return `protein so far ${p.grams} g, about ${p.missing} g short of my target with dinner still ahead`;
+    case 'workout':
+      return `I just finished a workout (${p.activity}, ${p.minutes} min): recovery, food or hydration`;
+    case 'weight':
+      return 'I just logged a new weight: comment on the trend towards my weight goal';
+    case 'dataGap':
+      return `no new health data for ${p.days} days (watch not worn or sync stopped)`;
+    case 'weekly':
+      return 'Sunday: a short read of my week and one goal for next week';
     default:
       return c.kind;
   }
 }
 
-/** Sera: il check-in delle ore X scritto dall'AI qualche ora prima, con i dati del giorno. */
-async function prepareEveningCheckin(
-  db: Db,
-  settings: AppSettings,
-  input: Omit<ProactiveInput, 'sent'> & { sent: ProactiveInput['sent'] },
-): Promise<void> {
-  const { now, today, prefs } = input;
-  const sunday = now.getDay() === 0;
-  if (!prefs.reports.daily && !(sunday && prefs.reports.weekly)) return;
-  const t = minutesOfDay(now);
-  const evening = parseTime(prefs.eveningSummaryTime);
-  if (t < evening - 5 * 60 || t > evening - 10) return;
-  const id = `evening:${today}`;
-  if (await programRepository.getCheckin(db, id)) return;
-  const smart = await composeSmart(
-    db,
-    settings,
-    id,
-    {
-      slot: 'evening',
-      now,
-      trigger:
-        sunday && prefs.reports.weekly
-          ? 'Sunday evening: a short read of my week and one goal for next week'
-          : null,
-    },
-    input.sent,
-  );
-  if (smart) await programRepository.saveCheckin(db, id, null, JSON.stringify(smart));
-}
+/** Id scartati oggi dall'AI: salvati come check-in per non richiederli a ogni sincronizzazione. */
+const SKIP_PREFIX = 'skip:';
 
-/** Mattina senza la notte sincronizzata: una domanda mirata al posto del testo generico. */
-async function prepareMorningQuestion(
-  db: Db,
-  settings: AppSettings,
-  input: Omit<ProactiveInput, 'sent'> & { sent: ProactiveInput['sent'] },
-): Promise<void> {
-  const { now, today, prefs, nights } = input;
-  const t = minutesOfDay(now);
-  const morning = parseTime(prefs.morningCheckinTime);
-  if (t < morning - 90 || t > morning - 5) return;
-  if (nights.at(-1)?.day === today) return;
-  const id = `morning-q:${today}`;
-  if (await programRepository.getCheckin(db, id)) return;
-  const smart = await composeSmart(
+async function skippedToday(db: Db, today: string): Promise<Set<string>> {
+  const rows = await programRepository.recentCheckinSummaries(
     db,
-    settings,
-    id,
-    {
-      slot: 'morning',
-      now,
-      trigger: 'there is no sleep data from last night yet (watch not worn or not synced)',
-    },
-    input.sent,
+    new Date(`${today}T00:00:00`).getTime(),
   );
-  if (smart) await programRepository.saveCheckin(db, id, null, JSON.stringify(smart));
+  return new Set(rows.filter((r) => r.id.startsWith(SKIP_PREFIX)).map((r) => r.id.slice(5)));
 }
 
 let running = false;
 let rerun = false;
 
 /**
- * Dopo ogni sincronizzazione (e all'apertura): prepara l'analisi del mattino, riprogramma i
- * check-in con i dati aggiornati e, se c'è un avviso importante, lo invia subito.
+ * Dopo ogni sincronizzazione (e all'apertura): se i dati nuovi meritano una notifica e c'è
+ * ancora budget per oggi, la scrive con l'AI e la invia subito.
  */
 export async function runProactiveCheck(db: Db, now = new Date()): Promise<string | null> {
   if (running) {
@@ -421,44 +334,52 @@ export async function runProactiveCheck(db: Db, now = new Date()): Promise<strin
     const { settings } = useSettingsStore.getState();
     if (!settings.onboardingCompleted) return null;
     const Notifications = notificationsModule();
-    const proactive = settings.proactivity.mode === 'proactive';
+    await cancelLegacyCheckins(Notifications).catch(() => undefined);
+    if (settings.proactivity.mode !== 'proactive') return null;
     const perm = await Notifications.getPermissionsAsync();
+    if (!perm.granted) return null;
+
     const base = { ...(await loadProactiveInput(db, now)), prefs: settings.proactivity };
-    if (!proactive || !perm.granted) {
-      await scheduleCheckins(
-        Notifications,
-        db,
-        { ...base, prefs: { ...base.prefs, mode: 'passive' } },
-        now,
-      );
-      return null;
-    }
-
-    await prepareMorningCheckin(db, settings, base).catch((e: unknown) => {
-      if (__DEV__) console.warn('[proactive] analisi del mattino non riuscita', e);
-    });
-    // Testi dei check-in scritti dall'AI prima dell'orario (non bloccano mai il resto).
-    await prepareMorningQuestion(db, settings, base).catch(() => undefined);
-    await prepareEveningCheckin(db, settings, base).catch(() => undefined);
-    await scheduleCheckins(Notifications, db, base, now);
-
-    const pick = pickNotification(base, SCHEDULED_KINDS);
+    const pick = pickNotification(base, await skippedToday(db, base.today));
     if (!pick) return null;
 
-    // L'AI scrive l'avviso dai dati attuali; senza AI (o se non risponde) resta il testo fisso.
-    const smart = await composeSmart(
-      db,
-      settings,
-      pick.id,
-      { slot: slotFor(now), now, trigger: triggerFor(pick) },
-      base.sent,
-    );
-    const text = smart ?? notificationText(pick);
+    let text: { title: string; body: string; ask: string } | null = null;
+    let topic: string = pick.kind;
+    let checkinId: string | null = null;
+
+    // Mattino: il check-in completo del coach, aperto toccando la notifica.
+    if (pick.kind === 'morning') {
+      checkinId = await prepareMorningCheckin(db, settings, now);
+      const ready = checkinId ? await programRepository.getCheckin(db, checkinId) : null;
+      if (ready?.summary)
+        text = {
+          title: tr('proactive.morning.title'),
+          body: ready.summary,
+          ask: tr('proactive.morning.ask'),
+        };
+    }
+
+    if (!text) {
+      // L'AI scrive dai dati attuali; per le spinte minori può decidere di non disturbare.
+      const smart = await composeSmart(
+        db,
+        settings,
+        { slot: slotFor(now), now, trigger: triggerFor(pick), allowSkip: pick.priority < 2 },
+        base.sent,
+      );
+      if (smart === 'skip') {
+        await programRepository.saveCheckin(db, `${SKIP_PREFIX}${pick.id}`, null, 'skip');
+        return null;
+      }
+      if (smart) topic = smart.topic;
+      text = smart ?? notificationText(pick);
+    }
+
     await Notifications.scheduleNotificationAsync({
       content: {
         title: text.title,
         body: text.body,
-        data: { ask: text.ask, kind: pick.kind },
+        data: { ask: text.ask, kind: pick.kind, ...(checkinId ? { checkinId } : {}) },
       },
       trigger: null,
     });
@@ -466,7 +387,7 @@ export async function runProactiveCheck(db: Db, now = new Date()): Promise<strin
       id: pick.id,
       kind: pick.kind,
       sentAt: now.getTime(),
-      topic: smart?.topic ?? pick.kind,
+      topic,
       body: text.body,
     });
     return pick.id;
@@ -483,7 +404,7 @@ export async function runProactiveCheck(db: Db, now = new Date()): Promise<strin
   }
 }
 
-/** Riprogramma i check-in (es. dopo aver cambiato orari o spuntato azioni) senza sincronizzare. */
+/** Ricontrolla subito (es. dopo aver cambiato le impostazioni o spuntato azioni). */
 export async function refreshCheckins(): Promise<void> {
   try {
     await runProactiveCheck(await getDb());
@@ -495,8 +416,7 @@ export async function refreshCheckins(): Promise<void> {
 /** Chiede il permesso una volta, se il coach è in modalità proattiva. */
 export async function ensureNotificationPermission(): Promise<boolean> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const Notifications = require('expo-notifications') as typeof import('expo-notifications');
+    const Notifications = notificationsModule();
     const perm = await Notifications.getPermissionsAsync();
     if (perm.granted) return true;
     if (!perm.canAskAgain) return false;

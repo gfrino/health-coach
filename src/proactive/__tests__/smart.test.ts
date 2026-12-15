@@ -1,4 +1,4 @@
-import { parseSmartNotification, slotFor, smartInstruction } from '../smart';
+import { isSmartSkip, parseSmartNotification, slotFor, smartInstruction } from '../smart';
 
 describe("notifiche scritte dall'AI", () => {
   const now = new Date('2026-11-29T17:20:00');
@@ -59,5 +59,15 @@ describe("notifiche scritte dall'AI", () => {
     expect(slotFor(new Date('2026-11-29T08:00:00'))).toBe('morning');
     expect(slotFor(new Date('2026-11-29T14:00:00'))).toBe('afternoon');
     expect(slotFor(new Date('2026-11-29T19:00:00'))).toBe('evening');
+  });
+
+  it("l'AI può decidere di non disturbare, solo se le è permesso", () => {
+    const now = new Date(2026, 8, 30, 15, 0);
+    expect(smartInstruction({ slot: 'afternoon', now, recent: [], allowSkip: true })).toContain(
+      '{"skip":true}',
+    );
+    expect(smartInstruction({ slot: 'afternoon', now, recent: [] })).not.toContain('"skip"');
+    expect(isSmartSkip('```json\n{"skip": true}\n```')).toBe(true);
+    expect(isSmartSkip('{"topic":"sleep","title":"x","body":"y","ask":"z"}')).toBe(false);
   });
 });

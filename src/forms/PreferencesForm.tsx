@@ -19,10 +19,7 @@ export function PreferencesForm({ value, onChange }: Props) {
   const set = (patch: Partial<Proactivity>) => onChange({ ...value, ...patch });
   const proactive = value.mode === 'proactive';
 
-  const time = (
-    label: string,
-    key: 'morningCheckinTime' | 'eveningSummaryTime' | 'quietHoursStart' | 'quietHoursEnd',
-  ) => (
+  const time = (label: string, key: 'quietHoursStart' | 'quietHoursEnd') => (
     <Stepper
       label={label}
       display={value[key]}
@@ -46,7 +43,7 @@ export function PreferencesForm({ value, onChange }: Props) {
         }))}
       />
 
-      {/* Passivo = nessuna notifica: orari, ore di silenzio e report non servono. */}
+      {/* Passivo = nessuna notifica. Proattivo: niente orari fissi, le notifiche nascono dai dati. */}
       {proactive ? (
         <>
           <Card>
@@ -55,7 +52,7 @@ export function PreferencesForm({ value, onChange }: Props) {
               display={String(value.maxNotificationsPerDay)}
               onDecrement={() => set({ maxNotificationsPerDay: value.maxNotificationsPerDay - 1 })}
               onIncrement={() => set({ maxNotificationsPerDay: value.maxNotificationsPerDay + 1 })}
-              canDecrement={value.maxNotificationsPerDay > 0}
+              canDecrement={value.maxNotificationsPerDay > 1}
               canIncrement={value.maxNotificationsPerDay < 5}
               decrementLabel={t('components.decrease')}
               incrementLabel={t('components.increase')}
@@ -66,14 +63,7 @@ export function PreferencesForm({ value, onChange }: Props) {
           </Card>
 
           <Card>
-            {time(t('preferences.morningTime'), 'morningCheckinTime')}
-            <AppText variant="caption" tone="textMuted">
-              {t('preferences.morningHint')}
-            </AppText>
-            {time(t('preferences.summaryTime'), 'eveningSummaryTime')}
-            <AppText variant="headline" style={{ marginTop: spacing.sm }}>
-              {t('preferences.quietHours')}
-            </AppText>
+            <AppText variant="headline">{t('preferences.quietHours')}</AppText>
             {time(t('preferences.quietStart'), 'quietHoursStart')}
             {time(t('preferences.quietEnd'), 'quietHoursEnd')}
             <AppText variant="caption" tone="textMuted">
@@ -82,15 +72,11 @@ export function PreferencesForm({ value, onChange }: Props) {
           </Card>
 
           <Card>
-            <AppText variant="headline">{t('preferences.reports')}</AppText>
-            {(['daily', 'weekly', 'monthly'] as const).map((r) => (
-              <SwitchRow
-                key={r}
-                label={t(`preferences.reportTypes.${r}`)}
-                value={value.reports[r]}
-                onChange={(v) => set({ reports: { ...value.reports, [r]: v } })}
-              />
-            ))}
+            <SwitchRow
+              label={t('preferences.weeklyReport')}
+              value={value.reports.weekly}
+              onChange={(weekly) => set({ reports: { ...value.reports, weekly } })}
+            />
           </Card>
         </>
       ) : null}

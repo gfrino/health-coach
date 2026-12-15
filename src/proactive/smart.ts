@@ -42,7 +42,12 @@ export interface SmartContext {
   trigger?: string | null;
   /** Notifiche e check-in recenti (dal più recente), da non ripetere. */
   recent: { topic?: string | null; body: string; at: number }[];
+  /** L'AI può rispondere {"skip":true} se non c'è niente di davvero utile da dire. */
+  allowSkip?: boolean;
 }
+
+/** Risposta dell'AI: niente notifica, questa volta. */
+export const SMART_SKIP = 'skip' as const;
 
 const SLOT_HINT: Record<SmartSlot, string> = {
   morning: 'Morning: how last night and recovery went, and one focus for today that fits my goals.',
@@ -76,7 +81,7 @@ How to choose:
 ${recentLines}
 4. Steps are only one option among many: mention steps only if they are clearly the most relevant thing today.
 5. If my data is missing, stale or too thin for a real insight, ask ONE smart, specific question that would help you coach me (about sleep, food, energy, symptoms, a goal), with topic "question".
-6. Use real numbers from my data. Never invent data. No diagnosis, no medication advice, no guilt or moralizing.
+6. Use real numbers from my data. Never invent data. No diagnosis, no medication advice, no guilt or moralizing.${ctx.allowSkip ? '\n7. I get only a few notifications a day. If nothing in my data is genuinely useful or important to say right now (the trigger is minor and nothing else stands out), reply exactly {"skip":true} and nothing else.' : ''}
 
 Reply ONLY with JSON, no other text:
 {"topic":"${SMART_TOPICS.join('|')}","title":"max ${LIMITS.title} characters","body":"max ${LIMITS.body} characters, one or two sentences, self-contained, no markdown","ask":"the question I would ask you when I tap it, first person, max ${LIMITS.ask} characters"}
@@ -95,16 +100,25 @@ const clean = (s: unknown, max: number): string => {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6))}…`;
 };
 
-/** Legge la risposta dell'AI (anche dentro ```json … ```); null se non è utilizzabile. */
-export function parseSmartNotification(text: string): SmartNotification | null {
+function parseJson(text: string): Record<string, unknown> | null {
   const match = text.match(/\{[\s\S]*\}/);
   if (!match) return null;
-  let raw: Record<string, unknown>;
   try {
-    raw = JSON.parse(match[0]) as Record<string, unknown>;
+    return JSON.parse(match[0]) as Record<string, unknown>;
   } catch {
     return null;
   }
+}
+
+/** L'AI ha deciso che non vale la pena di inviare una notifica adesso. */
+export function isSmartSkip(text: string): boolean {
+  return parseJson(text)?.skip === true;
+}
+
+/** Legge la risposta dell'AI (anche dentro ```json … ```); null se non è utilizzabile. */
+export function parseSmartNotification(text: string): SmartNotification | null {
+  const raw = parseJson(text);
+  if (!raw) return null;
   const title = clean(raw.title, LIMITS.title);
   const body = clean(raw.body, LIMITS.body);
   const ask = clean(raw.ask, LIMITS.ask);

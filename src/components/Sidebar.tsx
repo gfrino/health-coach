@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
 
+import { appVersion } from '@/config/env';
 import { haptic } from '@/lib/haptics';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
@@ -13,7 +14,10 @@ import { AppText } from './AppText';
 import { Icon, type AppIconName } from './Icon';
 import { ProfileAvatar } from '@/profile/ProfileAvatar';
 
-/** Menu laterale (in alto a sinistra): Il mio profilo (con la foto), Oggi, Cartella clinica, Integrazioni, Provider AI, Opzioni. */
+/**
+ * Menu laterale (in alto a sinistra): Il mio profilo (con la foto), Oggi, Cartella clinica,
+ * Integrazioni, Provider AI; in fondo la versione dello store e Opzioni.
+ */
 export const useSidebar = create<{ open: boolean }>(() => ({ open: false }));
 export const openSidebar = () => {
   haptic.tap();
@@ -91,6 +95,44 @@ export function Sidebar() {
       then?.();
     });
 
+  const renderItem = (it: (typeof ITEMS)[number]) => {
+    const active = pathname.startsWith(it.route) && (!it.section || it.section === shownSection);
+    return (
+      <Pressable
+        key={`${it.route}-${it.section ?? ''}`}
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        onPress={() => {
+          haptic.select();
+          // Prima la navigazione, poi la chiusura: durante la chiusura animata del
+          // Modal iOS ignorerebbe il cambio di schermata.
+          router.navigate(
+            it.section ? { pathname: it.route, params: { section: it.section } } : it.route,
+          );
+          closeSidebar();
+        }}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.md,
+          minHeight: 52,
+          paddingHorizontal: spacing.md,
+          borderRadius: radius.md,
+          backgroundColor: active || pressed ? colors.primarySoft : 'transparent',
+        })}
+      >
+        {it.route === '/profile' ? (
+          <ProfileAvatar size={26} />
+        ) : (
+          <Icon name={it.icon} color={active ? colors.primary : colors.text} />
+        )}
+        <AppText variant="headline" style={{ color: active ? colors.primary : colors.text }}>
+          {t(it.key as 'tabs.today')}
+        </AppText>
+      </Pressable>
+    );
+  };
+
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => close()}>
       <Pressable
@@ -123,47 +165,17 @@ export function Sidebar() {
               {t('sidebar.subtitle')}
             </AppText>
           </View>
-          {ITEMS.map((it) => {
-            const active =
-              pathname.startsWith(it.route) && (!it.section || it.section === shownSection);
-            return (
-              <Pressable
-                key={`${it.route}-${it.section ?? ''}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => {
-                  haptic.select();
-                  // Prima la navigazione, poi la chiusura: durante la chiusura animata del
-                  // Modal iOS ignorerebbe il cambio di schermata.
-                  router.navigate(
-                    it.section ? { pathname: it.route, params: { section: it.section } } : it.route,
-                  );
-                  closeSidebar();
-                }}
-                style={({ pressed }) => ({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: spacing.md,
-                  minHeight: 52,
-                  paddingHorizontal: spacing.md,
-                  borderRadius: radius.md,
-                  backgroundColor: active || pressed ? colors.primarySoft : 'transparent',
-                })}
-              >
-                {it.route === '/profile' ? (
-                  <ProfileAvatar size={26} />
-                ) : (
-                  <Icon name={it.icon} color={active ? colors.primary : colors.text} />
-                )}
-                <AppText
-                  variant="headline"
-                  style={{ color: active ? colors.primary : colors.text }}
-                >
-                  {t(it.key as 'tabs.today')}
-                </AppText>
-              </Pressable>
-            );
-          })}
+          {ITEMS.filter((it) => it.route !== '/settings').map(renderItem)}
+          {/* Opzioni in fondo, con sopra la versione installata (quella dello store). */}
+          <View style={{ flex: 1 }} />
+          <AppText
+            variant="caption"
+            tone="textMuted"
+            style={{ paddingHorizontal: spacing.md, marginBottom: spacing.xs }}
+          >
+            {t('sidebar.version', { version: appVersion })}
+          </AppText>
+          {ITEMS.filter((it) => it.route === '/settings').map(renderItem)}
         </Animated.View>
       </Pressable>
     </Modal>

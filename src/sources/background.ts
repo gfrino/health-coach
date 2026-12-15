@@ -47,6 +47,7 @@ export async function enableHealthKitBackgroundDelivery(onChange: () => void): P
   const types = [
     ['HKQuantityTypeIdentifierStepCount', hk.UpdateFrequency.hourly],
     ['HKQuantityTypeIdentifierRestingHeartRate', hk.UpdateFrequency.hourly],
+    ['HKQuantityTypeIdentifierHeartRateVariabilitySDNN', hk.UpdateFrequency.hourly],
     ['HKQuantityTypeIdentifierBodyMass', hk.UpdateFrequency.hourly],
     ['HKCategoryTypeIdentifierSleepAnalysis', hk.UpdateFrequency.immediate],
     ['HKWorkoutTypeIdentifier', hk.UpdateFrequency.hourly],
