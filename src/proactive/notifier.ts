@@ -379,7 +379,15 @@ export async function runProactiveCheck(db: Db, now = new Date()): Promise<strin
       content: {
         title: text.title,
         body: text.body,
-        data: { ask: text.ask, kind: pick.kind, ...(checkinId ? { checkinId } : {}) },
+        data: {
+          ask: text.ask,
+          kind: pick.kind,
+          // Toccandola, il testo diventa il primo messaggio del coach in chat.
+          nid: pick.id,
+          title: text.title,
+          body: text.body,
+          ...(checkinId ? { checkinId } : {}),
+        },
       },
       trigger: null,
     });

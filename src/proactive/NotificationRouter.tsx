@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 
 /**
- * Notifiche proattive: mostrate anche con l'app aperta; toccandole si apre una nuova chat
- * con il coach, che risponde subito alla domanda legata alla notifica.
+ * Notifiche proattive: mostrate anche con l'app aperta; toccandole si apre una chat che inizia
+ * con il messaggio del coach (lo stesso della notifica), a cui l'utente può rispondere.
  */
 export function NotificationRouter() {
   useEffect(() => {
@@ -29,6 +29,18 @@ export function NotificationRouter() {
             return;
           }
         }
+        // Il testo della notifica diventa il primo messaggio del coach nella chat.
+        const nid = typeof data?.nid === 'string' ? data.nid : null;
+        const title = typeof data?.title === 'string' ? data.title : '';
+        const body = typeof data?.body === 'string' ? data.body : '';
+        if (nid && body) {
+          const conversationId = await notificationChat({ id: nid, title, body });
+          if (conversationId) {
+            router.navigate({ pathname: '/coach', params: { c: conversationId } });
+            return;
+          }
+        }
+        // Notifiche delle versioni precedenti: domanda pronta in una nuova chat.
         const ask = typeof data?.ask === 'string' ? data.ask : null;
         if (!ask) return;
         router.navigate({ pathname: '/coach', params: { new: String(Date.now()), ask } });
@@ -63,6 +75,25 @@ async function preparedCheckin(id: string): Promise<string | null> {
     return (await conversationRepository.getConversation(db, c.conversationId))
       ? c.conversationId
       : null;
+  } catch {
+    return null;
+  }
+}
+
+async function notificationChat(n: { id: string; title: string; body: string }) {
+  try {
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    const { getDb } = require('@/db') as typeof import('@/db');
+    const { useSettingsStore } =
+      require('@/store/settingsStore') as typeof import('@/store/settingsStore');
+    const { conversationForNotification } =
+      require('./notificationChat') as typeof import('./notificationChat');
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const { ai } = useSettingsStore.getState().settings;
+    return await conversationForNotification(await getDb(), n, {
+      provider: ai.provider ?? null,
+      model: ai.model ?? null,
+    });
   } catch {
     return null;
   }
