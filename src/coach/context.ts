@@ -492,6 +492,27 @@ export function composeSystemPrompt(full: CoachContextInput): string {
 }
 
 /**
+ * Riepilogo dei dati di salute da condividere con un'altra app (es. ChatGPT) quando l'utente lo
+ * chiede: solo i dati calcolati dall'app, senza istruzioni, memoria o conversazioni del coach.
+ */
+export function composeShareSummary(input: CoachContextInput, header: string): string {
+  const sections: (string | null)[] = [
+    header,
+    `DATE: ${localIsoDate(input.now)}`,
+    profileSection(input.profile, input.now),
+    goalSection(input.profile),
+    insightsSection(input.insights, input.anomalies),
+    metricsSection(input.metrics, []),
+    extraMeasuresSection(input.extras, input.cycle),
+    labsSection(input.labs),
+    journalSection(input.journal),
+    programsSection(input.programs, true),
+    foodSection(input.food, true),
+  ];
+  return sections.filter((s): s is string => !!s).join('\n\n');
+}
+
+/**
  * Storico recente per il provider: ultimi N messaggi utente/assistente di testo,
  * iniziando sempre da un messaggio utente (requisito di alcuni provider).
  */

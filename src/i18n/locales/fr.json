@@ -293,7 +293,12 @@
         "2": "modéré",
         "3": "fort"
       }
-    }
+    },
+    "shareSummary": "Partager le résumé",
+    "shareSummaryTitle": "Mon résumé de santé",
+    "shareSummaryHint": "Envoie tes données principales (sommeil, activité, analyses, journal) à une autre app, par exemple ChatGPT. Seulement quand tu touches le bouton.",
+    "shareSummaryHeader": "Mon résumé de santé depuis AlbA. Utilise-le comme contexte pour mes questions. Les chiffres sont calculés par l'app à partir de mes données ; ce ne sont pas des diagnostics.",
+    "shareSummaryError": "Impossible de préparer le résumé. Réessaie."
   },
   "journal": {
     "emptyTitle": "Ton journal est vide",

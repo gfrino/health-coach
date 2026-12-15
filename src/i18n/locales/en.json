@@ -293,7 +293,12 @@
         "2": "moderate",
         "3": "severe"
       }
-    }
+    },
+    "shareSummary": "Share summary",
+    "shareSummaryTitle": "My health summary",
+    "shareSummaryHint": "Send your main data (sleep, activity, lab results, journal) to another app, for example ChatGPT. Only happens when you tap it.",
+    "shareSummaryHeader": "My health summary from AlbA. Use it as context for my questions. The numbers are calculated by the app from my data; they are not diagnoses.",
+    "shareSummaryError": "The summary could not be prepared. Please try again."
   },
   "journal": {
     "emptyTitle": "Your journal is empty",

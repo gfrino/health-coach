@@ -293,7 +293,12 @@
         "2": "moderato",
         "3": "forte"
       }
-    }
+    },
+    "shareSummary": "Condividi riepilogo",
+    "shareSummaryTitle": "Il mio riepilogo di salute",
+    "shareSummaryHint": "Invia i tuoi dati principali (sonno, attività, esami, diario) a un'altra app, per esempio ChatGPT. Parte solo quando lo tocchi.",
+    "shareSummaryHeader": "Il mio riepilogo di salute da AlbA. Usalo come contesto per le mie domande. I numeri sono calcolati dall'app dai miei dati; non sono diagnosi.",
+    "shareSummaryError": "Non è stato possibile preparare il riepilogo. Riprova."
   },
   "journal": {
     "emptyTitle": "Il diario è vuoto",

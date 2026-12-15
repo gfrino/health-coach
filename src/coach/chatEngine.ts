@@ -29,7 +29,13 @@ import { loadWeightGoal, weightGoalLines } from '@/goals/progress';
 import { loadProgramContext } from '@/programs/summary';
 import { getTodayTotalsAt } from '@/sources/freshness';
 
-import { composeSystemPrompt, recentHistory, type FoodContext } from './context';
+import {
+  composeShareSummary,
+  composeSystemPrompt,
+  recentHistory,
+  type CoachContextInput,
+  type FoodContext,
+} from './context';
 import { loadCycle, loadExtraMeasures } from './extraMeasures';
 import { buildHealthSnapshot } from './snapshot';
 import { COACH_TOOLS, executeTool } from './tools';
@@ -84,6 +90,32 @@ export async function buildSystemPrompt(
   /** compact: true forza il prompt ridotto (ripiego dell'AI di Apple sul telefono). */
   options: { compact?: boolean } = {},
 ): Promise<string> {
+  return composeSystemPrompt(await loadCoachContextInput(db, settings, now, options));
+}
+
+/**
+ * Riepilogo dei dati da condividere con un'altra app (es. ChatGPT), su richiesta dell'utente:
+ * gli stessi dati calcolati dall'app che vede il coach, senza istruzioni né memoria del coach.
+ */
+export async function buildShareSummary(
+  db: Db,
+  settings: AppSettings,
+  now: Date,
+  header: string,
+): Promise<string> {
+  return composeShareSummary(
+    await loadCoachContextInput(db, settings, now, { compact: false }),
+    header,
+  );
+}
+
+/** Dati del contesto del coach (profilo, misure, esami, diario, programmi, cibo…). */
+export async function loadCoachContextInput(
+  db: Db,
+  settings: AppSettings,
+  now: Date,
+  options: { compact?: boolean } = {},
+): Promise<CoachContextInput> {
   const [
     profile,
     memoryFacts,
@@ -135,7 +167,7 @@ export async function buildSystemPrompt(
       refHigh: l.refHigh,
       date: l.measuredAt,
     }));
-  return composeSystemPrompt({
+  return {
     coach: settings.coach,
     language: resolveLanguage(settings.language, deviceLanguageCodes()),
     profile: { ...profile, weightGoal: weightGoal ? weightGoalLines(weightGoal) : null },
@@ -161,7 +193,7 @@ export async function buildSystemPrompt(
     todayTotalsAt: getTodayTotalsAt(),
     now,
     compact,
-  });
+  };
 }
 
 /** Diario alimentare per il coach: voci di oggi, media degli ultimi giorni, obiettivo dell'app. */

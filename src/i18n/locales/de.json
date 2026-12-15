@@ -293,7 +293,12 @@
         "2": "mittel",
         "3": "stark"
       }
-    }
+    },
+    "shareSummary": "Zusammenfassung teilen",
+    "shareSummaryTitle": "Meine Gesundheitszusammenfassung",
+    "shareSummaryHint": "Sende deine wichtigsten Daten (Schlaf, Aktivität, Laborwerte, Tagebuch) an eine andere App, zum Beispiel ChatGPT. Geschieht nur, wenn du tippst.",
+    "shareSummaryHeader": "Meine Gesundheitszusammenfassung aus AlbA. Nutze sie als Kontext für meine Fragen. Die Zahlen berechnet die App aus meinen Daten; es sind keine Diagnosen.",
+    "shareSummaryError": "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuche es erneut."
   },
   "journal": {
     "emptyTitle": "Dein Tagebuch ist leer",

@@ -12,6 +12,7 @@ import { useTheme } from '@/theme';
 
 import { loadToday, type TodayData } from './loadToday';
 import { OtherMeasures } from './OtherMeasures';
+import { ShareSummaryButton } from './ShareSummaryButton';
 
 /**
  * Dati di esempio: in sviluppo, oppure nelle build locali per gli screenshot dello store
@@ -263,6 +264,8 @@ export function TodaySection() {
       </MetricCard>
 
       <OtherMeasures />
+
+      <ShareSummaryButton />
 
       {/* Solo sviluppo / build per gli screenshot: riallinea i dati di esempio a oggi. */}
       {SHOW_DEMO_DATA ? (
