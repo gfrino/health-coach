@@ -12,7 +12,8 @@
     "add": "Aggiungi",
     "delete": "Elimina",
     "removeItem": "Rimuovi {{item}}",
-    "edit": "Modifica"
+    "edit": "Modifica",
+    "close": "Chiudi"
   },
   "tabs": {
     "coach": "Coach",
@@ -1581,6 +1582,10 @@
     "terms": "Termini e condizioni",
     "trialLeft_one": "Prova gratuita: ultimo giorno",
     "trialLeft_other": "Prova gratuita: {{count}} giorni",
-    "carLocked": "La prova gratuita è finita: sblocca Alba dall'app sul telefono."
+    "carLocked": "La prova gratuita è finita: sblocca Alba dall'app sul telefono.",
+    "unlockTitle": "Sblocca Alba",
+    "unlockBody": "Sblocca il coach per sempre con un unico acquisto: niente abbonamento. Puoi farlo anche durante la prova gratuita.",
+    "settingsRow": "Sblocca Alba",
+    "settingsRowValue": "Acquista o ripristina l'acquisto"
   }
 }

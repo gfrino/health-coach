@@ -79,6 +79,7 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={onboardingCompleted}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="unlock" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </ThemeProvider>

@@ -12,7 +12,8 @@
     "add": "Ajouter",
     "delete": "Supprimer",
     "removeItem": "Retirer {{item}}",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "close": "Fermer"
   },
   "tabs": {
     "coach": "Coach",
@@ -1581,6 +1582,10 @@
     "terms": "Conditions d'utilisation",
     "trialLeft_one": "Essai gratuit : dernier jour",
     "trialLeft_other": "Essai gratuit : encore {{count}} jours",
-    "carLocked": "Ton essai gratuit est terminé : débloque Alba depuis l'app sur ton téléphone."
+    "carLocked": "Ton essai gratuit est terminé : débloque Alba depuis l'app sur ton téléphone.",
+    "unlockTitle": "Débloquer Alba",
+    "unlockBody": "Débloquez le coach pour toujours avec un seul achat : sans abonnement. Vous pouvez le faire aussi pendant l'essai gratuit.",
+    "settingsRow": "Débloquer Alba",
+    "settingsRowValue": "Acheter ou restaurer l'achat"
   }
 }

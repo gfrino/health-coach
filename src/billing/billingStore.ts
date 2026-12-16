@@ -24,6 +24,8 @@ interface BillingState extends AccessState {
   init: (onboardingCompleted: boolean) => Promise<void>;
   buy: () => Promise<void>;
   restore: () => Promise<boolean>;
+  /** Carica il prezzo se manca (es. utenti storici, che all'avvio non contattano lo store). */
+  loadPrice: () => Promise<void>;
 }
 
 let connected = false;
@@ -72,6 +74,12 @@ export const useBillingStore = create<BillingState>((set, get) => {
     return true;
   };
 
+  const fetchPrice = async () => {
+    const products = await iap().fetchProducts({ skus: [FULL_PRODUCT_ID], type: 'in-app' });
+    const product = products?.find((p) => p.id === FULL_PRODUCT_ID);
+    if (product) set({ price: product.displayPrice });
+  };
+
   return {
     status: 'trial',
     daysLeft: 0,
@@ -89,9 +97,7 @@ export const useBillingStore = create<BillingState>((set, get) => {
       try {
         await connect();
         if (await checkOwned()) return;
-        const products = await iap().fetchProducts({ skus: [FULL_PRODUCT_ID], type: 'in-app' });
-        const product = products?.find((p) => p.id === FULL_PRODUCT_ID);
-        if (product) set({ price: product.displayPrice });
+        await fetchPrice();
       } catch {
         // store non raggiungibile (offline, simulatore): resta lo stato locale
       }
@@ -125,6 +131,16 @@ export const useBillingStore = create<BillingState>((set, get) => {
       } catch (e) {
         set({ busy: false, error: e instanceof Error ? e.message : 'error' });
         return false;
+      }
+    },
+
+    loadPrice: async () => {
+      if (get().price || get().status === 'purchased') return;
+      try {
+        await connect();
+        await fetchPrice();
+      } catch {
+        // store non raggiungibile: il pulsante resta senza prezzo
       }
     },
   };

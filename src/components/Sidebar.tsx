@@ -178,13 +178,35 @@ export function Sidebar() {
             {t('sidebar.version', { version: appVersion })}
           </AppText>
           {trial != null ? (
-            <AppText
-              variant="caption"
-              tone="primary"
-              style={{ paddingHorizontal: spacing.md, marginBottom: spacing.xs }}
+            // Toccando i giorni di prova si apre lo sblocco: si può acquistare prima della fine.
+            <Pressable
+              onPress={() => {
+                closeSidebar();
+                router.push('/unlock');
+              }}
+              accessibilityRole="button"
+              accessibilityHint={t('billing.unlockTitle')}
+              hitSlop={6}
+              style={({ pressed }) => ({
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.xs,
+                marginBottom: spacing.xs,
+                borderRadius: radius.md,
+                backgroundColor: pressed ? colors.primarySoft : 'transparent',
+              })}
             >
-              {t('billing.trialLeft', { count: trial })}
-            </AppText>
+              <AppText variant="caption" tone="primary" numberOfLines={1}>
+                {t('billing.trialLeft', { count: trial })}
+              </AppText>
+              <AppText
+                variant="caption"
+                tone="primary"
+                numberOfLines={1}
+                style={{ fontWeight: '600' }}
+              >
+                {t('billing.unlockTitle')} ›
+              </AppText>
+            </Pressable>
           ) : null}
           {ITEMS.filter((it) => it.route === '/settings').map(renderItem)}
         </Animated.View>

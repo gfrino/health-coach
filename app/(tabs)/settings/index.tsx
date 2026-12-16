@@ -4,9 +4,11 @@ import { Stack } from 'expo-router/stack';
 import { Alert, Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useBillingStore } from '@/billing/billingStore';
 import { AppText, Card, InfoRow, NavRow, OptionGroup, Screen } from '@/components';
 import { SUPPORTED_LANGUAGES, type AppSettings, type Units } from '@/config/settingsSchema';
 import { appVersion, codeVersion } from '@/config/env';
+import { featureFlags } from '@/config/featureFlags';
 import { getDatabaseInfo } from '@/db';
 import { DEVELOPER, LEGAL_DOCS } from '@/legal';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -16,6 +18,10 @@ export default function SettingsScreen() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const dbInfo = getDatabaseInfo();
+  // Sblocca / Ripristina per tutti tranne chi ha già acquistato (prova, scaduta, utenti storici).
+  const showUnlock = useBillingStore(
+    (s) => featureFlags.billingEnabled && s.status !== 'purchased',
+  );
 
   const save = (patch: Partial<AppSettings>) =>
     update(patch).catch(() => Alert.alert(t('errors.generic')));
@@ -47,6 +53,14 @@ export default function SettingsScreen() {
             value={t(`preferences.modes.${settings.proactivity.mode}.label`)}
             onPress={() => router.push('/settings/proactivity')}
           />
+          {showUnlock ? (
+            <NavRow
+              icon="sparkles"
+              label={t('billing.settingsRow')}
+              value={t('billing.settingsRowValue')}
+              onPress={() => router.push('/unlock')}
+            />
+          ) : null}
         </Card>
 
         <OptionGroup

@@ -12,7 +12,8 @@
     "add": "Add",
     "delete": "Delete",
     "removeItem": "Remove {{item}}",
-    "edit": "Edit"
+    "edit": "Edit",
+    "close": "Close"
   },
   "tabs": {
     "coach": "Coach",
@@ -1581,6 +1582,10 @@
     "terms": "Terms and conditions",
     "trialLeft_one": "Free trial: last day",
     "trialLeft_other": "Free trial: {{count}} days left",
-    "carLocked": "Your free trial has ended: unlock Alba from the app on your phone."
+    "carLocked": "Your free trial has ended: unlock Alba from the app on your phone.",
+    "unlockTitle": "Unlock Alba",
+    "unlockBody": "Unlock the coach forever with a single purchase: no subscription. You can do it during the free trial too.",
+    "settingsRow": "Unlock Alba",
+    "settingsRowValue": "Buy or restore your purchase"
   }
 }

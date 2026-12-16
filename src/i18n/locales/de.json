@@ -12,7 +12,8 @@
     "add": "Hinzufügen",
     "delete": "Löschen",
     "removeItem": "{{item}} entfernen",
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "close": "Schließen"
   },
   "tabs": {
     "coach": "Coach",
@@ -1581,6 +1582,10 @@
     "terms": "Nutzungsbedingungen",
     "trialLeft_one": "Testphase: letzter Tag",
     "trialLeft_other": "Testphase: noch {{count}} Tage",
-    "carLocked": "Deine Testphase ist vorbei: Schalte Alba in der App auf dem Telefon frei."
+    "carLocked": "Deine Testphase ist vorbei: Schalte Alba in der App auf dem Telefon frei.",
+    "unlockTitle": "Alba freischalten",
+    "unlockBody": "Schalte den Coach mit einem einzigen Kauf für immer frei: kein Abo. Das geht auch während der Gratis-Testphase.",
+    "settingsRow": "Alba freischalten",
+    "settingsRowValue": "Kaufen oder Kauf wiederherstellen"
   }
 }

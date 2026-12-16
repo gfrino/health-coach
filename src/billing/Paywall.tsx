@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -10,17 +11,26 @@ import { useBillingStore } from './billingStore';
 /**
  * Prova finita: il coach (chat, voce, notifiche) si sblocca con l'acquisto una tantum.
  * I dati restano consultabili e condivisibili anche senza acquisto: sono dell'utente.
+ * `mode="unlock"`: aperta di propria scelta (menu laterale, Opzioni) anche durante la prova.
  */
-export function Paywall() {
+export function Paywall({ mode = 'expired' }: { mode?: 'expired' | 'unlock' }) {
   const { t } = useTranslation();
   const { spacing } = useTheme();
-  const { price, busy, error, buy, restore } = useBillingStore();
+  const { price, busy, error, buy, restore, loadPrice } = useBillingStore();
+
+  useEffect(() => {
+    void loadPrice();
+  }, [loadPrice]);
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg, flexGrow: 1 }}>
       <View style={{ gap: spacing.sm, marginTop: spacing.xl }}>
-        <AppText variant="title">{t('billing.title')}</AppText>
-        <AppText tone="textMuted">{t('billing.body')}</AppText>
+        <AppText variant="title">
+          {t(mode === 'unlock' ? 'billing.unlockTitle' : 'billing.title')}
+        </AppText>
+        <AppText tone="textMuted">
+          {t(mode === 'unlock' ? 'billing.unlockBody' : 'billing.body')}
+        </AppText>
       </View>
       <Card style={{ gap: spacing.sm }}>
         {(['coach', 'notifications', 'analyses', 'forever'] as const).map((k) => (
