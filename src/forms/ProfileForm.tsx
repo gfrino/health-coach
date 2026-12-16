@@ -8,6 +8,7 @@ import { writeBodyToHealth } from '@/food/healthWrite';
 import { latestBody, recordManualBody, type LatestBody } from '@/profile/body';
 import type { Profile } from '@/db/repositories/profileRepository';
 import { GOALS } from '@/goals/goals';
+import { addDaysIso, localIsoDate } from '@/lib/time';
 import { readHealthProfilePrefill } from '@/sources/platformHealth';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
@@ -210,6 +211,9 @@ export function useProfileForm() {
             label={t('profileSetup.targetDate')}
             value={profile.targetDate}
             onChange={(targetDate) => set({ targetDate })}
+            min={addDaysIso(localIsoDate(), 1)}
+            max={addDaysIso(localIsoDate(), 365 * 10)}
+            initial={addDaysIso(localIsoDate(), 90)}
           />
           <AppText variant="caption" tone="textMuted">
             {t('profileSetup.targetHint')}

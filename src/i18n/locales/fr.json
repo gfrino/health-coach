@@ -459,6 +459,10 @@
   },
   "components": {
     "dateInvalid": "Date non valide",
+    "dateTooEarly": "La date est trop ancienne (au plus tôt le {{date}})",
+    "dateTooLate": "La date est trop lointaine (au plus tard le {{date}})",
+    "chooseDate": "Choisir une date",
+    "clearDate": "Supprimer la date",
     "dd": "JJ",
     "mm": "MM",
     "yyyy": "AAAA",
