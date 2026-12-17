@@ -3,6 +3,7 @@ import {
   getBiologicalSexAsync,
   getDateOfBirthAsync,
   getMostRecentQuantitySample,
+  getRequestStatusForAuthorization,
   isHealthDataAvailableAsync,
   queryQuantitySamples,
   requestAuthorization,
@@ -11,7 +12,7 @@ import {
 
 import { HEALTHKIT_CHARACTERISTICS, permissionIdentifiers } from '../healthDataTypes';
 import type { NormalizedMetric } from '../model';
-import { normalizeQuantitySample } from '../normalize/healthKit';
+import { isOwnFoodSample, normalizeQuantitySample } from '../normalize/healthKit';
 import type { ConnectResult, HealthAvailability, ProfilePrefill } from '../types';
 
 export async function getAvailability(): Promise<HealthAvailability> {
@@ -76,4 +77,38 @@ export async function readLatestBody(): Promise<NormalizedMetric[]> {
     if (latest) out.push(latest);
   }
   return out;
+}
+
+const BODY_READ = [
+  'HKQuantityTypeIdentifierBodyMass',
+  'HKQuantityTypeIdentifierHeight',
+] as unknown as readonly ObjectTypeIdentifier[];
+
+/**
+ * Lettura di peso e altezza mai chiesta a iOS (collegamento fatto con una versione vecchia, o
+ * scheda dei permessi chiusa a metà): la chiede ora. Se iOS l'ha già chiesta non mostra niente.
+ * Solo in primo piano (apre la scheda di Apple Salute).
+ */
+export async function askBodyRead(): Promise<void> {
+  const status = await getRequestStatusForAuthorization({ toRead: BODY_READ });
+  if (Number(status) === 1) await requestAuthorization({ toRead: BODY_READ });
+}
+
+/** Diagnostica: cosa restituisce davvero Apple Salute per il peso (anche le misure dell'app). */
+export async function bodyDiagnostics(): Promise<string> {
+  const status = await getRequestStatusForAuthorization({ toRead: BODY_READ });
+  const samples = await queryQuantitySamples('HKQuantityTypeIdentifierBodyMass', {
+    limit: 50,
+    ascending: false,
+    unit: 'kg',
+  });
+  const own = samples.filter((x) => isOwnFoodSample(x as never)).length;
+  const first = samples[0];
+  const src = first?.sourceRevision?.source;
+  return [
+    `ask=${Number(status)} n=${samples.length} own=${own}`,
+    first
+      ? `${Math.round(first.quantity * 100) / 100} kg · ${first.endDate.toLocaleString()} · ${src?.bundleIdentifier ?? src?.name ?? '?'}`
+      : 'no samples',
+  ].join(' · ');
 }

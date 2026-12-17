@@ -95,7 +95,7 @@ export function useProfileForm() {
   useFocusEffect(
     useCallback(() => {
       if (!healthConnected) return;
-      void refreshLatestBody();
+      void refreshLatestBody(true);
       void syncHealthData();
     }, [healthConnected]),
   );

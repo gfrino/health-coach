@@ -9,7 +9,12 @@ import { useSettingsStore } from '@/store/settingsStore';
 
 import { generateDemoData, SOURCE_DEMO } from './demo/demoData';
 import { setTodayTotalsAt } from './freshness';
-import { platformHealthSource, readLatestHealthBody } from './platformHealth';
+import {
+  askHealthBodyRead,
+  healthBodyDiagnostics,
+  platformHealthSource,
+  readLatestHealthBody,
+} from './platformHealth';
 import type { SyncProgress, SyncReport } from './syncTypes';
 
 /**
@@ -162,8 +167,10 @@ export function syncHealthData(
  * misure e copiate nel profilo. Veloce (due letture): non dipende dalla sincronizzazione completa,
  * che legge prima la frequenza cardiaca e può interrompersi prima di arrivare al peso.
  */
-export async function refreshLatestBody(): Promise<void> {
+export async function refreshLatestBody(ask = false): Promise<void> {
   try {
+    // Dal profilo (in primo piano): se iOS non ha mai chiesto la lettura del peso, la chiede ora.
+    if (ask) await askHealthBodyRead();
     const rows = await readLatestHealthBody();
     if (!rows.length) return;
     const db = await getDb();
@@ -198,8 +205,10 @@ export async function weightDiagnostics(): Promise<string> {
     platformHealthSource,
     Platform.OS === 'ios' ? 'HKQuantityTypeIdentifierBodyMass' : 'Weight',
   );
+  const raw = await healthBodyDiagnostics();
   return [
     `Health: ${health}`,
+    `Raw: ${raw}`,
     `App: ${saved ? `${fmt(saved.value, saved.end_at)} (${saved.source})` : '—'}`,
     `Sync: ${state?.lastSyncedAt ? new Date(state.lastSyncedAt).toLocaleString() : '—'}${state?.lastError ? ` · ${state.lastError}` : ''}`,
   ].join('\n');

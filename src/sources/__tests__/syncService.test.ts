@@ -31,6 +31,8 @@ jest.mock('@/store/settingsStore', () => ({
 jest.mock('../platformHealth', () => ({
   platformHealthSource: 'apple_health',
   readLatestHealthBody: jest.fn(async () => []),
+  askHealthBodyRead: jest.fn(async () => undefined),
+  healthBodyDiagnostics: jest.fn(async () => ''),
 }));
 jest.mock('@/profile/body', () => ({ syncProfileBody: jest.fn(async () => false) }));
 jest.mock('../demo/demoData', () => ({ generateDemoData: jest.fn(), SOURCE_DEMO: 'demo' }));

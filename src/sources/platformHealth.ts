@@ -23,6 +23,8 @@ interface Access {
   requestReadAccess(): Promise<ConnectResult>;
   readProfilePrefill(): Promise<ProfilePrefill>;
   readLatestBody(): Promise<NormalizedMetric[]>;
+  askBodyRead?: () => Promise<void>;
+  bodyDiagnostics?: () => Promise<string>;
   openInstallPage?: () => Promise<void>;
 }
 
@@ -106,5 +108,26 @@ export async function readLatestHealthBody(throwErrors = false): Promise<Normali
   } catch (e) {
     if (throwErrors) throw e;
     return [];
+  }
+}
+
+/** Chiede (una volta) la lettura di peso e altezza se iOS non l'ha mai chiesta. Solo in primo piano. */
+export async function askHealthBodyRead(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  if (useSettingsStore.getState().settings.healthSourceConnectedAt === null) return;
+  try {
+    await access().askBodyRead?.();
+  } catch {
+    // Apple Salute non disponibile.
+  }
+}
+
+/** Diagnostica grezza del peso dalla sorgente (solo iOS). */
+export async function healthBodyDiagnostics(): Promise<string> {
+  if (Platform.OS !== 'ios') return '';
+  try {
+    return (await access().bodyDiagnostics?.()) ?? '';
+  } catch (e) {
+    return `error: ${e instanceof Error ? e.message : String(e)}`;
   }
 }
