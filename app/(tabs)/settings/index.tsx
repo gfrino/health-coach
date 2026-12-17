@@ -6,13 +6,13 @@ import { Alert, Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useBillingStore } from '@/billing/billingStore';
-import { AppText, Card, InfoRow, NavRow, OptionGroup, Screen } from '@/components';
+import { AppText, Button, Card, InfoRow, NavRow, OptionGroup, Screen } from '@/components';
 import { SUPPORTED_LANGUAGES, type AppSettings, type Units } from '@/config/settingsSchema';
 import { appVersion, codeVersion } from '@/config/env';
 import { featureFlags } from '@/config/featureFlags';
 import { getDatabaseInfo } from '@/db';
 import { DEVELOPER, LEGAL_DOCS } from '@/legal';
-import { weightDiagnostics } from '@/sources/syncService';
+import { requestWeightAccess, weightDiagnostics } from '@/sources/syncService';
 import { useSettingsStore } from '@/store/settingsStore';
 
 export default function SettingsScreen() {
@@ -155,6 +155,14 @@ export default function SettingsScreen() {
               {weightDiag}
             </AppText>
           ) : null}
+          <Button
+            label="Apple Health: weight access"
+            onPress={() => {
+              requestWeightAccess()
+                .then(setWeightDiag)
+                .catch((e: unknown) => setWeightDiag(String(e)));
+            }}
+          />
         </Card>
 
         <AppText variant="headline">{t('settings.sections.developer')}</AppText>

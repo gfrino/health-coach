@@ -14,6 +14,8 @@ import {
   healthBodyDiagnostics,
   platformHealthSource,
   readLatestHealthBody,
+  requestHealthBodyReadNow,
+  requestHealthReadAccess,
 } from './platformHealth';
 import type { SyncProgress, SyncReport } from './syncTypes';
 
@@ -279,4 +281,17 @@ export function refreshTodayTotals(): Promise<void> {
       refreshingToday = null;
     });
   return refreshingToday;
+}
+
+/** Diagnostica (Opzioni → Info): chiede la lettura del peso, rilegge e restituisce lo stato. */
+export async function requestWeightAccess(): Promise<string> {
+  const res = await requestHealthBodyReadNow();
+  // Anche la richiesta completa (tutti i tipi): se fallisce, qui si vede l'errore.
+  const all = await requestHealthReadAccess()
+    .then((r) => `all: ${String(r.completed)}`)
+    .catch((e: unknown) =>
+      `all error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200),
+    );
+  await refreshLatestBody();
+  return `${res} · ${all}\n${await weightDiagnostics()}`;
 }

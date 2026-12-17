@@ -33,6 +33,8 @@ jest.mock('../platformHealth', () => ({
   readLatestHealthBody: jest.fn(async () => []),
   askHealthBodyRead: jest.fn(async () => undefined),
   healthBodyDiagnostics: jest.fn(async () => ''),
+  requestHealthBodyReadNow: jest.fn(async () => ''),
+  requestHealthReadAccess: jest.fn(async () => ({ completed: true })),
 }));
 jest.mock('@/profile/body', () => ({ syncProfileBody: jest.fn(async () => false) }));
 jest.mock('../demo/demoData', () => ({ generateDemoData: jest.fn(), SOURCE_DEMO: 'demo' }));

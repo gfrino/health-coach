@@ -25,6 +25,7 @@ interface Access {
   readLatestBody(): Promise<NormalizedMetric[]>;
   askBodyRead?: () => Promise<void>;
   bodyDiagnostics?: () => Promise<string>;
+  requestBodyReadNow?: () => Promise<string>;
   openInstallPage?: () => Promise<void>;
 }
 
@@ -129,5 +130,15 @@ export async function healthBodyDiagnostics(): Promise<string> {
     return (await access().bodyDiagnostics?.()) ?? '';
   } catch (e) {
     return `error: ${e instanceof Error ? e.message : String(e)}`;
+  }
+}
+
+/** Diagnostica: chiede ora a iOS la lettura di peso e altezza (solo iOS). */
+export async function requestHealthBodyReadNow(): Promise<string> {
+  if (Platform.OS !== 'ios') return '';
+  try {
+    return (await access().requestBodyReadNow?.()) ?? '';
+  } catch (e) {
+    return `request error: ${e instanceof Error ? e.message : String(e)}`;
   }
 }
