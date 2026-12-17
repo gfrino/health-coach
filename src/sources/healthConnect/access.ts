@@ -11,6 +11,8 @@ import {
 } from 'react-native-health-connect';
 
 import { androidReadTypes } from '../platformHealth';
+import type { NormalizedMetric } from '../model';
+import { normalizeHCRecord } from '../normalize/healthConnect';
 import type { ConnectResult, HealthAvailability, ProfilePrefill } from '../types';
 
 const HEALTH_CONNECT_PACKAGE = 'com.google.android.apps.healthdata';
@@ -80,4 +82,24 @@ export async function readProfilePrefill(): Promise<ProfilePrefill> {
   if (h) out.heightCm = Math.round(h.height.inMeters * 100);
   if (w) out.weightKg = Math.round(w.weight.inKilograms * 10) / 10;
   return out;
+}
+
+/** Ultima pesata e ultima altezza lette direttamente da Health Connect (vedi Apple Salute). */
+export async function readLatestBody(): Promise<NormalizedMetric[]> {
+  if (!(await ensureInitialized())) return [];
+  const timeRangeFilter = {
+    operator: 'between' as const,
+    startTime: new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString(),
+    endTime: new Date().toISOString(),
+  };
+  const res = await Promise.allSettled(
+    (['Weight', 'Height'] as const).map((t) =>
+      readRecords(t, { timeRangeFilter, ascendingOrder: false, pageSize: 1 }),
+    ),
+  );
+  return res.flatMap((r) =>
+    r.status === 'fulfilled'
+      ? r.value.records.flatMap((rec) => normalizeHCRecord(rec as never).metrics)
+      : [],
+  );
 }

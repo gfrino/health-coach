@@ -274,7 +274,15 @@ export async function syncAppleHealth(
   // 2b) Campioni singoli (frequenza cardiaca, peso, pressione…): pagina per pagina, salvando
   //     l'anchor dopo ogni pagina. Se la sincronizzazione si interrompe (app chiusa, sospesa da iOS),
   //     la volta dopo riparte da lì invece di rileggere e riscrivere tutto da capo.
-  for (const id of ids.filter((x) => !HK_QUANTITY[x]!.cumulative)) {
+  // La frequenza cardiaca (migliaia di campioni) per ultima: se la sync si interrompe, peso,
+  // pressione e gli altri valori rari sono già arrivati.
+  const singleIds = ids
+    .filter((x) => !HK_QUANTITY[x]!.cumulative)
+    .sort(
+      (a, b) =>
+        Number(HK_QUANTITY[a]!.type === 'heartRate') - Number(HK_QUANTITY[b]!.type === 'heartRate'),
+    );
+  for (const id of singleIds) {
     const mapping = HK_QUANTITY[id]!;
     await guard(id, async () => {
       const state = await healthDataRepository.getSyncState(db, SRC, id);

@@ -9,7 +9,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 
 import { generateDemoData, SOURCE_DEMO } from './demo/demoData';
 import { setTodayTotalsAt } from './freshness';
-import { platformHealthSource } from './platformHealth';
+import { platformHealthSource, readLatestHealthBody } from './platformHealth';
 import type { SyncProgress, SyncReport } from './syncTypes';
 
 /**
@@ -27,6 +27,8 @@ interface SyncState {
   lastSyncAt: number | null;
   lastReport: SyncReport | null;
   error: string | null;
+  /** Ultima lettura diretta di peso e altezza dalla sorgente (vedi refreshLatestBody). */
+  bodyAt: number | null;
 }
 
 export const useSyncStore = create<SyncState>(() => ({
@@ -36,6 +38,7 @@ export const useSyncStore = create<SyncState>(() => ({
   lastSyncAt: null,
   lastReport: null,
   error: null,
+  bodyAt: null,
 }));
 
 let running: Promise<SyncReport | null> | null = null;
@@ -95,6 +98,8 @@ export function syncHealthData(
   const minInterval = opts.minIntervalMs ?? MIN_INTERVAL_MS;
   if (!opts.force && last && Date.now() - last < minInterval) return Promise.resolve(null);
 
+  // Peso e altezza subito, a parte: la sync completa può fermarsi prima di arrivarci.
+  void refreshLatestBody();
   const startedAt = Date.now();
   useSyncStore.setState({ syncing: true, manual: !!opts.manual, progress: null, error: null });
   const controller = new AbortController();
@@ -150,6 +155,24 @@ export function syncHealthData(
     return report;
   });
   return opts.background ? followUps : data;
+}
+
+/**
+ * Ultima pesata e ultima altezza lette direttamente da Apple Salute / Health Connect, salvate come
+ * misure e copiate nel profilo. Veloce (due letture): non dipende dalla sincronizzazione completa,
+ * che legge prima la frequenza cardiaca e può interrompersi prima di arrivare al peso.
+ */
+export async function refreshLatestBody(): Promise<void> {
+  try {
+    const rows = await readLatestHealthBody();
+    if (!rows.length) return;
+    const db = await getDb();
+    await healthDataRepository.upsertMetrics(db, rows);
+    await syncProfileBody(db);
+    useSyncStore.setState({ bodyAt: Date.now() });
+  } catch {
+    // Sorgente non disponibile: resta la sincronizzazione completa.
+  }
 }
 
 /** Legge l'ora dell'ultima sincronizzazione salvata (dopo un riavvio dell'app). */

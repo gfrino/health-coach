@@ -9,6 +9,8 @@ import {
 } from '@kingstinct/react-native-healthkit';
 
 import { HEALTHKIT_CHARACTERISTICS, permissionIdentifiers } from '../healthDataTypes';
+import type { NormalizedMetric } from '../model';
+import { normalizeQuantitySample } from '../normalize/healthKit';
 import type { ConnectResult, HealthAvailability, ProfilePrefill } from '../types';
 
 export async function getAvailability(): Promise<HealthAvailability> {
@@ -50,4 +52,26 @@ export async function readProfilePrefill(): Promise<ProfilePrefill> {
     out.weightKg = Math.round(weight.value.quantity * 10) / 10;
   }
   return out;
+}
+
+/**
+ * Ultima pesata e ultima altezza lette direttamente da Apple Salute, senza aspettare la
+ * sincronizzazione completa (che legge prima migliaia di campioni di frequenza cardiaca e può
+ * fermarsi prima di arrivare al peso). Le misure scritte dall'app stessa si saltano.
+ */
+export async function readLatestBody(): Promise<NormalizedMetric[]> {
+  const ids = [
+    ['HKQuantityTypeIdentifierBodyMass', 'kg'],
+    ['HKQuantityTypeIdentifierHeight', 'cm'],
+  ] as const;
+  const res = await Promise.allSettled(
+    ids.map(([id, unit]) => getMostRecentQuantitySample(id, unit)),
+  );
+  return res.flatMap((r, i) =>
+    r.status === 'fulfilled' && r.value
+      ? [normalizeQuantitySample(ids[i]![0], r.value as never)].filter(
+          (m): m is NormalizedMetric => m !== null,
+        )
+      : [],
+  );
 }

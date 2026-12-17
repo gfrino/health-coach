@@ -6,6 +6,7 @@ import { HEALTH_CONNECT_FULL_VERSION, nativeAtLeast } from '@/config/env';
 
 import { HC_EXTRA_RECORD_TYPES, permissionIdentifiers } from './healthDataTypes';
 
+import type { NormalizedMetric } from './model';
 import type { ConnectResult, HealthAvailability, ProfilePrefill } from './types';
 
 /**
@@ -21,6 +22,7 @@ interface Access {
   getAvailability(): Promise<HealthAvailability>;
   requestReadAccess(): Promise<ConnectResult>;
   readProfilePrefill(): Promise<ProfilePrefill>;
+  readLatestBody(): Promise<NormalizedMetric[]>;
   openInstallPage?: () => Promise<void>;
 }
 
@@ -93,4 +95,15 @@ export async function readHealthProfilePrefill(): Promise<ProfilePrefill> {
 
 export async function openHealthInstallPage(): Promise<void> {
   await access().openInstallPage?.();
+}
+
+/** Ultima pesata e altezza direttamente dalla sorgente (vuoto se non collegata o non disponibile). */
+export async function readLatestHealthBody(): Promise<NormalizedMetric[]> {
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return [];
+  if (useSettingsStore.getState().settings.healthSourceConnectedAt === null) return [];
+  try {
+    return await access().readLatestBody();
+  } catch {
+    return [];
+  }
 }

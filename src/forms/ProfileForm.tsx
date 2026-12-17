@@ -11,7 +11,7 @@ import type { Profile } from '@/db/repositories/profileRepository';
 import { GOALS } from '@/goals/goals';
 import { addDaysIso, localIsoDate } from '@/lib/time';
 import { readHealthProfilePrefill } from '@/sources/platformHealth';
-import { syncHealthData, useSyncStore } from '@/sources/syncService';
+import { refreshLatestBody, syncHealthData, useSyncStore } from '@/sources/syncService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
 
@@ -47,6 +47,7 @@ export function useProfileForm() {
   // Campi toccati dall'utente: un aggiornamento dalla sincronizzazione non li sovrascrive.
   const edited = useRef({ weight: false, height: false });
   const lastSyncAt = useSyncStore((s) => s.lastSyncAt);
+  const bodyAt = useSyncStore((s) => s.bodyAt);
 
   useEffect(() => {
     let active = true;
@@ -93,11 +94,13 @@ export function useProfileForm() {
   // limite di frequenza) e dopo ogni sincronizzazione riprende l'ultima pesata e l'ultima altezza.
   useFocusEffect(
     useCallback(() => {
-      if (healthConnected) void syncHealthData();
+      if (!healthConnected) return;
+      void refreshLatestBody();
+      void syncHealthData();
     }, [healthConnected]),
   );
   useEffect(() => {
-    if (lastSyncAt === null) return;
+    if (lastSyncAt === null && bodyAt === null) return;
     let active = true;
     (async () => {
       const db = await getDb();
@@ -122,7 +125,7 @@ export function useProfileForm() {
     return () => {
       active = false;
     };
-  }, [lastSyncAt, lb]);
+  }, [lastSyncAt, bodyAt, lb]);
 
   const set = (patch: Partial<Profile>) => setProfile((cur) => (cur ? { ...cur, ...patch } : cur));
 
