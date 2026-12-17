@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +11,7 @@ import type { Profile } from '@/db/repositories/profileRepository';
 import { GOALS } from '@/goals/goals';
 import { addDaysIso, localIsoDate } from '@/lib/time';
 import { readHealthProfilePrefill } from '@/sources/platformHealth';
+import { syncHealthData, useSyncStore } from '@/sources/syncService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
 
@@ -42,6 +44,9 @@ export function useProfileForm() {
     weightKg: null,
     heightCm: null,
   });
+  // Campi toccati dall'utente: un aggiornamento dalla sincronizzazione non li sovrascrive.
+  const edited = useRef({ weight: false, height: false });
+  const lastSyncAt = useSyncStore((s) => s.lastSyncAt);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +89,41 @@ export function useProfileForm() {
     };
   }, [healthConnected, lb]);
 
+  // La schermata resta montata nel menu: a ogni apertura chiede una sincronizzazione (con il suo
+  // limite di frequenza) e dopo ogni sincronizzazione riprende l'ultima pesata e l'ultima altezza.
+  useFocusEffect(
+    useCallback(() => {
+      if (healthConnected) void syncHealthData();
+    }, [healthConnected]),
+  );
+  useEffect(() => {
+    if (lastSyncAt === null) return;
+    let active = true;
+    (async () => {
+      const db = await getDb();
+      const [w, h] = await Promise.all([latestBody(db, 'weight'), latestBody(db, 'height')]);
+      if (!active) return;
+      const patch: Partial<Profile> = {};
+      if (w && !edited.current.weight) {
+        const kg = Math.round(w.value * 10) / 10;
+        setLastWeight(w);
+        setWeight(String(Math.round((lb ? kg * LB_PER_KG : kg) * 10) / 10));
+        setLoaded((cur) => ({ ...cur, weightKg: kg }));
+        patch.weightKg = kg;
+      }
+      if (h && !edited.current.height) {
+        const cm = Math.round(h.value);
+        setHeight(String(cm));
+        setLoaded((cur) => ({ ...cur, heightCm: cm }));
+        patch.heightCm = cm;
+      }
+      setProfile((cur) => (cur ? { ...cur, ...patch } : cur));
+    })();
+    return () => {
+      active = false;
+    };
+  }, [lastSyncAt, lb]);
+
   const set = (patch: Partial<Profile>) => setProfile((cur) => (cur ? { ...cur, ...patch } : cur));
 
   const toggleGoal = (goal: string) =>
@@ -123,6 +163,7 @@ export function useProfileForm() {
       void writeBodyToHealth('height', id, heightCm, now);
     }
     setLoaded({ weightKg, heightCm });
+    edited.current = { weight: false, height: false };
     await profileRepository.saveProfile(db, {
       ...profile,
       heightCm,
@@ -158,7 +199,10 @@ export function useProfileForm() {
           <TextField
             label={t('profileSetup.height')}
             value={height}
-            onChangeText={setHeight}
+            onChangeText={(v) => {
+              edited.current.height = true;
+              setHeight(v);
+            }}
             keyboardType="decimal-pad"
             placeholder="170"
           />
@@ -167,7 +211,10 @@ export function useProfileForm() {
           <TextField
             label={t('profileSetup.weight', { unit: units.weight })}
             value={weight}
-            onChangeText={setWeight}
+            onChangeText={(v) => {
+              edited.current.weight = true;
+              setWeight(v);
+            }}
             keyboardType="decimal-pad"
             placeholder={lb ? '150' : '70'}
             hint={
