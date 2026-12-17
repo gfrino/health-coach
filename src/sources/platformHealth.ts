@@ -98,12 +98,13 @@ export async function openHealthInstallPage(): Promise<void> {
 }
 
 /** Ultima pesata e altezza direttamente dalla sorgente (vuoto se non collegata o non disponibile). */
-export async function readLatestHealthBody(): Promise<NormalizedMetric[]> {
+export async function readLatestHealthBody(throwErrors = false): Promise<NormalizedMetric[]> {
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return [];
   if (useSettingsStore.getState().settings.healthSourceConnectedAt === null) return [];
   try {
     return await access().readLatestBody();
-  } catch {
+  } catch (e) {
+    if (throwErrors) throw e;
     return [];
   }
 }

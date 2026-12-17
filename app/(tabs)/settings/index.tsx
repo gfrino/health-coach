@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Stack } from 'expo-router/stack';
+import { useEffect, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +12,7 @@ import { appVersion, codeVersion } from '@/config/env';
 import { featureFlags } from '@/config/featureFlags';
 import { getDatabaseInfo } from '@/db';
 import { DEVELOPER, LEGAL_DOCS } from '@/legal';
+import { weightDiagnostics } from '@/sources/syncService';
 import { useSettingsStore } from '@/store/settingsStore';
 
 export default function SettingsScreen() {
@@ -18,6 +20,13 @@ export default function SettingsScreen() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const dbInfo = getDatabaseInfo();
+  // Diagnostica temporanea del peso (TestFlight): sorgente, app e sincronizzazione.
+  const [weightDiag, setWeightDiag] = useState<string | null>(null);
+  useEffect(() => {
+    weightDiagnostics()
+      .then(setWeightDiag)
+      .catch((e: unknown) => setWeightDiag(String(e)));
+  }, []);
   // Sblocca / Ripristina per tutti tranne chi ha già acquistato (prova, scaduta, utenti storici).
   const showUnlock = useBillingStore(
     (s) => featureFlags.billingEnabled && s.status !== 'purchased',
@@ -139,6 +148,11 @@ export default function SettingsScreen() {
           {dbInfo ? (
             <AppText variant="caption" tone="textMuted">
               {t('settings.about.schema', { version: dbInfo.schemaVersion })}
+            </AppText>
+          ) : null}
+          {weightDiag ? (
+            <AppText variant="caption" tone="textMuted" selectable>
+              {weightDiag}
             </AppText>
           ) : null}
         </Card>

@@ -4,6 +4,7 @@ import {
   getDateOfBirthAsync,
   getMostRecentQuantitySample,
   isHealthDataAvailableAsync,
+  queryQuantitySamples,
   requestAuthorization,
   type ObjectTypeIdentifier,
 } from '@kingstinct/react-native-healthkit';
@@ -57,21 +58,22 @@ export async function readProfilePrefill(): Promise<ProfilePrefill> {
 /**
  * Ultima pesata e ultima altezza lette direttamente da Apple Salute, senza aspettare la
  * sincronizzazione completa (che legge prima migliaia di campioni di frequenza cardiaca e può
- * fermarsi prima di arrivare al peso). Le misure scritte dall'app stessa si saltano.
+ * fermarsi prima di arrivare al peso). Ordine esplicito dal più recente: senza, HealthKit non
+ * garantisce l'ordine e "limit: 1" può restituire il campione più vecchio. Le misure scritte
+ * dall'app stessa si saltano (sono già nel DB).
  */
 export async function readLatestBody(): Promise<NormalizedMetric[]> {
   const ids = [
     ['HKQuantityTypeIdentifierBodyMass', 'kg'],
     ['HKQuantityTypeIdentifierHeight', 'cm'],
   ] as const;
-  const res = await Promise.allSettled(
-    ids.map(([id, unit]) => getMostRecentQuantitySample(id, unit)),
-  );
-  return res.flatMap((r, i) =>
-    r.status === 'fulfilled' && r.value
-      ? [normalizeQuantitySample(ids[i]![0], r.value as never)].filter(
-          (m): m is NormalizedMetric => m !== null,
-        )
-      : [],
-  );
+  const out: NormalizedMetric[] = [];
+  for (const [id, unit] of ids) {
+    const samples = await queryQuantitySamples(id, { limit: 10, ascending: false, unit });
+    const latest = samples
+      .map((x) => normalizeQuantitySample(id, x as never))
+      .find((m): m is NormalizedMetric => m !== null);
+    if (latest) out.push(latest);
+  }
+  return out;
 }
