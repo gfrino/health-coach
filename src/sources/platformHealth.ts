@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { useSettingsStore } from '@/store/settingsStore';
 
@@ -24,8 +24,6 @@ interface Access {
   readProfilePrefill(): Promise<ProfilePrefill>;
   readLatestBody(): Promise<NormalizedMetric[]>;
   askBodyRead?: () => Promise<void>;
-  bodyDiagnostics?: () => Promise<string>;
-  requestBodyReadNow?: () => Promise<string>;
   openInstallPage?: () => Promise<void>;
 }
 
@@ -79,10 +77,17 @@ export async function ensureNewHealthReadAccess(): Promise<boolean> {
   // Android: chi ha collegato Health Connect prima della 1.40.0 ha healthReadAsked = 0, ma il
   // numero di allora non conta: si chiede solo dalla build con i permessi nuovi.
   if (Platform.OS === 'android' && !nativeAtLeast(HEALTH_CONNECT_FULL_VERSION)) return false;
-  if ((s.healthReadAsked ?? 0) >= readTypesCount()) return false;
+  const newTypes = (s.healthReadAsked ?? 0) < readTypesCount();
+  // iOS: la richiesta si ripete a ogni avvio in primo piano. Apple mostra la scheda solo se per
+  // qualche tipo manca una decisione; il conteggio salvato non basta a saperlo (un tipo può
+  // restare "non deciso", es. il peso: l'app lo scriveva ma Apple Salute non glielo restituiva).
+  if (Platform.OS !== 'ios' && !newTypes) return false;
+  if (AppState.currentState !== 'active') return false;
   try {
+    const startedAt = Date.now();
     await requestHealthReadAccess();
-    return true;
+    // Scheda mostrata (l'utente ci ha messo del tempo) o tipi nuovi: serve una lettura completa.
+    return newTypes || Date.now() - startedAt > 1500;
   } catch {
     return false;
   }
@@ -120,25 +125,5 @@ export async function askHealthBodyRead(): Promise<void> {
     await access().askBodyRead?.();
   } catch {
     // Apple Salute non disponibile.
-  }
-}
-
-/** Diagnostica grezza del peso dalla sorgente (solo iOS). */
-export async function healthBodyDiagnostics(): Promise<string> {
-  if (Platform.OS !== 'ios') return '';
-  try {
-    return (await access().bodyDiagnostics?.()) ?? '';
-  } catch (e) {
-    return `error: ${e instanceof Error ? e.message : String(e)}`;
-  }
-}
-
-/** Diagnostica: chiede ora a iOS la lettura di peso e altezza (solo iOS). */
-export async function requestHealthBodyReadNow(): Promise<string> {
-  if (Platform.OS !== 'ios') return '';
-  try {
-    return (await access().requestBodyReadNow?.()) ?? '';
-  } catch (e) {
-    return `request error: ${e instanceof Error ? e.message : String(e)}`;
   }
 }

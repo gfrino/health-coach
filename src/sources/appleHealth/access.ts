@@ -3,7 +3,6 @@ import {
   getBiologicalSexAsync,
   getDateOfBirthAsync,
   getMostRecentQuantitySample,
-  getRequestStatusForAuthorization,
   isHealthDataAvailableAsync,
   queryQuantitySamples,
   requestAuthorization,
@@ -12,7 +11,7 @@ import {
 
 import { HEALTHKIT_CHARACTERISTICS, permissionIdentifiers } from '../healthDataTypes';
 import type { NormalizedMetric } from '../model';
-import { isOwnFoodSample, normalizeQuantitySample } from '../normalize/healthKit';
+import { normalizeQuantitySample } from '../normalize/healthKit';
 import type { ConnectResult, HealthAvailability, ProfilePrefill } from '../types';
 
 export async function getAvailability(): Promise<HealthAvailability> {
@@ -93,44 +92,4 @@ export async function askBodyRead(): Promise<void> {
   // iOS mostra la scheda solo se serve: chiamarla sempre è sicuro, e non dipende dallo stato
   // riportato (che può dire "non serve" anche quando la lettura non è mai stata decisa).
   await requestAuthorization({ toRead: BODY_READ });
-}
-
-/** Diagnostica: cosa restituisce davvero Apple Salute per il peso (anche le misure dell'app). */
-export async function bodyDiagnostics(): Promise<string> {
-  const step = async (fn: () => Promise<string>) => {
-    try {
-      return await fn();
-    } catch (e) {
-      return `error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 120);
-    }
-  };
-  const ask = await step(async () =>
-    String(Number(await getRequestStatusForAuthorization({ toRead: BODY_READ }))),
-  );
-  const query = await step(async () => {
-    const samples = await queryQuantitySamples('HKQuantityTypeIdentifierBodyMass', {
-      limit: 50,
-      ascending: false,
-      unit: 'kg',
-    });
-    const own = samples.filter((x) => isOwnFoodSample(x as never)).length;
-    const first = samples[0];
-    const src = first?.sourceRevision?.source;
-    return `n=${samples.length} own=${own}${
-      first
-        ? ` · ${Math.round(first.quantity * 100) / 100} kg · ${first.endDate.toLocaleString()} · ${src?.bundleIdentifier ?? src?.name ?? '?'}`
-        : ''
-    }`;
-  });
-  return `ask=${ask} · ${query}`;
-}
-
-/** Diagnostica: chiede ora la lettura di peso e altezza e dice com'è andata. */
-export async function requestBodyReadNow(): Promise<string> {
-  try {
-    const ok = await requestAuthorization({ toRead: BODY_READ });
-    return `request: ${String(ok)}`;
-  } catch (e) {
-    return `request error: ${e instanceof Error ? e.message : String(e)}`;
-  }
 }

@@ -9,14 +9,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 
 import { generateDemoData, SOURCE_DEMO } from './demo/demoData';
 import { setTodayTotalsAt } from './freshness';
-import {
-  askHealthBodyRead,
-  healthBodyDiagnostics,
-  platformHealthSource,
-  readLatestHealthBody,
-  requestHealthBodyReadNow,
-  requestHealthReadAccess,
-} from './platformHealth';
+import { askHealthBodyRead, platformHealthSource, readLatestHealthBody } from './platformHealth';
 import type { SyncProgress, SyncReport } from './syncTypes';
 
 /**
@@ -184,38 +177,6 @@ export async function refreshLatestBody(ask = false): Promise<void> {
   }
 }
 
-/**
- * Diagnostica del peso (Opzioni → Info): ultima pesata letta ora dalla sorgente, ultima salvata
- * nell'app ed eventuale errore della sincronizzazione del peso.
- */
-export async function weightDiagnostics(): Promise<string> {
-  const fmt = (v: number, at: number) =>
-    `${Math.round(v * 100) / 100} kg · ${new Date(at).toLocaleString()}`;
-  let health: string;
-  try {
-    const w = (await readLatestHealthBody(true)).find((m) => m.type === 'weight');
-    health = w ? fmt(w.value, w.endAt) : '—';
-  } catch (e) {
-    health = `error: ${e instanceof Error ? e.message : String(e)}`;
-  }
-  const db = await getDb();
-  const saved = await db.getFirstAsync<{ value: number; end_at: number; source: string }>(
-    "SELECT value, end_at, source FROM metrics WHERE type = 'weight' ORDER BY end_at DESC LIMIT 1",
-  );
-  const state = await healthDataRepository.getSyncState(
-    db,
-    platformHealthSource,
-    Platform.OS === 'ios' ? 'HKQuantityTypeIdentifierBodyMass' : 'Weight',
-  );
-  const raw = await healthBodyDiagnostics();
-  return [
-    `Health: ${health}`,
-    `Raw: ${raw}`,
-    `App: ${saved ? `${fmt(saved.value, saved.end_at)} (${saved.source})` : '—'}`,
-    `Sync: ${state?.lastSyncedAt ? new Date(state.lastSyncedAt).toLocaleString() : '—'}${state?.lastError ? ` · ${state.lastError}` : ''}`,
-  ].join('\n');
-}
-
 /** Legge l'ora dell'ultima sincronizzazione salvata (dopo un riavvio dell'app). */
 export async function loadLastSync(): Promise<void> {
   const db = await getDb();
@@ -281,17 +242,4 @@ export function refreshTodayTotals(): Promise<void> {
       refreshingToday = null;
     });
   return refreshingToday;
-}
-
-/** Diagnostica (Opzioni → Info): chiede la lettura del peso, rilegge e restituisce lo stato. */
-export async function requestWeightAccess(): Promise<string> {
-  const res = await requestHealthBodyReadNow();
-  // Anche la richiesta completa (tutti i tipi): se fallisce, qui si vede l'errore.
-  const all = await requestHealthReadAccess()
-    .then((r) => `all: ${String(r.completed)}`)
-    .catch((e: unknown) =>
-      `all error: ${e instanceof Error ? e.message : String(e)}`.slice(0, 200),
-    );
-  await refreshLatestBody();
-  return `${res} · ${all}\n${await weightDiagnostics()}`;
 }
