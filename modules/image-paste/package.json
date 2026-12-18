@@ -1,0 +1,7 @@
+{
+  "name": "image-paste",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Paste of copied photos from the system edit menu (long press → Paste) into the Health Coach chat"
+}

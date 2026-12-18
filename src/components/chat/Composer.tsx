@@ -1,10 +1,9 @@
-import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform, Pressable, TextInput, View } from 'react-native';
+import ImagePaste, { type PastedImage } from 'image-paste';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { MessageAttachment } from '@/db/repositories/conversationRepository';
-import { clipboardHasImage } from '@/records/importReport';
 import type { VoiceError } from '@/voice/useVoiceInput';
 import { haptic } from '@/lib/haptics';
 import { MAX_FONT_SCALE, useTheme } from '@/theme';
@@ -19,11 +18,8 @@ interface Props {
   attachments: MessageAttachment[];
   onAttach: () => void;
   onRemoveAttachment: (reportId: string) => void;
-  /**
-   * Incolla la foto copiata come allegato: con l'immagine già letta (pulsante di Apple) o, senza
-   * argomento, leggendola dagli appunti.
-   */
-  onPasteImage?: (dataUri?: string) => void;
+  /** Foto incollate dal menu di sistema del campo (tieni premuto → Incolla): diventano allegati. */
+  onPasteImages?: (files: PastedImage[]) => void;
   /** Conversazione a voce (tipo ChatGPT): se assente, il pulsante non compare. */
   onVoiceMode?: () => void;
   voice: {
@@ -35,9 +31,6 @@ interface Props {
   };
 }
 
-/** Su iOS 16+ c'è il pulsante "Incolla" di sistema (UIPasteControl). */
-const APPLE_PASTE = Platform.OS === 'ios' && Clipboard.isPasteButtonAvailable;
-
 /** Campo di scrittura con microfono: se il campo è vuoto, il pulsante principale è "Parla". */
 export function Composer({
   onSend,
@@ -46,38 +39,26 @@ export function Composer({
   attachments,
   onAttach,
   onRemoveAttachment,
-  onPasteImage,
+  onPasteImages,
   onVoiceMode,
 }: Props) {
   const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useTheme();
   const [text, setText] = useState('');
-  // Il campo di testo accetta solo testo (anche il suggerimento "incolla" della tastiera non porta
-  // le foto): una foto copiata si incolla con il pulsante sopra il campo. Compare quando il campo
-  // è attivo e negli appunti c'è un'immagine, e si ricontrolla quando gli appunti cambiano o si
-  // torna nell'app (prima solo al tocco del campo: dalla seconda foto non ricompariva).
-  const [canPaste, setCanPaste] = useState(false);
+  // Foto copiata: come in ChatGPT, tenendo premuto sul campo il menu di sistema mostra "Incolla"
+  // anche per le immagini (modulo nativo image-paste, attivo solo mentre il campo ha il cursore).
+  // Le build senza il modulo incollano solo testo; resta "Dagli appunti" nel "+".
   const focused = useRef(false);
-  const pasteEnabled = !!onPasteImage;
-  const checkClipboard = useCallback(() => {
-    if (!pasteEnabled || !focused.current) return;
-    void clipboardHasImage().then(setCanPaste);
-  }, [pasteEnabled]);
   useEffect(() => {
-    const sub = Clipboard.addClipboardListener(checkClipboard);
-    const app = AppState.addEventListener('change', (state) => {
-      if (state === 'active') checkClipboard();
+    if (!ImagePaste || !onPasteImages) return;
+    const sub = ImagePaste.addListener('onPasteImage', ({ files }) => {
+      if (!focused.current || !files.length) return;
+      haptic.tap();
+      onPasteImages(files);
     });
-    return () => {
-      sub.remove();
-      app.remove();
-    };
-  }, [checkClipboard]);
-  const paste = () => {
-    haptic.tap();
-    setCanPaste(false);
-    onPasteImage?.();
-  };
+    return () => sub.remove();
+  }, [onPasteImages]);
+  useEffect(() => () => ImagePaste?.setEnabled(false), []);
   const canSend = !disabled && (text.trim().length > 0 || attachments.length > 0);
   const showMic = !text.trim() && !attachments.length;
 
@@ -158,60 +139,6 @@ export function Composer({
           {t(`voice.errors.${voice.error}`)}
         </AppText>
       ) : null}
-      {canPaste ? (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.sm,
-            paddingHorizontal: spacing.sm,
-            paddingTop: spacing.sm,
-          }}
-        >
-          {APPLE_PASTE ? (
-            <>
-              <AppText variant="callout" tone="textMuted">
-                {t('chat.copiedImage')}
-              </AppText>
-              {/* Pulsante "Incolla" di Apple: non chiede il permesso e non può essere negato. */}
-              <Clipboard.ClipboardPasteButton
-                acceptedContentTypes={['image']}
-                imageOptions={{ format: 'jpeg', jpegQuality: 0.85 }}
-                backgroundColor={colors.primary}
-                foregroundColor={colors.onPrimary}
-                displayMode="iconAndLabel"
-                style={{ width: 120, height: 36 }}
-                onPress={(data) => {
-                  if (data.type !== 'image') return;
-                  haptic.tap();
-                  setCanPaste(false);
-                  onPasteImage?.(data.data);
-                }}
-              />
-            </>
-          ) : (
-            <Pressable
-              onPress={paste}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: spacing.xs,
-                minHeight: 36,
-                paddingHorizontal: spacing.md,
-                borderRadius: radius.pill,
-                backgroundColor: colors.primarySoft,
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <Icon name="copy" size={14} color={colors.primary} />
-              <AppText variant="callout" tone="primary" style={{ fontWeight: '600' }}>
-                {t('chat.pasteImage')}
-              </AppText>
-            </Pressable>
-          )}
-        </View>
-      ) : null}
       {attachments.length ? (
         <View
           style={{
@@ -264,10 +191,11 @@ export function Composer({
           onChangeText={setText}
           onFocus={() => {
             focused.current = true;
-            checkClipboard();
+            ImagePaste?.setEnabled(!!onPasteImages);
           }}
           onBlur={() => {
             focused.current = false;
+            ImagePaste?.setEnabled(false);
           }}
           placeholder={t('chat.placeholder')}
           placeholderTextColor={colors.textMuted}

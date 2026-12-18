@@ -1,6 +1,6 @@
 {
   "name": "health-coach",
-  "version": "1.51.7",
+  "version": "1.52.0",
   "main": "index.ts",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",
@@ -99,7 +99,8 @@
       "^on-device-ai$": "<rootDir>/modules/on-device-ai",
       "^audio-route$": "<rootDir>/modules/audio-route",
       "^car-voice$": "<rootDir>/modules/car-voice",
-      "^file-preview$": "<rootDir>/modules/file-preview"
+      "^file-preview$": "<rootDir>/modules/file-preview",
+      "^image-paste$": "<rootDir>/modules/image-paste"
     }
   }
 }

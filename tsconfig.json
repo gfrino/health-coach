@@ -11,7 +11,8 @@
       "on-device-ai": ["./modules/on-device-ai"],
       "audio-route": ["./modules/audio-route"],
       "car-voice": ["./modules/car-voice"],
-      "file-preview": ["./modules/file-preview"]
+      "file-preview": ["./modules/file-preview"],
+      "image-paste": ["./modules/image-paste"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],

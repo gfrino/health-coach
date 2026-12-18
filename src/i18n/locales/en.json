@@ -832,9 +832,7 @@
     "savingRecipe": "Saving the recipe…",
     "savingFood": "Adding it to your food diary…",
     "copy": "Copy",
-    "copied": "Copied",
-    "pasteImage": "Paste copied photo",
-    "copiedImage": "Copied photo:"
+    "copied": "Copied"
   },
   "integrations": {
     "healthTitle": "Phone health data",
