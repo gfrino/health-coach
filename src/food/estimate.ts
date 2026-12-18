@@ -1,4 +1,5 @@
 import type { ImagePart } from '@/ai/types';
+import { LANGUAGE_NAMES } from '@/coach/prompts';
 import type { AppSettings } from '@/config/settingsSchema';
 import { deviceLanguageCodes, resolveLanguage } from '@/i18n';
 import { parseNumber } from '@/records/labExtraction';
@@ -10,8 +11,6 @@ import { trackerPromptName, type Tracker } from './trackers';
  * dall'utente, anche quella del telefono: formato a righe, corto e facile da leggere.
  * Sono stime: l'utente le controlla e le corregge prima di salvarle.
  */
-
-const LANGUAGE_NAMES = { it: 'Italian', en: 'English', de: 'German', fr: 'French' } as const;
 
 export interface FoodEstimate {
   name: string;

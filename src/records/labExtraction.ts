@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { toAIError } from '@/ai/errors';
+import { LANGUAGE_NAMES } from '@/coach/prompts';
 import type { AppSettings } from '@/config/settingsSchema';
 import { getDb, labReportRepository } from '@/db';
 import type { LabResultInput } from '@/db/repositories/labReportRepository';
@@ -15,7 +16,6 @@ import { loadAttachmentContent } from './attachmentContent';
  * è letto sul dispositivo (vedi deviceText.ts): nulla esce dal telefono.
  */
 
-const LANGUAGE_NAMES = { it: 'Italian', en: 'English', de: 'German', fr: 'French' } as const;
 /** L'AI del telefono ha poco contesto: si invia solo l'inizio dei documenti lunghi. */
 const DEVICE_MAX_CHARS = 6000;
 

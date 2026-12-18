@@ -10,6 +10,7 @@ import de from './locales/de.json';
 import en from './locales/en.json';
 import fr from './locales/fr.json';
 import it from './locales/it.json';
+import zhTW from './locales/zh-TW.json';
 
 export { DEFAULT_LANGUAGE, resolveLanguage };
 
@@ -18,10 +19,12 @@ export const resources = {
   en: { translation: en },
   de: { translation: de },
   fr: { translation: fr },
+  'zh-TW': { translation: zhTW },
 } as const;
 
+/** Tag completi (es. "it-CH", "zh-Hant-TW"): servono script e regione per riconoscere il cinese tradizionale. */
 export function deviceLanguageCodes(): string[] {
-  return getLocales().map((l) => l.languageCode ?? l.languageTag);
+  return getLocales().map((l) => l.languageTag || l.languageCode || '');
 }
 
 export function deviceRegion(): string | null {
