@@ -10,7 +10,7 @@ import { conversationRepository, getDb } from '@/db';
 import { resolveLanguage, deviceLanguageCodes } from '@/i18n';
 import { useSettingsStore } from '@/store/settingsStore';
 
-import { speechLocale } from './locale';
+import { isoLanguage, speechLocale } from './locale';
 import { OpenAIRealtimeSession, type RealtimeState } from './realtime/openaiRealtime';
 import { speak, stopSpeaking } from './speak';
 import { useVoiceInput } from './useVoiceInput';
@@ -147,7 +147,7 @@ export function useVoiceConversation(
         apiKey,
         instructions,
         tools: COACH_TOOLS,
-        language,
+        language: isoLanguage(language),
         history,
         executeTool: async (call) => executeTool(await getDb(), call),
       },

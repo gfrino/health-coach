@@ -1,3 +1,4 @@
+import { LANGUAGE_NAMES } from '@/coach/prompts';
 import type { AppSettings } from '@/config/settingsSchema';
 import { conversationRepository, getDb, memoryRepository } from '@/db';
 import { deviceLanguageCodes, resolveLanguage } from '@/i18n';
@@ -9,7 +10,6 @@ import { deviceLanguageCodes, resolveLanguage } from '@/i18n';
  * (formato a righe, nessun tool). Tutto resta nel DB cifrato.
  */
 
-const LANGUAGE_NAMES = { it: 'Italian', en: 'English', de: 'German', fr: 'French' } as const;
 /** Una conversazione si riassume quando è ferma da almeno 20 minuti. */
 const IDLE_MS = 20 * 60 * 1000;
 const MAX_TRANSCRIPT = 8000;

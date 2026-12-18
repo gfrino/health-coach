@@ -2,6 +2,7 @@ import de from '../locales/de.json';
 import en from '../locales/en.json';
 import fr from '../locales/fr.json';
 import itLocale from '../locales/it.json';
+import zhTW from '../locales/zh-TW.json';
 import { resolveLanguage } from '../resolveLanguage';
 
 type Tree = { [k: string]: string | Tree };
@@ -21,6 +22,7 @@ describe('traduzioni', () => {
     ['en', en],
     ['de', de],
     ['fr', fr],
+    ['zh-TW', zhTW],
   ])("%s ha le stesse chiavi e gli stessi placeholder dell'italiano", (_lang, locale) => {
     const other = flatten(locale as Tree);
     expect(Object.keys(other).sort()).toEqual(Object.keys(base).sort());
@@ -37,6 +39,16 @@ describe('resolveLanguage', () => {
   });
   it('usa la prima lingua di sistema supportata', () => {
     expect(resolveLanguage('system', ['es-ES', 'de-CH', 'en'])).toBe('de');
+  });
+  it('riconosce il cinese tradizionale (Taiwan, Hong Kong, Hant)', () => {
+    expect(resolveLanguage('system', ['zh-Hant-TW', 'en'])).toBe('zh-TW');
+    expect(resolveLanguage('system', ['zh-TW'])).toBe('zh-TW');
+    expect(resolveLanguage('system', ['zh-HK'])).toBe('zh-TW');
+    expect(resolveLanguage('system', ['zh-Hant'])).toBe('zh-TW');
+  });
+  it('salta il cinese semplificato', () => {
+    expect(resolveLanguage('system', ['zh-Hans-CN', 'en-US'])).toBe('en');
+    expect(resolveLanguage('system', ['zh-CN'])).toBe('it');
   });
   it("ripiega sull'italiano", () => {
     expect(resolveLanguage('system', ['ja-JP', null])).toBe('it');

@@ -47,6 +47,7 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   en: 'English',
   de: 'German',
   fr: 'French',
+  'zh-TW': 'Traditional Chinese (Taiwan, 繁體中文)',
 };
 
 /** Regole fisse, valide per TUTTE le filosofie. Non modificabili dall'utente. */

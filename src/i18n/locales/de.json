@@ -433,7 +433,8 @@
     "it": "Italiano",
     "en": "English",
     "de": "Deutsch",
-    "fr": "Français"
+    "fr": "Français",
+    "zh-TW": "繁體中文"
   },
   "onboarding": {
     "welcomeTitle": "Willkommen bei AlbA",

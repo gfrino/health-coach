@@ -36,6 +36,7 @@ import {
   type CoachContextInput,
   type FoodContext,
 } from './context';
+import { LANGUAGE_NAMES } from './prompts';
 import { loadCycle, loadExtraMeasures } from './extraMeasures';
 import { buildHealthSnapshot } from './snapshot';
 import { COACH_TOOLS, executeTool } from './tools';
@@ -557,8 +558,6 @@ export async function generateWelcome(
   }
   return conversationId;
 }
-
-const LANGUAGE_NAMES = { it: 'Italian', en: 'English', de: 'German', fr: 'French' } as const;
 
 /** I modelli piccoli (sul telefono) a volte rispondono in inglese: la lingua va detta esplicitamente. */
 export function languageLine(settings: AppSettings): string {

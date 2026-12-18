@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SUPPORTED_LANGUAGES = ['it', 'en', 'de', 'fr'] as const;
+export const SUPPORTED_LANGUAGES = ['it', 'en', 'de', 'fr', 'zh-TW'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const unitsSchema = z.object({
