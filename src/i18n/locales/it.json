@@ -1579,6 +1579,39 @@
       "lateBody_down": "Il giorno dopo il battito a riposo è più basso di {{diff}} bpm rispetto alle sere in cui ceni prima ({{late}} sere tardive, {{early}} normali).",
       "lateNeed": "Per il confronto servono almeno 4 sere con cena dopo le 21 e 4 con cena prima, con il battito a riposo del giorno dopo.",
       "topTitle": "Pasti con l'aumento maggiore"
+    },
+    "accuracy": {
+      "label": "Quantità",
+      "weighed": "Pesato",
+      "estimated": "Stimato"
+    },
+    "diary": {
+      "title": "Diario di oggi incompleto",
+      "titleAllMeals": "Pasti principali registrati",
+      "titleComplete": "Giornata completa",
+      "logged_one": "{{count}} pasto registrato",
+      "logged_other": "{{count}} pasti registrati",
+      "estimated_one": "{{count}} voce stimata",
+      "estimated_other": "{{count}} voci stimate",
+      "weighed_one": "{{count}} pesata",
+      "weighed_other": "{{count}} pesate",
+      "why": "Un pasto non registrato non vale zero: il coach giudica calorie e proteine solo sulle giornate complete.",
+      "markComplete": "Ho registrato tutto",
+      "unmarkComplete": "Non è completa",
+      "skipped": "Saltato: non hai mangiato",
+      "notLogged": "Non registrato",
+      "skip": "Saltato",
+      "unskip": "Non saltato",
+      "missing": {
+        "breakfast": "colazione non registrata",
+        "lunch": "pranzo non registrato",
+        "dinner": "cena non registrata"
+      },
+      "skippedMeals": {
+        "breakfast": "colazione saltata",
+        "lunch": "pranzo saltato",
+        "dinner": "cena saltata"
+      }
     }
   },
   "citations": {

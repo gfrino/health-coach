@@ -1579,6 +1579,39 @@
       "lateBody_down": "Le lendemain, votre fréquence au repos est plus basse de {{diff}} bpm qu'après un dîner plus tôt ({{late}} soirs tardifs, {{early}} normaux).",
       "lateNeed": "La comparaison demande au moins 4 soirs avec un dîner après 21 h et 4 avec un dîner plus tôt, avec la fréquence au repos du lendemain.",
       "topTitle": "Repas avec la plus forte hausse"
+    },
+    "accuracy": {
+      "label": "Quantité",
+      "weighed": "Pesé",
+      "estimated": "Estimé"
+    },
+    "diary": {
+      "title": "Journal du jour incomplet",
+      "titleAllMeals": "Repas principaux notés",
+      "titleComplete": "Journée complète",
+      "logged_one": "{{count}} repas noté",
+      "logged_other": "{{count}} repas notés",
+      "estimated_one": "{{count}} entrée estimée",
+      "estimated_other": "{{count}} entrées estimées",
+      "weighed_one": "{{count}} pesée",
+      "weighed_other": "{{count}} pesées",
+      "why": "Un repas non noté ne compte pas pour zéro : le coach juge les calories et les protéines seulement sur les journées complètes.",
+      "markComplete": "J’ai tout noté",
+      "unmarkComplete": "Pas complète",
+      "skipped": "Sauté : tu n’as pas mangé",
+      "notLogged": "Non noté",
+      "skip": "Sauté",
+      "unskip": "Pas sauté",
+      "missing": {
+        "breakfast": "petit-déjeuner non noté",
+        "lunch": "déjeuner non noté",
+        "dinner": "dîner non noté"
+      },
+      "skippedMeals": {
+        "breakfast": "petit-déjeuner sauté",
+        "lunch": "déjeuner sauté",
+        "dinner": "dîner sauté"
+      }
     }
   },
   "citations": {

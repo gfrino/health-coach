@@ -1,4 +1,5 @@
 import type { ToolCall, ToolDefinition } from '@/ai/types';
+import { diaryStatus, diaryStatusLine } from '@/food/diaryStatus';
 import {
   healthDataRepository,
   healthQueries,
@@ -319,6 +320,12 @@ export const COACH_TOOLS: ToolDefinition[] = [
           type: 'string',
           description: 'When they ate, local time "YYYY-MM-DD HH:MM". Default: now.',
         },
+        accuracy: {
+          type: 'string',
+          enum: ['weighed', 'estimated'],
+          description:
+            'weighed only if the user says they weighed it (scale, grams from the package); otherwise estimated (photo, description, rough portion). Default: estimated.',
+        },
       },
       required: ['items'],
       additionalProperties: false,
@@ -332,6 +339,24 @@ export const COACH_TOOLS: ToolDefinition[] = [
       type: 'object',
       properties: { entry_id: { type: 'string' } },
       required: ['entry_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'set_food_day',
+    description:
+      'Mark the state of a day in the food diary: complete (the user says they logged everything they ate that day) and/or main meals they really skipped (did not eat). Use it when the user tells you so; never guess. This decides whether the day counts for calorie and protein judgments.',
+    parameters: {
+      type: 'object',
+      properties: {
+        date: { ...DATE, description: 'Day (YYYY-MM-DD). Default: today.' },
+        complete: { type: 'boolean', description: 'true = everything eaten that day is logged.' },
+        skipped: {
+          type: 'array',
+          items: { type: 'string', enum: ['breakfast', 'lunch', 'dinner'] },
+          description: 'Main meals the user did not eat that day.',
+        },
+      },
       additionalProperties: false,
     },
   },
@@ -685,6 +710,7 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
                 extras: extrasArg(it.extras),
                 meal,
                 eatenAt,
+                accuracy: foodRepository.asFoodAccuracy(args.accuracy),
               },
               'coach',
             ),
@@ -698,7 +724,7 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
           entry_ids: ids,
           meal,
           day_total_kcal: foodRepository.totals(day).calories,
-          note: 'Shown in the Food tab, where the user can correct it. Values are estimates.',
+          note: 'Shown in the Food tab, where the user can correct it. Values are estimates unless weighed.',
         });
       }
       case 'delete_food_entry': {
@@ -716,7 +742,22 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
           typeof args.from === 'string'
             ? args.from
             : localIsoDate(new Date(Date.now() - 6 * DAY_MS));
-        const days = await foodRepository.dailyTotals(db, from, to);
+        const [totals, meals, metas] = await Promise.all([
+          foodRepository.dailyTotals(db, from, to),
+          foodRepository.mealsByDay(db, from, to),
+          foodRepository.listDayMeta(db, from, to),
+        ]);
+        const metaByDay = new Map(metas.map((m) => [m.day, m]));
+        const hour = new Date().getHours();
+        // Ogni giorno con il suo stato: un pasto non registrato non vale zero calorie.
+        const days = totals.map((d) => {
+          const st = diaryStatus(
+            meals.get(d.day) ?? [],
+            metaByDay.get(d.day) ?? null,
+            d.day === today ? hour : undefined,
+          );
+          return { ...d, complete: st.complete, diary: diaryStatusLine(st, d.day === today) };
+        });
         const day = typeof args.day === 'string' ? args.day : null;
         const foods = day
           ? (await foodRepository.listDay(db, day)).map((e) => ({
@@ -725,9 +766,33 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
               name: e.name,
               quantity: e.quantity,
               kcal: e.calories,
+              accuracy: e.accuracy,
             }))
           : undefined;
-        return ok({ from, to, days, ...(day ? { day, foods } : {}) });
+        return ok({
+          from,
+          to,
+          days,
+          note: 'Days with complete=false are only partly logged: do not read their totals as intake.',
+          ...(day ? { day, foods } : {}),
+        });
+      }
+      case 'set_food_day': {
+        const day =
+          args.date !== undefined
+            ? localIsoDate(new Date(parseDate(args.date, 'date')))
+            : localIsoDate(new Date());
+        if (typeof args.complete === 'boolean')
+          await foodRepository.setDayComplete(db, day, args.complete);
+        const skipped = Array.isArray(args.skipped) ? args.skipped : [];
+        for (const m of skipped) {
+          if (m === 'breakfast' || m === 'lunch' || m === 'dinner')
+            await foodRepository.setMealSkipped(db, day, m, true);
+        }
+        if (typeof args.complete !== 'boolean' && !skipped.length)
+          throw new ToolInputError('send "complete" and/or "skipped"');
+        const meta = await foodRepository.getDayMeta(db, day);
+        return ok({ day, complete: meta.complete, skipped: meta.skipped });
       }
       default:
         return { content: JSON.stringify({ error: `unknown tool: ${call.name}` }), isError: true };

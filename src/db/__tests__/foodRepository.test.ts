@@ -145,3 +145,72 @@ describe('diario alimentare', () => {
     expect(parseLocalDateTime('ieri', now)).toBeNull();
   });
 });
+
+describe('diario trasparente', () => {
+  it('pesato/stimato e stato della giornata', async () => {
+    const db = createTestDb();
+    await migrate(db);
+    const a = await foodRepository.createEntry(db, {
+      name: 'Riso',
+      quantity: '80 g',
+      calories: 280,
+      meal: 'lunch',
+      eatenAt: at('2026-12-10', 12),
+      accuracy: 'weighed',
+    });
+    const b = await foodRepository.createEntry(db, {
+      name: 'Insalata',
+      calories: 60,
+      meal: 'lunch',
+      eatenAt: at('2026-12-10', 12),
+    });
+    expect((await foodRepository.getEntry(db, a))?.accuracy).toBe('weighed');
+    expect((await foodRepository.getEntry(db, b))?.accuracy).toBe('estimated');
+    // In modifica, senza accuracy resta com'era.
+    await foodRepository.updateEntry(db, a, {
+      name: 'Riso basmati',
+      calories: 280,
+      meal: 'lunch',
+      eatenAt: at('2026-12-10', 12),
+    });
+    expect((await foodRepository.getEntry(db, a))?.accuracy).toBe('weighed');
+
+    expect(await foodRepository.getDayMeta(db, '2026-12-10')).toEqual({
+      day: '2026-12-10',
+      complete: false,
+      skipped: [],
+    });
+    await foodRepository.setMealSkipped(db, '2026-12-10', 'dinner', true);
+    await foodRepository.setMealSkipped(db, '2026-12-10', 'breakfast', true);
+    await foodRepository.setDayComplete(db, '2026-12-10', true);
+    expect(await foodRepository.getDayMeta(db, '2026-12-10')).toEqual({
+      day: '2026-12-10',
+      complete: true,
+      skipped: ['breakfast', 'dinner'],
+    });
+    await foodRepository.setMealSkipped(db, '2026-12-10', 'breakfast', false);
+    const metas = await foodRepository.listDayMeta(db, '2026-12-01', '2026-12-31');
+    expect(metas).toEqual([{ day: '2026-12-10', complete: true, skipped: ['dinner'] }]);
+
+    const meals = await foodRepository.mealsByDay(db, '2026-12-10', '2026-12-10');
+    expect(meals.get('2026-12-10')).toHaveLength(2);
+  });
+
+  it('il coach segna la giornata e i pasti saltati', async () => {
+    const db = createTestDb();
+    await migrate(db);
+    const r = await executeTool(db, {
+      id: 'c1',
+      name: 'set_food_day',
+      arguments: { date: '2026-12-11', complete: true, skipped: ['breakfast', 'snack'] },
+    });
+    expect(r.isError).toBeFalsy();
+    expect(JSON.parse(r.content)).toEqual({
+      day: '2026-12-11',
+      complete: true,
+      skipped: ['breakfast'],
+    });
+    const bad = await executeTool(db, { id: 'c2', name: 'set_food_day', arguments: {} });
+    expect(bad.isError).toBe(true);
+  });
+});

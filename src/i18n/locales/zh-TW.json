@@ -1579,6 +1579,39 @@
       "lateBody_down": "隔天的靜止心率比提早吃晚餐時低 {{diff}} bpm（{{late}} 個晚吃的晚上，{{early}} 個正常的晚上）。",
       "lateNeed": "比較至少需要 4 個晚上 9 點後吃晚餐的晚上，和 4 個較早吃晚餐的晚上，以及隔天的靜止心率。",
       "topTitle": "心率上升最多的餐點"
+    },
+    "accuracy": {
+      "label": "份量",
+      "weighed": "已秤重",
+      "estimated": "估計"
+    },
+    "diary": {
+      "title": "今天的飲食日記不完整",
+      "titleAllMeals": "主餐都已記錄",
+      "titleComplete": "今天已完整記錄",
+      "logged_one": "已記錄 {{count}} 餐",
+      "logged_other": "已記錄 {{count}} 餐",
+      "estimated_one": "{{count}} 筆為估計",
+      "estimated_other": "{{count}} 筆為估計",
+      "weighed_one": "{{count}} 筆已秤重",
+      "weighed_other": "{{count}} 筆已秤重",
+      "why": "未記錄的一餐不等於零：教練只根據完整記錄的日子判斷熱量和蛋白質。",
+      "markComplete": "我都記錄了",
+      "unmarkComplete": "尚未完整",
+      "skipped": "略過：沒有吃",
+      "notLogged": "未記錄",
+      "skip": "略過",
+      "unskip": "沒有略過",
+      "missing": {
+        "breakfast": "早餐未記錄",
+        "lunch": "午餐未記錄",
+        "dinner": "晚餐未記錄"
+      },
+      "skippedMeals": {
+        "breakfast": "早餐略過",
+        "lunch": "午餐略過",
+        "dinner": "晚餐略過"
+      }
     }
   },
   "citations": {

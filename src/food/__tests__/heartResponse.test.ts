@@ -44,6 +44,7 @@ const entry = (id: string, at: number, over: Partial<FoodEntry> = {}): FoodEntry
   sodium: null,
   extras: null,
   source: 'user',
+  accuracy: 'estimated',
   recipeId: null,
   healthSamples: null,
   createdAt: at,

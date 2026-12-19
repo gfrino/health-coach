@@ -127,14 +127,18 @@ describe('diario alimentare nel prompt del coach', () => {
 
   it('mostra voci con id, totali, media e obiettivo', () => {
     const s = foodSection(food)!;
-    expect(s).toContain('[f1] breakfast: Porridge (60 g) · 230 kcal');
+    expect(s).toContain('[f1] breakfast: Porridge (60 g, estimated) · 230 kcal');
     expect(s).toContain('Today so far: 230 kcal');
     expect(s).toContain('daily target 2200 kcal (estimated by the app');
-    expect(s).toContain('last 5 logged days: 1980 kcal');
+    expect(s).toContain('5 complete days in the last 7: 1980 kcal');
   });
 
   it('versione corta per il telefono e niente sezione senza dati', () => {
     expect(foodSection(food, true)).not.toContain('[f1]');
+    expect(foodSection(food)).toContain('NOT LOGGED is missing data');
+    expect(foodSection({ ...food, avg7: null, incomplete7: 3 })).toContain(
+      'no complete day in the last 7 (3 days only partly logged)',
+    );
     expect(foodSection(null)).toBeNull();
   });
 });

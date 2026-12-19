@@ -1579,6 +1579,39 @@
       "lateBody_down": "Am nächsten Tag ist dein Ruhepuls um {{diff}} bpm niedriger als nach früherem Abendessen ({{late}} späte Abende, {{early}} normale).",
       "lateNeed": "Für den Vergleich braucht es mindestens 4 Abende mit Essen nach 21 Uhr und 4 mit früherem Essen, dazu den Ruhepuls am nächsten Tag.",
       "topTitle": "Mahlzeiten mit dem stärksten Anstieg"
+    },
+    "accuracy": {
+      "label": "Menge",
+      "weighed": "Gewogen",
+      "estimated": "Geschätzt"
+    },
+    "diary": {
+      "title": "Tagebuch von heute unvollständig",
+      "titleAllMeals": "Hauptmahlzeiten erfasst",
+      "titleComplete": "Tag vollständig",
+      "logged_one": "{{count}} Mahlzeit erfasst",
+      "logged_other": "{{count}} Mahlzeiten erfasst",
+      "estimated_one": "{{count}} Eintrag geschätzt",
+      "estimated_other": "{{count}} Einträge geschätzt",
+      "weighed_one": "{{count}} gewogen",
+      "weighed_other": "{{count}} gewogen",
+      "why": "Eine nicht erfasste Mahlzeit zählt nicht als null: Der Coach bewertet Kalorien und Eiweiß nur an vollständigen Tagen.",
+      "markComplete": "Ich habe alles erfasst",
+      "unmarkComplete": "Nicht vollständig",
+      "skipped": "Ausgelassen: nichts gegessen",
+      "notLogged": "Nicht erfasst",
+      "skip": "Ausgelassen",
+      "unskip": "Nicht ausgelassen",
+      "missing": {
+        "breakfast": "Frühstück nicht erfasst",
+        "lunch": "Mittagessen nicht erfasst",
+        "dinner": "Abendessen nicht erfasst"
+      },
+      "skippedMeals": {
+        "breakfast": "Frühstück ausgelassen",
+        "lunch": "Mittagessen ausgelassen",
+        "dinner": "Abendessen ausgelassen"
+      }
     }
   },
   "citations": {

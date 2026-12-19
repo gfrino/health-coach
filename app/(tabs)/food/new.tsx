@@ -13,6 +13,8 @@ import {
   FOOD_MEALS,
   asFoodMeal,
   mealForTime,
+  FOOD_ACCURACY,
+  type FoodAccuracy,
   type FoodEntry,
   type FoodMeal,
 } from '@/db/repositories/foodRepository';
@@ -58,6 +60,8 @@ export default function NewFoodScreen() {
   };
   const [text, setText] = useState('');
   const [items, setItems] = useState<FoodDraft[]>([]);
+  // Quantità pesate o stimate (foto, descrizione, a occhio): stimate se l'utente non dice altro.
+  const [accuracy, setAccuracy] = useState<FoodAccuracy>('estimated');
   /** Alimento aperto per la modifica (gli altri restano una riga semplice). */
   const [open, setOpen] = useState<number | null>(null);
   const [recent, setRecent] = useState<FoodEntry[]>([]);
@@ -118,7 +122,7 @@ export default function NewFoodScreen() {
     const eatenAt = atTime(day, time);
     const ids: string[] = [];
     for (const d of valid)
-      ids.push(await foodRepository.createEntry(db, { ...fromDraft(d), meal, eatenAt }));
+      ids.push(await foodRepository.createEntry(db, { ...fromDraft(d), meal, eatenAt, accuracy }));
     haptic.success();
     // Apple Salute in sottofondo: il diario non aspetta.
     for (const id of ids) void syncFoodEntryToHealth(id);
@@ -152,6 +156,12 @@ export default function NewFoodScreen() {
             setTimeEdited(true);
           }}
           hint={t('food.timeHint')}
+        />
+        <ChipGroup
+          label={t('food.accuracy.label')}
+          value={accuracy}
+          onChange={setAccuracy}
+          options={FOOD_ACCURACY.map((a) => ({ value: a, label: t(`food.accuracy.${a}`) }))}
         />
 
         {hasAI ? (
