@@ -51,6 +51,8 @@ export interface RealtimeOptions {
   /** Ultimi scambi della chat, per continuare la conversazione a voce. */
   history: { role: 'user' | 'assistant'; text: string }[];
   executeTool: (call: ToolCall) => Promise<{ content: string }>;
+  /** Prima domanda già pronta (es. un argomento toccato su CarPlay): il coach risponde subito. */
+  opening?: string;
 }
 
 const versionOf = (id: string) => {
@@ -62,6 +64,27 @@ const versionOf = (id: string) => {
 export function pickRealtimeModel(ids: string[]): string {
   const candidates = ids.filter((id) => /^gpt-realtime(-\d+(\.\d+)?)?$/.test(id));
   return candidates.sort((a, b) => versionOf(b) - versionOf(a))[0] ?? FALLBACK_MODEL;
+}
+
+/**
+ * Volumi dalle statistiche WebRTC: `media-source` è il microfono, `inbound-rtp` audio la voce
+ * del coach. `audioLevel` va da 0 a 1 ma la voce resta quasi sempre sotto 0.3: si allarga la scala.
+ */
+export function audioLevelsFromStats(
+  stats: Iterable<Record<string, unknown>>,
+): { mic: number; coach: number } | null {
+  let mic: number | null = null;
+  let coach: number | null = null;
+  for (const s of stats) {
+    const level = typeof s.audioLevel === 'number' ? s.audioLevel : null;
+    if (level == null) continue;
+    if (s.type === 'media-source') mic = Math.max(mic ?? 0, level);
+    else if (s.type === 'inbound-rtp' && (s.kind === 'audio' || s.mediaType === 'audio'))
+      coach = Math.max(coach ?? 0, level);
+  }
+  if (mic == null && coach == null) return null;
+  const scale = (v: number | null) => Math.min(1, Math.sqrt(Math.max(0, v ?? 0)) * 1.6);
+  return { mic: scale(mic), coach: scale(coach) };
 }
 
 interface ServerEvent {
@@ -138,6 +161,21 @@ export class OpenAIRealtimeSession {
   /** Microfono in pausa (il coach continua a parlare). */
   setMuted(muted: boolean) {
     for (const t of this.mic?.getAudioTracks() ?? []) t.enabled = !muted;
+  }
+
+  /**
+   * Volume attuale (0…1) del microfono e della voce del coach, dalle statistiche WebRTC.
+   * Serve solo all'animazione: `null` se la connessione non c'è o non dà il dato.
+   */
+  async levels(): Promise<{ mic: number; coach: number } | null> {
+    const pc = this.pc;
+    if (!pc || this.ended) return null;
+    try {
+      const report = (await pc.getStats()) as Map<string, Record<string, unknown>>;
+      return audioLevelsFromStats(report.values());
+    } catch {
+      return null;
+    }
   }
 
   stop() {
@@ -228,6 +266,17 @@ export class OpenAIRealtimeSession {
           content: [{ type: m.role === 'user' ? 'input_text' : 'output_text', text: m.text }],
         },
       });
+    }
+    const opening = this.opts.opening?.trim();
+    if (opening) {
+      this.cb.onUserTranscript(opening);
+      this.send({
+        type: 'conversation.item.create',
+        item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: opening }] },
+      });
+      this.send({ type: 'response.create' });
+      this.cb.onState('thinking');
+      return;
     }
     this.cb.onState('listening');
   }
