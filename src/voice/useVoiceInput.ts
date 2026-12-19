@@ -3,9 +3,6 @@ import { useCallback, useRef, useState } from 'react';
 
 import { stopSpeaking } from './speak';
 
-/** Volume del microfono per le onde della modalità vocale (10 volte al secondo). */
-const VOLUME_EVENTS = { enabled: true, intervalMillis: 100 };
-
 export type VoiceError = 'permission' | 'unavailable' | 'no-speech' | 'other';
 
 /**
@@ -21,14 +18,6 @@ export function useVoiceInput(locale: string, onFinal: (text: string) => void) {
   const triedOnDevice = useRef(false);
   // Gli eventi del riconoscimento sono globali: ogni istanza reagisce solo a quello che ha avviato.
   const owner = useRef(false);
-  /** Volume del microfono 0…1 (solo per l'animazione), aggiornato senza re-render. */
-  const volume = useRef(0);
-
-  useSpeechRecognitionEvent('volumechange', (e) => {
-    if (!owner.current) return;
-    // Da -2 (silenzio) a 10: sotto 0 non si sente nulla.
-    volume.current = Math.max(0, Math.min(1, e.value / 8));
-  });
 
   useSpeechRecognitionEvent('start', () => owner.current && setListening(true));
   useSpeechRecognitionEvent('result', (e) => {
@@ -40,7 +29,6 @@ export function useVoiceInput(locale: string, onFinal: (text: string) => void) {
   useSpeechRecognitionEvent('end', () => {
     if (!owner.current) return;
     owner.current = false;
-    volume.current = 0;
     setListening(false);
     const text = latest.current.trim();
     latest.current = '';
@@ -60,7 +48,6 @@ export function useVoiceInput(locale: string, onFinal: (text: string) => void) {
         lang: locale,
         interimResults: true,
         addsPunctuation: true,
-        volumeChangeEventOptions: VOLUME_EVENTS,
       });
       return;
     }
@@ -91,20 +78,10 @@ export function useVoiceInput(locale: string, onFinal: (text: string) => void) {
       interimResults: true,
       addsPunctuation: true,
       requiresOnDeviceRecognition: onDevice,
-      volumeChangeEventOptions: VOLUME_EVENTS,
     });
   }, [locale]);
 
   const stop = useCallback(() => ExpoSpeechRecognitionModule.stop(), []);
-  const readVolume = useCallback(() => volume.current, []);
 
-  return {
-    listening,
-    transcript,
-    error,
-    readVolume,
-    start,
-    stop,
-    clearError: () => setError(null),
-  };
+  return { listening, transcript, error, start, stop, clearError: () => setError(null) };
 }

@@ -81,8 +81,7 @@ export function useVoiceConversation(
 
   // ——— Modalità "loop" (qualsiasi AI) ———
   const listenAgain = useRef<() => void>(() => undefined);
-  /** Una frase dell'utente (detta, o una domanda pronta): risposta del coach, poi di nuovo ascolto. */
-  const handleText = (text: string) => {
+  const voice = useVoiceInput(locale, (text) => {
     if (!active.current) return;
     setUserText(text);
     setCoachText('');
@@ -106,12 +105,7 @@ export function useVoiceConversation(
         setState('idle');
       }
     })();
-  };
-  const handleTextRef = useRef(handleText);
-  useEffect(() => {
-    handleTextRef.current = handleText;
   });
-  const voice = useVoiceInput(locale, (text) => handleTextRef.current(text));
   const startListening = voice.start;
   useEffect(() => {
     listenAgain.current = () => {
@@ -125,70 +119,64 @@ export function useVoiceConversation(
   }, [engine, voice.error]);
 
   // ——— Avvio / fine ———
-  /** Avvia la conversazione; con `opening` il coach risponde subito a quella domanda. */
-  const start = useCallback(
-    async (opening?: string) => {
-      setError(null);
-      active.current = true;
-      if (engine === 'loop') {
-        if (opening?.trim()) handleTextRef.current(opening.trim());
-        else listenAgain.current();
-        return;
-      }
-      const db = await getDb();
-      const { apiKey } = await resolveAI(settings).catch((e: unknown) => {
-        setError(toAIError(e));
-        return { apiKey: '' };
-      });
-      if (!apiKey) return;
-      await refreshHealthData();
-      const instructions = `${await buildSystemPrompt(db, settings, new Date())}\n\n${VOICE_RULE}`;
-      const stored = convRef.current
-        ? await conversationRepository.listMessages(db, convRef.current)
-        : [];
-      const history = stored
-        .filter((m) => m.status === 'complete' && m.content.trim())
-        .slice(-HISTORY_TURNS)
-        .map((m) => ({ role: m.role, text: m.content.slice(0, 2000) }));
+  const start = useCallback(async () => {
+    setError(null);
+    active.current = true;
+    if (engine === 'loop') {
+      listenAgain.current();
+      return;
+    }
+    const db = await getDb();
+    const { apiKey } = await resolveAI(settings).catch((e: unknown) => {
+      setError(toAIError(e));
+      return { apiKey: '' };
+    });
+    if (!apiKey) return;
+    await refreshHealthData();
+    const instructions = `${await buildSystemPrompt(db, settings, new Date())}\n\n${VOICE_RULE}`;
+    const stored = convRef.current
+      ? await conversationRepository.listMessages(db, convRef.current)
+      : [];
+    const history = stored
+      .filter((m) => m.status === 'complete' && m.content.trim())
+      .slice(-HISTORY_TURNS)
+      .map((m) => ({ role: m.role, text: m.content.slice(0, 2000) }));
 
-      const s = new OpenAIRealtimeSession(
-        {
-          apiKey,
-          instructions,
-          tools: COACH_TOOLS,
-          language: isoLanguage(language),
-          history,
-          opening,
-          executeTool: async (call) => executeTool(await getDb(), call),
+    const s = new OpenAIRealtimeSession(
+      {
+        apiKey,
+        instructions,
+        tools: COACH_TOOLS,
+        language: isoLanguage(language),
+        history,
+        executeTool: async (call) => executeTool(await getDb(), call),
+      },
+      {
+        onState: (st) => {
+          setState(st);
+          if (st !== 'thinking') setTool(null);
         },
-        {
-          onState: (st) => {
-            setState(st);
-            if (st !== 'thinking') setTool(null);
-          },
-          onUserTranscript: (text) => {
-            setUserText(text);
-            setCoachText('');
-            void save('user', text);
-          },
-          onAssistantTranscript: (text, final) => {
-            setCoachText(text);
-            if (final) void save('assistant', text);
-          },
-          onToolUse: (name) => setTool(name),
-          // Con l'app in background (schermo spento, altra app) iOS taglia l'audio: non è un
-          // problema di rete. La conversazione si riprende al ritorno.
-          onError: (e) => {
-            if (!background && AppState.currentState !== 'active') pausedRef.current = true;
-            else setError(e);
-          },
+        onUserTranscript: (text) => {
+          setUserText(text);
+          setCoachText('');
+          void save('user', text);
         },
-      );
-      session.current = s;
-      await s.start();
-    },
-    [engine, settings, language, save, background],
-  );
+        onAssistantTranscript: (text, final) => {
+          setCoachText(text);
+          if (final) void save('assistant', text);
+        },
+        onToolUse: (name) => setTool(name),
+        // Con l'app in background (schermo spento, altra app) iOS taglia l'audio: non è un
+        // problema di rete. La conversazione si riprende al ritorno.
+        onError: (e) => {
+          if (!background && AppState.currentState !== 'active') pausedRef.current = true;
+          else setError(e);
+        },
+      },
+    );
+    session.current = s;
+    await s.start();
+  }, [engine, settings, language, save, background]);
 
   const stop = useCallback(() => {
     active.current = false;
@@ -244,27 +232,6 @@ export function useVoiceConversation(
     });
   }, []);
 
-  /**
-   * Volume della voce che si sente adesso (0…1), per l'animazione: il microfono mentre ascolta,
-   * il coach mentre parla. `null` quando il telefono non lo sa (voce del telefono): le onde
-   * simulano allora il parlato.
-   */
-  const stateRef = useRef(state);
-  const mutedRef = useRef(muted);
-  useEffect(() => {
-    stateRef.current = state;
-    mutedRef.current = muted;
-  }, [state, muted]);
-  const readVolume = voice.readVolume;
-  const readLevel = useCallback(async (): Promise<number | null> => {
-    const st = stateRef.current;
-    // Conversazione realtime: niente statistiche WebRTC (getStats() chiamato 12 volte al secondo
-    // faceva chiudere l'app su iPhone): le onde simulano il parlato.
-    if (engine === 'realtime') return null;
-    if (st === 'listening') return readVolume();
-    return null;
-  }, [engine, readVolume]);
-
   useEffect(
     () => () => {
       active.current = false;
@@ -287,6 +254,5 @@ export function useVoiceConversation(
     stop,
     tap,
     toggleMute,
-    readLevel,
   };
 }
