@@ -47,7 +47,7 @@ export interface CycleInfo {
 const LABELS: Record<ExtraMeasureType, string> = {
   heartRate: 'Heart rate (daily average)',
   vo2max: 'VO2 max',
-  bodyFat: 'Body fat',
+  bodyFat: 'Body fat percentage (whole body)',
   leanMass: 'Lean body mass',
   bmi: 'BMI',
   respiratoryRate: 'Respiratory rate',
@@ -87,5 +87,10 @@ export function extraMeasuresSection(
       `- Menstrual cycle: last period started ${cycle.lastStart}${cycle.avgLength ? `, average cycle ${cycle.avgLength} days` : ''}`,
     );
   }
+  // Il grasso viscerale non esiste in Apple Salute / Health Connect: il coach usa la % totale.
+  if ((extras ?? []).some((m) => m.type === 'bodyFat'))
+    lines.push(
+      '- (No health app records visceral fat: if asked, say so and answer with the body fat percentage above.)',
+    );
   return lines.length ? `OTHER MEASUREMENTS (last 30 days)\n${lines.join('\n')}` : null;
 }

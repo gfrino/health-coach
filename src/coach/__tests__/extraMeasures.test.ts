@@ -67,3 +67,25 @@ describe('altre misure', () => {
     expect(text).toContain('Symptom: headache (0 none – 3 severe): 2 level');
   });
 });
+
+describe('grasso corporeo', () => {
+  it('dice al coach che il grasso viscerale non esiste e di usare la % totale', () => {
+    const s = extraMeasuresSection(
+      [
+        {
+          type: 'bodyFat',
+          unit: '%',
+          daily: false,
+          latest: 10.1,
+          latestDay: '2026-12-19',
+          avg7: 11.8,
+          avg30: 11.9,
+        },
+      ],
+      null,
+    )!;
+    expect(s).toContain('Body fat percentage (whole body): 10.1 % (2026-12-19), 30-day avg 11.9 %');
+    expect(s).toContain('No health app records visceral fat');
+    expect(extraMeasuresSection([], null)).toBeNull();
+  });
+});

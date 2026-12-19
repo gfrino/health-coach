@@ -104,6 +104,9 @@ export class OpenAIRealtimeSession {
   private mic: MediaStream | null = null;
   private assistantText = '';
   private ended = false;
+  /** Una sola richiesta di statistiche alla volta: le chiamate non si accavallano mai. */
+  private statsPending = false;
+  private lastLevels: { mic: number; coach: number } | null = null;
   /** Tool in esecuzione nella risposta corrente: si prosegue quando sono finiti tutti. */
   private pendingTools: Promise<void>[] = [];
 
@@ -161,6 +164,28 @@ export class OpenAIRealtimeSession {
   /** Microfono in pausa (il coach continua a parlare). */
   setMuted(muted: boolean) {
     for (const t of this.mic?.getAudioTracks() ?? []) t.enabled = !muted;
+  }
+
+  /**
+   * Volume attuale (0…1) del microfono e della voce del coach, dalle statistiche WebRTC.
+   * Serve solo all'animazione: mentre una lettura è in corso restituisce l'ultima; `null` se la
+   * connessione non c'è o non dà il dato (le onde simulano allora il parlato).
+   */
+  async levels(): Promise<{ mic: number; coach: number } | null> {
+    const pc = this.pc;
+    if (!pc || this.ended) return null;
+    if (this.statsPending) return this.lastLevels;
+    this.statsPending = true;
+    try {
+      const report = (await pc.getStats()) as Map<string, Record<string, unknown>>;
+      if (this.ended) return null;
+      this.lastLevels = audioLevelsFromStats(report.values());
+      return this.lastLevels;
+    } catch {
+      return null;
+    } finally {
+      this.statsPending = false;
+    }
   }
 
   stop() {

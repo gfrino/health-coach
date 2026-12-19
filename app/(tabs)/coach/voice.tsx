@@ -44,7 +44,7 @@ export default function VoiceScreen() {
     router.back();
   };
 
-  // Volume della voce per le onde: 12 letture al secondo, senza re-render.
+  // Volume della voce per le onde: 10 letture al secondo, senza re-render.
   const level = useSharedValue(-1);
   const readLevel = v.readLevel;
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function VoiceScreen() {
       void readLevel().then((l) => {
         if (alive) level.value = l ?? -1;
       });
-    }, 80);
+    }, 100);
     return () => {
       alive = false;
       clearInterval(id);
