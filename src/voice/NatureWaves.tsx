@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Component, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   type SharedValue,
@@ -11,9 +11,6 @@ import Animated, {
 import Svg, {
   Circle,
   Defs,
-  FeGaussianBlur,
-  Filter,
-  G,
   LinearGradient,
   Path,
   RadialGradient,
@@ -24,6 +21,7 @@ import Svg, {
 import {
   HILLS_DAY,
   HILLS_NIGHT,
+  HILL_SHAPES,
   HORIZON,
   SKY_DAY,
   SKY_NIGHT,
@@ -254,6 +252,22 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
   );
 }
 
+/**
+ * L'animazione è solo decorativa: se qualcosa va storto nel disegno resta il fondo scuro e la
+ * conversazione continua, invece di chiudere l'app.
+ */
+export class WavesBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  override render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 /** Cielo: sfumatura verticale fino all'orizzonte, con qualche macchia di colore (mesh). */
 function Sky({
   id,
@@ -301,7 +315,10 @@ function Sky({
   );
 }
 
-/** Tre colline sfocate con una nebbia chiara tra la prima e la seconda. */
+/**
+ * Tre colline dal bordo morbido: ogni collina sfuma verso l'alto con un gradiente (niente filtri
+ * SVG, che su iPhone potevano far chiudere l'app), con una nebbia chiara tra la prima e la seconda.
+ */
 function Hills({
   id,
   colors,
@@ -318,21 +335,35 @@ function Hills({
   return (
     <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
       <Defs>
-        <Filter id={`${id}blur`} x="-10%" y="-10%" width="120%" height="120%">
-          <FeGaussianBlur stdDeviation={7} />
-        </Filter>
+        {HILL_SHAPES.map((shape, i) => {
+          const base = h * (HORIZON + shape.base);
+          const amp = h * shape.amp;
+          return (
+            <LinearGradient
+              key={i}
+              id={`${id}fill${i}`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1={base - amp * 1.3}
+              x2="0"
+              y2={base + amp * 1.3 + 14}
+            >
+              <Stop offset="0" stopColor={colors[i]} stopOpacity="0" />
+              <Stop offset="0.45" stopColor={colors[i]} stopOpacity={i === 2 ? 0.85 : 0.7} />
+              <Stop offset="1" stopColor={colors[i]} stopOpacity={i === 2 ? 1 : 0.95} />
+            </LinearGradient>
+          );
+        })}
         <LinearGradient id={`${id}mist`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#FFE1C8" stopOpacity="0" />
           <Stop offset="0.5" stopColor="#FFE1C8" stopOpacity="0.3" />
           <Stop offset="1" stopColor="#FFE1C8" stopOpacity="0" />
         </LinearGradient>
       </Defs>
-      <G filter={`url(#${id}blur)`}>
-        <Path d={hills[0]} fill={colors[0]} opacity={0.95} />
-        <Rect x="0" y={h * HORIZON - 10} width={w} height={70} fill={`url(#${id}mist)`} />
-        <Path d={hills[1]} fill={colors[1]} opacity={0.95} />
-        <Path d={hills[2]} fill={colors[2]} />
-      </G>
+      <Path d={hills[0]} fill={`url(#${id}fill0)`} />
+      <Rect x="0" y={h * HORIZON - 10} width={w} height={70} fill={`url(#${id}mist)`} />
+      <Path d={hills[1]} fill={`url(#${id}fill1)`} />
+      <Path d={hills[2]} fill={`url(#${id}fill2)`} />
     </Svg>
   );
 }

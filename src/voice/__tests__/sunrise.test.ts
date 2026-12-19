@@ -1,6 +1,6 @@
 import { HORIZON, SUN_TOP, hillPath, stars, sunCenterY, sunriseProgress } from '../sunrise';
 
-describe("alba della modalità vocale", () => {
+describe('alba della modalità vocale', () => {
   it('il sole parte nascosto, sale piano e si ferma', () => {
     expect(sunriseProgress(0)).toBe(0);
     expect(sunriseProgress(40)).toBe(1);

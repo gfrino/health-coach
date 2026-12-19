@@ -163,21 +163,6 @@ export class OpenAIRealtimeSession {
     for (const t of this.mic?.getAudioTracks() ?? []) t.enabled = !muted;
   }
 
-  /**
-   * Volume attuale (0…1) del microfono e della voce del coach, dalle statistiche WebRTC.
-   * Serve solo all'animazione: `null` se la connessione non c'è o non dà il dato.
-   */
-  async levels(): Promise<{ mic: number; coach: number } | null> {
-    const pc = this.pc;
-    if (!pc || this.ended) return null;
-    try {
-      const report = (await pc.getStats()) as Map<string, Record<string, unknown>>;
-      return audioLevelsFromStats(report.values());
-    } catch {
-      return null;
-    }
-  }
-
   stop() {
     if (this.ended) return;
     this.ended = true;
