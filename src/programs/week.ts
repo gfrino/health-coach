@@ -117,7 +117,11 @@ export function buildWeek(
   const daily = p.items.filter((i) => i.frequency === 'daily');
   return Array.from({ length: 7 }, (_, i) => {
     const d = addDays(start, i);
-    const planned = daily.filter((it) => isScheduled(it.days, d));
+    const doneIds = new Set(checks.filter((c) => c.day === d).map((c) => c.itemId));
+    // Le azioni "N volte a settimana" non mancano mai in un giorno: contano solo dove sono fatte.
+    const planned = daily.filter((it) =>
+      it.perWeek ? doneIds.has(it.id) : isScheduled(it.days, d),
+    );
     const ids = new Set(planned.map((it) => it.id));
     return {
       day: d,

@@ -92,6 +92,23 @@ const ACTIVITY_WORDS: [RegExp, string[]][] = [
     ['mixedCardio', 'elliptical', 'rowing', 'hiit'],
   ],
   [/(\bballo\b|\bdance|tanz|\bdanse)/, ['dance']],
+  // Sport: con la mappa completa dei tipi (1.55.0) tennis & co. non sono più "other".
+  [/(\btennis\b)/, ['tennis']],
+  [/(\bpadel\b)/, ['padel', 'racquetball', 'tennis', 'squash', 'paddleSports']],
+  [/(\bsquash\b)/, ['squash', 'racquetball']],
+  [/(badminton)/, ['badminton']],
+  [/(pickleball)/, ['pickleball']],
+  [/(ping.?pong|tennistavolo|table tennis|tischtennis|tennis de table)/, ['tableTennis']],
+  [/(\bcalcio\b|calcetto|soccer|football|fussball|\bfoot\b)/, ['soccer', 'americanFootball']],
+  [/(basket|pallacanestro)/, ['basketball']],
+  [/(pallavolo|volley)/, ['volleyball']],
+  [/(\bgolf)/, ['golf']],
+  [
+    /(\bsci\b|sciare|\bski|langlauf|snowboard)/,
+    ['downhillSkiing', 'crossCountrySkiing', 'snowboarding', 'snowSports'],
+  ],
+  [/(arrampicat|climbing|klettern|escalade|bouldering)/, ['climbing']],
+  [/(\bboxe|boxing|\bboxen|kickbox)/, ['boxing', 'kickboxing', 'martialArts']],
 ];
 
 /** Parole generiche: va bene qualsiasi allenamento registrato. */
@@ -121,6 +138,26 @@ export function inferAutoRule(title: string, details?: string | null): AutoRule 
   const minutes = /(\d{1,3})\s*(?:-\s*\d{1,3}\s*)?(min\b|minut|mins\b|')/.exec(all);
   const minMinutes = minutes?.[1] ? Math.max(5, Math.min(240, Number(minutes[1]))) : 10;
   return { kind: 'workout', activities: activities.size ? [...activities] : null, minMinutes };
+}
+
+/**
+ * "3 volte a settimana" senza giorni fissi: quante sessioni a settimana chiede il testo (2–6),
+ * o null. Con 7 (o "ogni giorno") resta un'azione quotidiana normale.
+ */
+export function inferPerWeek(text: string): number | null {
+  const t = fold(text);
+  const m =
+    /(\d)\s*(?:x|volte|times|mal|fois|sessioni|sessions|einheiten|seances)\s*(?:a|alla|per|pro|par|in|each|a la|die|the)?\s*(?:la\s+)?(settiman|week|woche|semaine)/.exec(
+      t,
+    ) ?? /(\d)\s*(?:x|times)?\s*\/\s*(?:settimana|week|woche|semaine|sett|wk)/.exec(t);
+  const n = m?.[1] ? Number(m[1]) : NaN;
+  return n >= 1 && n <= 6 ? n : null;
+}
+
+/** Sessioni a settimana da input non affidabile (tool, colonna): intero 1–6 o null. */
+export function parsePerWeek(raw: unknown): number | null {
+  const n = typeof raw === 'number' ? Math.round(raw) : typeof raw === 'string' ? Number(raw) : NaN;
+  return n >= 1 && n <= 6 ? n : null;
 }
 
 /** Regola da input non affidabile (colonna salvata o tool): `'off'`, oggetto o niente. */

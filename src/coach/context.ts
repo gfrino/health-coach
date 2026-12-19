@@ -95,6 +95,10 @@ export interface ProgramContext {
     recent?: { done: number; scheduled: number } | null;
     /** Ultimo giorno in cui è stata fatta. */
     lastDone?: string | null;
+    /** Sessioni a settimana in giorni liberi (null = quotidiana / giorni fissi). */
+    perWeek?: number | null;
+    /** Sessioni fatte nella settimana corrente (lunedì–oggi), per le azioni per_week. */
+    week?: { done: number } | null;
   }[];
 }
 
@@ -295,7 +299,7 @@ ${rule}`;
 }
 
 const PROGRAM_RULE = `PROGRAMS
-When the user asks for a plan, a routine or a program (or agrees to one you proposed), create it with create_program: a short title, the goal, 3–7 concrete, doable actions (recurring habits or one-time steps), each with a one-line how-to. A habit for some weekdays is ONE action with days, never one action per weekday; put the workout and its minutes in the title (e.g. "20 min walk") so it ticks itself when the health app records it. Adapt it to their data, conditions, diet and preferences. To change an existing program (add, edit or remove actions, rename, mark it completed) use update_program with ids from ACTIVE PROGRAMS. Tell the user the program is in the Programs tab, where they can tick actions and edit it. When relevant, encourage progress on their active programs: base it on the last 7 days and the last time each action was done (see ACTIVE PROGRAMS), never say they did nothing just because today is not ticked yet.`;
+When the user asks for a plan, a routine or a program (or agrees to one you proposed), create it with create_program: a short title, the goal, 3–7 concrete, doable actions (recurring habits or one-time steps), each with a one-line how-to. A habit for some weekdays is ONE action with days, never one action per weekday; a habit done N times a week on free days (e.g. tennis 3 times a week) is ONE action with per_week and no days; put the workout and its minutes in the title (e.g. "20 min walk") so it ticks itself when the health app records it. Adapt it to their data, conditions, diet and preferences. To change an existing program (add, edit or remove actions, rename, mark it completed) use update_program with ids from ACTIVE PROGRAMS. Tell the user the program is in the Programs tab, where they can tick actions and edit it. When relevant, encourage progress on their active programs: base it on the last 7 days and the last time each action was done (see ACTIVE PROGRAMS), never say they did nothing just because today is not ticked yet.`;
 
 export interface FoodContext {
   today: { id: string; meal: string; name: string; quantity: string | null; kcal: number | null }[];
@@ -413,7 +417,14 @@ export function programsSection(programs: ProgramContext[] | undefined, compact?
   const lines = programs.map((p) => {
     const head = `- ${compact ? '' : `[${p.id}] `}"${p.title}"${p.goal ? ` — goal: ${p.goal}` : ''} · day ${p.day}${p.durationDays ? ` of ${p.durationDays}` : ''}${p.adherence7 != null ? ` · last 7 days ${p.adherence7}% of planned actions done` : ''}`;
     const items = p.items.map((i) => {
-      const when = i.frequency === 'once' ? 'once' : i.days ? `on ${i.days}` : 'daily';
+      const when =
+        i.frequency === 'once'
+          ? 'once'
+          : i.perWeek
+            ? `${i.perWeek} times a week, any days`
+            : i.days
+              ? `on ${i.days}`
+              : 'daily';
       const today =
         i.frequency === 'once'
           ? i.done
@@ -421,11 +432,18 @@ export function programsSection(programs: ProgramContext[] | undefined, compact?
             : 'not done yet'
           : i.scheduledToday === false
             ? 'not planned today'
-            : i.done
-              ? `done today${i.doneBy === 'auto' ? ' (from a workout)' : ''}`
-              : 'not done yet today';
+            : i.perWeek && i.week
+              ? `${i.week.done}/${i.perWeek} this week (Mon–Sun)${i.done ? `, done today${i.doneBy === 'auto' ? ' (from a workout)' : ''}` : ''}`
+              : i.done
+                ? `done today${i.doneBy === 'auto' ? ' (from a workout)' : ''}`
+                : 'not done yet today';
       const facts = [when, today];
-      if (i.recent) facts.push(`last 7 days ${i.recent.done}/${i.recent.scheduled} planned days`);
+      if (i.recent)
+        facts.push(
+          i.perWeek
+            ? `last 7 days ${i.recent.done} sessions`
+            : `last 7 days ${i.recent.done}/${i.recent.scheduled} planned days`,
+        );
       if (i.lastDone && !(i.done && i.frequency === 'daily')) facts.push(`last done ${i.lastDone}`);
       if (i.auto && !compact) facts.push(i.auto);
       return `  - ${compact ? '' : `[${i.id}] `}${i.title} (${facts.join('; ')})`;

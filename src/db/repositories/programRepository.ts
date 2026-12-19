@@ -1,8 +1,10 @@
 import {
   inferAutoRule,
   inferDays,
+  inferPerWeek,
   isScheduled,
   parseAutoRule,
+  parsePerWeek,
   type AutoRule,
   type Weekday,
 } from '@/programs/schedule';
@@ -40,6 +42,8 @@ export interface ProgramItem {
   auto: AutoRule | null;
   /** `true` se la spunta automatica è stata spenta dall'utente. */
   autoOff: boolean;
+  /** Sessioni a settimana in giorni liberi (es. 3); `null` = azione quotidiana normale. */
+  perWeek: number | null;
 }
 
 /** Chi ha spuntato un'azione in un giorno. */
@@ -67,6 +71,8 @@ export interface ProgramItemInput {
   days?: Weekday[] | null;
   /** `undefined` = dedotta dal titolo, `'off'` = mai in automatico. */
   auto?: AutoRule | 'off' | null;
+  /** `undefined` = dedotte dal titolo, `null` = azione quotidiana normale. */
+  perWeek?: number | null;
 }
 
 export interface ProgramInput {
@@ -100,6 +106,7 @@ interface ItemRow {
   position: number;
   days: string | null;
   auto_rule: string | null;
+  per_week: number | null;
 }
 
 const parseJson = (v: string | null): unknown => {
@@ -142,14 +149,46 @@ const toItem = (r: ItemRow): ProgramItem => {
         ? null
         : (stored ?? (r.auto_rule === null ? inferAutoRule(r.title, r.details) : null)),
     autoOff: stored === 'off',
+    perWeek:
+      frequency === 'once'
+        ? null
+        : r.per_week === null
+          ? inferPerWeek(`${r.title} ${r.details ?? ''}`)
+          : parsePerWeek(r.per_week),
   };
 };
+
+/**
+ * Un programma con una sola azione quotidiana (es. "Tennis 3 volte a settimana" → "Sessione di
+ * gioco"): quello che il titolo dell'azione non dice si ricava dal titolo del programma.
+ */
+function withProgramHints(title: string, rows: ItemRow[], items: ProgramItem[]): ProgramItem[] {
+  const daily = items.filter((i) => i.frequency === 'daily');
+  if (daily.length !== 1) return items;
+  const only = daily[0]!;
+  const row = rows.find((r) => r.id === only.id);
+  if (!row) return items;
+  const patch: Partial<ProgramItem> = {};
+  if (row.per_week === null && only.perWeek === null && !only.days) {
+    const n = inferPerWeek(title);
+    if (n) patch.perWeek = n;
+  }
+  if (row.auto_rule === null && !only.auto) {
+    const rule = inferAutoRule(title);
+    if (rule) patch.auto = rule;
+  }
+  return Object.keys(patch).length
+    ? items.map((i) => (i.id === only.id ? { ...i, ...patch } : i))
+    : items;
+}
 
 /** Valori per le colonne days / auto_rule: `undefined` = colonna vuota (si deduce dal titolo). */
 const daysValue = (d: Weekday[] | null | undefined) =>
   d === undefined ? null : JSON.stringify(d ?? []);
 const autoValue = (a: AutoRule | 'off' | null | undefined) =>
   a === undefined || a === null ? null : JSON.stringify(a);
+const perWeekValue = (n: number | null | undefined) =>
+  n === undefined ? null : (parsePerWeek(n) ?? 0);
 
 const toProgram = (r: ProgramRow, items: ProgramItem[]): Program => ({
   id: r.id,
@@ -165,18 +204,33 @@ const toProgram = (r: ProgramRow, items: ProgramItem[]): Program => ({
   items,
 });
 
-async function itemsFor(db: Db, programIds: string[]): Promise<Map<string, ProgramItem[]>> {
+async function itemsFor(
+  db: Db,
+  programs: { id: string; title: string }[],
+): Promise<Map<string, ProgramItem[]>> {
   const map = new Map<string, ProgramItem[]>();
-  if (!programIds.length) return map;
+  if (!programs.length) return map;
   const rows = await db.getAllAsync<ItemRow>(
-    `SELECT id, program_id, title, details, frequency, position, days, auto_rule FROM program_items
-     WHERE program_id IN (${programIds.map(() => '?').join(',')}) ORDER BY position, created_at`,
-    programIds,
+    `SELECT id, program_id, title, details, frequency, position, days, auto_rule, per_week FROM program_items
+     WHERE program_id IN (${programs.map(() => '?').join(',')}) ORDER BY position, created_at`,
+    programs.map((p) => p.id),
   );
   for (const r of rows) {
     const list = map.get(r.program_id) ?? [];
     list.push(toItem(r));
     map.set(r.program_id, list);
+  }
+  for (const p of programs) {
+    const list = map.get(p.id);
+    if (list)
+      map.set(
+        p.id,
+        withProgramHints(
+          p.title,
+          rows.filter((r) => r.program_id === p.id),
+          list,
+        ),
+      );
   }
   return map;
 }
@@ -192,17 +246,14 @@ export async function listPrograms(
     } ORDER BY updated_at DESC`,
     statuses ?? [],
   );
-  const items = await itemsFor(
-    db,
-    rows.map((r) => r.id),
-  );
+  const items = await itemsFor(db, rows);
   return rows.map((r) => toProgram(r, items.get(r.id) ?? []));
 }
 
 export async function getProgram(db: Db, id: string): Promise<Program | null> {
   const row = await db.getFirstAsync<ProgramRow>('SELECT * FROM programs WHERE id = ?', [id]);
   if (!row) return null;
-  return toProgram(row, (await itemsFor(db, [id])).get(id) ?? []);
+  return toProgram(row, (await itemsFor(db, [row])).get(id) ?? []);
 }
 
 async function touch(db: Db, programId: string) {
@@ -247,8 +298,8 @@ async function insertItem(
 ): Promise<string> {
   const id = newId();
   await db.runAsync(
-    `INSERT INTO program_items (id, program_id, title, details, frequency, position, days, auto_rule, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO program_items (id, program_id, title, details, frequency, position, days, auto_rule, per_week, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       programId,
@@ -258,6 +309,7 @@ async function insertItem(
       position,
       daysValue(item.days),
       autoValue(item.auto),
+      perWeekValue(item.perWeek),
       now,
     ],
   );
@@ -317,6 +369,7 @@ export async function updateItem(
     frequency: ItemFrequency;
     days: Weekday[] | null;
     auto: AutoRule | 'off' | null;
+    perWeek: number | null;
   }>,
 ): Promise<boolean> {
   const item = await db.getFirstAsync<{ program_id: string }>(
@@ -325,7 +378,7 @@ export async function updateItem(
   );
   if (!item) return false;
   const sets: string[] = [];
-  const args: (string | null)[] = [];
+  const args: (string | number | null)[] = [];
   if (patch.title !== undefined && patch.title.trim()) {
     sets.push('title = ?');
     args.push(patch.title.trim());
@@ -345,6 +398,10 @@ export async function updateItem(
   if (patch.auto !== undefined) {
     sets.push('auto_rule = ?');
     args.push(autoValue(patch.auto));
+  }
+  if (patch.perWeek !== undefined) {
+    sets.push('per_week = ?');
+    args.push(perWeekValue(patch.perWeek));
   }
   if (sets.length)
     await db.runAsync(`UPDATE program_items SET ${sets.join(', ')} WHERE id = ?`, [

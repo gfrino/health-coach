@@ -33,6 +33,14 @@ export interface ProgramView {
   day: number;
   /** Settimana (lun–dom) del giorno mostrato, con previste e fatte per giorno. */
   week: WeekDay[];
+  /** Giorni fatti nella settimana mostrata, per azione (serve alle azioni "N volte a settimana"). */
+  weekDone: Map<string, number>;
+}
+
+function countWeekDone(checks: { itemId: string; day: string }[]): Map<string, number> {
+  const days = new Map<string, Set<string>>();
+  for (const c of checks) days.set(c.itemId, (days.get(c.itemId) ?? new Set()).add(c.day));
+  return new Map([...days].map(([id, s]) => [id, s.size]));
 }
 
 async function view(p: Program, day: string): Promise<ProgramView> {
@@ -51,6 +59,7 @@ async function view(p: Program, day: string): Promise<ProgramView> {
     isToday: day === realToday,
     day: programRepository.programDay(p, day),
     week: buildWeek(navProgram(p), day, realToday, weekChecks),
+    weekDone: countWeekDone(weekChecks),
   };
 }
 
@@ -70,12 +79,21 @@ const withToggled = (v: ProgramView, item: ProgramItem, done: boolean): ProgramV
   auto.delete(item.id);
   if (done) next.add(item.id);
   else next.delete(item.id);
+  const changed = item.frequency === 'daily' && v.done.has(item.id) !== done;
+  const delta = done ? 1 : -1;
   const week = v.week.map((d) =>
-    d.day === v.today && item.frequency === 'daily' && v.done.has(item.id) !== done
-      ? { ...d, done: Math.max(0, d.done + (done ? 1 : -1)) }
+    d.day === v.today && changed
+      ? {
+          ...d,
+          done: Math.max(0, d.done + delta),
+          // "N volte a settimana": prevista solo nei giorni in cui è fatta.
+          planned: item.perWeek ? Math.max(0, d.planned + delta) : d.planned,
+        }
       : d,
   );
-  return { ...v, done: next, auto, week };
+  const weekDone = new Map(v.weekDone);
+  if (changed) weekDone.set(item.id, Math.max(0, (weekDone.get(item.id) ?? 0) + delta));
+  return { ...v, done: next, auto, week, weekDone };
 };
 
 /** Giorno scelto per ogni programma (resta finché l'app è aperta); di default oggi (o l'ultimo giorno). */

@@ -31,6 +31,7 @@ export function ProgramItemRow({
   onToggle,
   auto = false,
   scheduled = true,
+  weekDone = 0,
 }: {
   item: ProgramItem;
   done: boolean;
@@ -39,6 +40,8 @@ export function ProgramItemRow({
   auto?: boolean;
   /** Prevista oggi: le azioni di altri giorni si mostrano più chiare. */
   scheduled?: boolean;
+  /** Giorni fatti nella settimana mostrata (azioni "N volte a settimana"). */
+  weekDone?: number;
 }) {
   const { t, i18n } = useTranslation();
   const source = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect';
@@ -82,6 +85,11 @@ export function ProgramItemRow({
         {item.frequency === 'once' ? (
           <AppText variant="caption" tone="primary">
             {t('programs.once')}
+          </AppText>
+        ) : item.perWeek ? (
+          <AppText variant="caption" tone={weekDone >= item.perWeek ? 'success' : 'primary'}>
+            {t('programs.perWeek', { count: item.perWeek })} ·{' '}
+            {t('programs.weekProgress', { done: weekDone, total: item.perWeek })}
           </AppText>
         ) : item.days ? (
           <AppText variant="caption" tone="primary">
