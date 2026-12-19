@@ -1626,7 +1626,16 @@
     "paused": "En pause · touchez le micro",
     "setupNeeded": "Ouvrez AlbA sur votre téléphone et terminez la configuration.",
     "startError": "AlbA n'a pas pu démarrer. Ouvrez-la sur votre téléphone.",
-    "ok": "OK"
+    "ok": "OK",
+    "talkTo": "Parler à {{name}}",
+    "talkDetail": "Je vous écoute : demandez ce que vous voulez",
+    "topicsTitle": "Demander tout de suite",
+    "topics": {
+      "today": "Comment s'est passée ma journée ?",
+      "sleep": "Comment ai-je dormi cette nuit ?",
+      "food": "Que me conseilles-tu de manger aujourd'hui ?",
+      "move": "Combien ai-je bougé aujourd'hui ?"
+    }
   },
   "billing": {
     "title": "Ton essai gratuit est terminé",

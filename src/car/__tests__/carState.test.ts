@@ -1,4 +1,4 @@
-import { carSessionActive, carStateOf, commandFor } from '../carState';
+import { CAR_TOPICS, carSessionActive, carStateOf, commandFor, topicOf } from '../carState';
 
 const base = {
   onboarded: true,
@@ -56,5 +56,19 @@ describe('sessione in auto', () => {
     // Uscendo da AlbA su CarPlay l'auto resta collegata: il coach deve fermarsi.
     expect(carSessionActive({ connected: true, visible: false })).toBe(false);
     expect(carSessionActive({ connected: false, visible: true })).toBe(false);
+  });
+});
+
+describe('topicOf', () => {
+  it('riconosce le domande pronte della schermata iniziale', () => {
+    expect(topicOf('topic:sleep')).toBe('sleep');
+    expect(topicOf('topic:boh')).toBeNull();
+    expect(topicOf('start')).toBeNull();
+  });
+
+  it('ogni argomento ha un simbolo e un id unico', () => {
+    const ids = CAR_TOPICS.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const t of CAR_TOPICS) expect(t.symbol).toMatch(/^[a-z.]+$/);
   });
 });

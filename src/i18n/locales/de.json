@@ -1626,7 +1626,16 @@
     "paused": "Pausiert · Mikrofon antippen",
     "setupNeeded": "Öffne AlbA auf dem Telefon und schließe die Einrichtung ab.",
     "startError": "AlbA konnte nicht starten. Öffne die App auf dem Telefon.",
-    "ok": "OK"
+    "ok": "OK",
+    "talkTo": "Mit {{name}} sprechen",
+    "talkDetail": "Ich höre zu: frag, was du willst",
+    "topicsTitle": "Gleich fragen",
+    "topics": {
+      "today": "Wie lief der Tag heute?",
+      "sleep": "Wie habe ich letzte Nacht geschlafen?",
+      "food": "Was soll ich heute essen?",
+      "move": "Wie viel habe ich mich heute bewegt?"
+    }
   },
   "billing": {
     "title": "Deine kostenlose Testphase ist vorbei",

@@ -1626,7 +1626,16 @@
     "paused": "Paused · tap the mic",
     "setupNeeded": "Open AlbA on your phone and finish setting it up.",
     "startError": "AlbA couldn't start. Open it on your phone.",
-    "ok": "OK"
+    "ok": "OK",
+    "talkTo": "Talk to {{name}}",
+    "talkDetail": "I'm listening: ask me anything",
+    "topicsTitle": "Ask right away",
+    "topics": {
+      "today": "How did today go?",
+      "sleep": "How did I sleep last night?",
+      "food": "What should I eat today?",
+      "move": "How much have I moved today?"
+    }
   },
   "billing": {
     "title": "Your free trial has ended",

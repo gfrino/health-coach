@@ -55,3 +55,23 @@ export function commandFor(
 export function carSessionActive(car: { connected: boolean; visible: boolean }): boolean {
   return car.connected && car.visible;
 }
+
+/**
+ * Domande pronte della schermata iniziale di CarPlay: un tocco e il coach risponde subito, senza
+ * dover parlare per primi (alla guida è più comodo). Il testo tradotto è anche la domanda.
+ */
+export const CAR_TOPICS = [
+  { id: 'today', symbol: 'sun.max.fill' },
+  { id: 'sleep', symbol: 'moon.zzz.fill' },
+  { id: 'food', symbol: 'leaf.fill' },
+  { id: 'move', symbol: 'figure.walk' },
+] as const;
+
+export type CarTopicId = (typeof CAR_TOPICS)[number]['id'];
+
+/** L'argomento di un tocco `topic:<id>`, o `null` per gli altri tocchi e gli id sconosciuti. */
+export function topicOf(action: string): CarTopicId | null {
+  if (!action.startsWith('topic:')) return null;
+  const id = action.slice('topic:'.length);
+  return CAR_TOPICS.some((t) => t.id === id) ? (id as CarTopicId) : null;
+}

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useVoiceConversation } from '@/voice/useVoiceConversation';
 
-import { carSessionActive, carStateOf, commandFor } from './carState';
+import { CAR_TOPICS, carSessionActive, carStateOf, commandFor, topicOf } from './carState';
 
 const noop = () => undefined;
 
@@ -31,7 +31,14 @@ export function CarVoiceController() {
   useEffect(() => {
     void CarVoice?.setTexts({
       appTitle: 'AlbA',
-      talk: t('car.talk'),
+      talk: coachName ? t('car.talkTo', { name: coachName }) : t('car.talk'),
+      talkDetail: t('car.talkDetail'),
+      topicsTitle: t('car.topicsTitle'),
+      topics: CAR_TOPICS.map((topic) => ({
+        id: topic.id,
+        symbol: topic.symbol,
+        title: t(`car.topics.${topic.id}`),
+      })),
       ok: t('car.ok'),
       states: {
         idle: t('car.paused'),
@@ -57,6 +64,18 @@ export function CarVoiceController() {
   const handle = useCallback(
     (action: CarAction) => {
       const { v: cur, onboarded: ok } = latest.current;
+      // Domanda pronta: si riparte da capo e il coach risponde subito.
+      const topic = topicOf(action);
+      if (topic) {
+        if (!ok) {
+          void CarVoice?.showMessage(t('car.setupNeeded'));
+          return;
+        }
+        cur.stop();
+        show();
+        void cur.start(t(`car.topics.${topic}`));
+        return;
+      }
       const command = commandFor(action, {
         onboarded: ok,
         engine: cur.engine,

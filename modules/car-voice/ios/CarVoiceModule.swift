@@ -3,6 +3,10 @@ import ExpoModulesCore
 struct CarVoiceTextsRecord: Record {
   @Field var appTitle: String = "AlbA"
   @Field var talk: String = ""
+  @Field var talkDetail: String = ""
+  @Field var topicsTitle: String = ""
+  /// Domande pronte: id, title, symbol.
+  @Field var topics: [[String: String]] = []
   @Field var states: [String: String] = [:]
   @Field var ok: String = "OK"
 }
@@ -43,7 +47,14 @@ public class CarVoiceModule: Module {
 
     AsyncFunction("setTexts") { (texts: CarVoiceTextsRecord) in
       CarVoiceBridge.shared.setTexts(
-        CarVoiceTexts(appTitle: texts.appTitle, talk: texts.talk, states: texts.states, ok: texts.ok))
+        CarVoiceTexts(
+          appTitle: texts.appTitle, talk: texts.talk, talkDetail: texts.talkDetail,
+          topicsTitle: texts.topicsTitle,
+          topics: texts.topics.compactMap { t in
+            guard let id = t["id"], let title = t["title"] else { return nil }
+            return CarTopic(id: id, title: title, symbol: t["symbol"] ?? "bubble.left.fill")
+          },
+          states: texts.states, ok: texts.ok))
     }.runOnQueue(.main)
 
     AsyncFunction("setState") { (state: String, muted: Bool) in

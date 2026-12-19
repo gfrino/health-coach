@@ -1626,7 +1626,16 @@
     "paused": "已暫停 · 點一下麥克風",
     "setupNeeded": "請在手機上開啟 AlbA 並完成設定。",
     "startError": "AlbA 無法啟動。請在手機上開啟。",
-    "ok": "好"
+    "ok": "好",
+    "talkTo": "和 {{name}} 說話",
+    "talkDetail": "我在聽：想問什麼都可以",
+    "topicsTitle": "直接問",
+    "topics": {
+      "today": "今天過得怎麼樣？",
+      "sleep": "我昨晚睡得如何？",
+      "food": "今天建議我吃什麼？",
+      "move": "我今天活動了多少？"
+    }
   },
   "billing": {
     "title": "你的免費試用已結束",

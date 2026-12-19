@@ -1626,7 +1626,16 @@
     "paused": "In pausa · tocca il microfono",
     "setupNeeded": "Apri AlbA sul telefono e completa la configurazione.",
     "startError": "AlbA non è riuscita ad avviarsi. Aprila sul telefono.",
-    "ok": "OK"
+    "ok": "OK",
+    "talkTo": "Parla con {{name}}",
+    "talkDetail": "Ti ascolto: chiedi quello che vuoi",
+    "topicsTitle": "Chiedi subito",
+    "topics": {
+      "today": "Com'è andata oggi?",
+      "sleep": "Come ho dormito stanotte?",
+      "food": "Cosa mi consigli di mangiare oggi?",
+      "move": "Quanto mi sono mosso oggi?"
+    }
   },
   "billing": {
     "title": "La prova gratuita è finita",
