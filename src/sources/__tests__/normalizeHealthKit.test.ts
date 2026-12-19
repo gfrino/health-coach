@@ -17,6 +17,18 @@ const base = (uuid: string, start: string, end = start) => ({
 });
 
 describe('normalizzazione HealthKit', () => {
+  it('allenamenti: sport riconosciuti (tennis, pickleball, padel/racquet)', () => {
+    const type = (n: number) =>
+      normalizeWorkout({
+        ...base(`t${n}`, '2026-12-19T10:00:00Z', '2026-12-19T11:30:00Z'),
+        workoutActivityType: n,
+      }).activityType;
+    expect(type(48)).toBe('tennis');
+    expect(type(79)).toBe('pickleball');
+    expect(type(80)).toBe('cooldown');
+    expect(type(41)).toBe('soccer');
+  });
+
   it('quantità: unità canonica, percentuali da 0–1 a %, id del campione come source_id', () => {
     const spo2 = normalizeQuantitySample('HKQuantityTypeIdentifierOxygenSaturation', {
       ...base('u1', '2026-09-29T08:00:00Z'),

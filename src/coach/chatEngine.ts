@@ -51,9 +51,27 @@ const MAX_TOOL_ROUNDS = 5;
 const TODAY_MAX_WAIT_MS = 5000;
 const FULL_SYNC_MAX_WAIT_MS = 2500;
 const FULL_SYNC_MIN_INTERVAL_MS = 2 * 60 * 1000;
+const PREFETCH_MIN_INTERVAL_MS = 60 * 1000;
 
 const within = (p: Promise<unknown>, ms: number) =>
   Promise.race([p, new Promise((resolve) => setTimeout(resolve, ms))]);
+
+/**
+ * All'apertura della chat: avvia subito la lettura dei dati (totali di oggi, allenamenti recenti,
+ * sincronizzazione completa) senza aspettarla, così quando l'utente scrive i dati sono già lì e
+ * non deve sincronizzare a mano.
+ */
+export function prefetchHealthData(): void {
+  try {
+    const { refreshTodayTotals, syncHealthData } =
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('@/sources/syncService') as typeof import('@/sources/syncService');
+    void refreshTodayTotals();
+    void syncHealthData({ minIntervalMs: PREFETCH_MIN_INTERVAL_MS });
+  } catch {
+    // Sorgente non disponibile: nessun aggiornamento.
+  }
+}
 
 /** Aggiorna i dati di salute prima di rispondere (usato da chat e voce). */
 export async function refreshHealthData(): Promise<void> {
