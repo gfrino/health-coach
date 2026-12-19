@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   type SharedValue,
@@ -9,8 +9,11 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import Svg, {
+  Circle,
   Defs,
-  Ellipse,
+  FeGaussianBlur,
+  Filter,
+  G,
   LinearGradient,
   Path,
   RadialGradient,
@@ -18,6 +21,17 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+import {
+  HILLS_DAY,
+  HILLS_NIGHT,
+  HORIZON,
+  SKY_DAY,
+  SKY_NIGHT,
+  hillPath,
+  stars,
+  sunCenterY,
+  sunriseProgress,
+} from './sunrise';
 import {
   WAVE_COLORS,
   WAVE_LINES,
@@ -31,11 +45,14 @@ import {
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** Sfondo: bosco di notte, dal verde profondo al quasi nero. */
-export const WAVES_BACKGROUND = '#0B1913';
+/** Colore di fondo sotto l'animazione: il prugna scuro delle colline in primo piano. */
+export const WAVES_BACKGROUND = '#1A1220';
+
+/** Altezza del fascio di righe (frazione dell'altezza), sopra le colline. */
+const LINES_CENTER = 0.4;
 
 /** Righe con un alone largo e tenue dietro, per dare profondità. */
-const GLOW_LINES = [2, 4, 6];
+const GLOW_LINES = [1, 2, 3];
 
 interface Props {
   mode: WaveMode;
@@ -44,14 +61,15 @@ interface Props {
    * -1 = volume sconosciuto, le onde simulano il parlato.
    */
   level: SharedValue<number>;
-  /** Microfono spento o errore: onde calme e spente. */
+  /** Microfono spento o errore: righe calme e spente. */
   dimmed?: boolean;
 }
 
 /**
- * Animazione a tutto schermo della modalità vocale: righe orizzontali verdi che ondeggiano al
- * suono della voce, con sfumature da muschio a foglia giovane su uno sfondo di bosco.
- * Decorativa: niente tocchi, niente lettura per VoiceOver.
+ * Animazione a tutto schermo della modalità vocale: un'alba. All'apertura è ancora notte; in
+ * circa 40 secondi un sole grande e sfumato sorge dietro colline nei colori del cielo, mentre
+ * righe chiare ondeggiano al suono della voce. Decorativa: niente tocchi, niente VoiceOver.
+ * Con "Riduci movimento" il sole è già sorto e le righe si muovono appena.
  */
 export function NatureWaves({ mode, level, dimmed = false }: Props) {
   const reduceMotion = useReducedMotion();
@@ -64,6 +82,8 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
   const smooth = useSharedValue(0);
   const amp = useSharedValue(baseAmplitude('idle'));
   const speed = useSharedValue(waveSpeed('idle'));
+  /** Alba 0…1 (notte → mattino). */
+  const dawn = useSharedValue(reduceMotion ? 1 : 0);
   const modeValue = useSharedValue<WaveMode>(mode);
   const dimValue = useSharedValue(dimmed ? 1 : 0);
 
@@ -75,6 +95,7 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
   useFrameCallback((frame) => {
     const dt = Math.min(0.1, (frame.timeSincePreviousFrame ?? 16) / 1000);
     time.value += dt;
+    dawn.value = reduceMotion ? 1 : sunriseProgress(time.value);
     const m = modeValue.value;
     const raw = level.value;
     // Volume sconosciuto mentre il coach parla: sillabe simulate.
@@ -94,13 +115,25 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
     phase.value += speed.value * dt;
   });
 
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: (0.35 + smooth.value * 0.65) * (1 - dimValue.value * 0.6),
-    transform: [{ scaleY: 0.8 + smooth.value * 0.5 }],
+  // Il mattino (cielo e colline chiari) appare sopra la notte man mano che il sole sale.
+  const dayStyle = useAnimatedStyle(() => ({ opacity: dawn.value }));
+  const sunStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: sunCenterY(dawn.value, height.value) - height.value * 0.5 }],
+  }));
+  // L'alone del sole respira con la voce.
+  const haloStyle = useAnimatedStyle(() => ({
+    opacity: (0.7 + 0.3 * smooth.value) * (1 - dimValue.value * 0.3),
+    transform: [
+      { translateY: sunCenterY(dawn.value, height.value) - height.value * 0.5 },
+      { scale: 1 + 0.15 * smooth.value },
+    ],
   }));
   const linesStyle = useAnimatedStyle(() => ({ opacity: 1 - dimValue.value * 0.55 }));
 
   const { width: w, height: h } = size;
+  const hills = useMemo(() => [0, 1, 2].map((i) => hillPath(i, w, h)), [w, h]);
+  const starList = useMemo(() => stars(w, h), [w, h]);
+  const sunR = w * 0.32;
 
   return (
     <View
@@ -110,50 +143,54 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
       importantForAccessibility="no-hide-descendants"
       onLayout={(e) => {
         const { width: lw, height: lh } = e.nativeEvent.layout;
-        width.value = lw;
-        height.value = lh;
+        width.set(lw);
+        height.set(lh);
         setSize({ width: lw, height: lh });
       }}
     >
       {w > 0 ? (
         <>
-          <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
-            <Defs>
-              <LinearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#0A1611" />
-                <Stop offset="0.5" stopColor="#10271D" />
-                <Stop offset="1" stopColor="#07110C" />
-              </LinearGradient>
-              <RadialGradient id="moon" cx="0.5" cy="0" rx="0.8" ry="0.45">
-                <Stop offset="0" stopColor="#9FD8B8" stopOpacity="0.16" />
-                <Stop offset="1" stopColor="#9FD8B8" stopOpacity="0" />
-              </RadialGradient>
-            </Defs>
-            <Rect x="0" y="0" width={w} height={h} fill="url(#bg)" />
-            <Rect x="0" y="0" width={w} height={h} fill="url(#moon)" />
-          </Svg>
+          {/* Cielo di notte con le stelle, e sopra il cielo del mattino che si accende. */}
+          <Sky id="night" colors={SKY_NIGHT} w={w} h={h} starList={starList} />
+          <Animated.View style={[StyleSheet.absoluteFill, dayStyle]}>
+            <Sky id="day" colors={SKY_DAY} w={w} h={h} />
+          </Animated.View>
 
-          {/* Alone che respira con la voce, dietro le righe. */}
-          <Animated.View style={[StyleSheet.absoluteFill, glowStyle]}>
+          {/* Alone largo, poi il sole: un globo di luce sfumato, senza bordo netto. */}
+          <Animated.View style={[StyleSheet.absoluteFill, haloStyle]}>
             <Svg width={w} height={h}>
               <Defs>
-                <RadialGradient id="glow" cx="0.5" cy="0.5" rx="0.5" ry="0.5">
-                  <Stop offset="0" stopColor="#7CC4A4" stopOpacity="0.32" />
-                  <Stop offset="0.55" stopColor="#3F8A6A" stopOpacity="0.1" />
-                  <Stop offset="1" stopColor="#3F8A6A" stopOpacity="0" />
+                <RadialGradient id="halo" cx="0.5" cy="0.5" rx="0.5" ry="0.5">
+                  <Stop offset="0" stopColor="#FFD696" stopOpacity="0.55" />
+                  <Stop offset="0.35" stopColor="#FFAA6E" stopOpacity="0.22" />
+                  <Stop offset="1" stopColor="#FF9664" stopOpacity="0" />
                 </RadialGradient>
               </Defs>
-              <Ellipse cx={w / 2} cy={h / 2} rx={w * 0.75} ry={h * 0.28} fill="url(#glow)" />
+              <Circle cx={w / 2} cy={h / 2} r={w * 0.85} fill="url(#halo)" />
+            </Svg>
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, sunStyle]}>
+            <Svg width={w} height={h}>
+              <Defs>
+                <RadialGradient id="sun" cx="0.5" cy="0.5" rx="0.5" ry="0.5">
+                  <Stop offset="0" stopColor="#FFF8E2" stopOpacity="1" />
+                  <Stop offset="0.38" stopColor="#FFE9BE" stopOpacity="1" />
+                  <Stop offset="0.62" stopColor="#FFD696" stopOpacity="0.7" />
+                  <Stop offset="1" stopColor="#FFB478" stopOpacity="0" />
+                </RadialGradient>
+              </Defs>
+              <Circle cx={w / 2} cy={h / 2} r={sunR} fill="url(#sun)" />
             </Svg>
           </Animated.View>
 
+          {/* Righe della voce. */}
           <Animated.View style={[StyleSheet.absoluteFill, linesStyle]}>
             <Svg width={w} height={h}>
               <Defs>
                 {WAVE_COLORS.map((color, i) => (
                   // userSpaceOnUse: con una riga quasi piatta il riquadro avrebbe altezza zero.
                   <LinearGradient
-                    key={color + i}
+                    key={color}
                     id={`line${i}`}
                     gradientUnits="userSpaceOnUse"
                     x1="0"
@@ -162,9 +199,9 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
                     y2="0"
                   >
                     <Stop offset="0" stopColor={color} stopOpacity="0" />
-                    <Stop offset="0.22" stopColor={color} stopOpacity="0.45" />
-                    <Stop offset="0.5" stopColor={i % 2 ? '#E4F5D8' : color} stopOpacity="1" />
-                    <Stop offset="0.78" stopColor={color} stopOpacity="0.45" />
+                    <Stop offset="0.22" stopColor={color} stopOpacity="0.5" />
+                    <Stop offset="0.5" stopColor={color} stopOpacity="1" />
+                    <Stop offset="0.78" stopColor={color} stopOpacity="0.5" />
                     <Stop offset="1" stopColor={color} stopOpacity="0" />
                   </LinearGradient>
                 ))}
@@ -174,26 +211,129 @@ export function NatureWaves({ mode, level, dimmed = false }: Props) {
                   key={`glow${i}`}
                   index={i}
                   stroke={`url(#line${i})`}
-                  strokeWidth={10}
-                  opacity={0.12}
+                  strokeWidth={9}
+                  opacity={0.14}
                   {...{ width, height, phase, amp, smooth }}
                 />
               ))}
               {WAVE_COLORS.map((color, i) => (
                 <WaveLine
-                  key={color + i}
+                  key={color}
                   index={i}
                   stroke={`url(#line${i})`}
-                  strokeWidth={i === Math.floor(WAVE_LINES / 2) ? 2.6 : 1.2 + (i % 3) * 0.5}
-                  opacity={0.55 + 0.45 * Math.sin((Math.PI * (i + 1)) / (WAVE_LINES + 1))}
+                  strokeWidth={i === Math.floor(WAVE_LINES / 2) ? 2.2 : 1.3}
+                  opacity={0.95}
                   {...{ width, height, phase, amp, smooth }}
                 />
               ))}
             </Svg>
           </Animated.View>
+
+          {/* Colline sfumate: di notte più scure, al mattino nei colori del cielo. */}
+          <Hills id="hn" colors={HILLS_NIGHT} hills={hills} w={w} h={h} />
+          <Animated.View style={[StyleSheet.absoluteFill, dayStyle]}>
+            <Hills id="hd" colors={HILLS_DAY} hills={hills} w={w} h={h} />
+          </Animated.View>
+
+          {/* Fondo scuro sotto e velo in alto: testi e bottoni restano leggibili. */}
+          <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#0A0E1E" stopOpacity="0.45" />
+                <Stop offset="0.17" stopColor="#0A0E1E" stopOpacity="0" />
+                <Stop offset={HORIZON + 0.07} stopColor="#1A0E16" stopOpacity="0" />
+                <Stop offset={HORIZON + 0.23} stopColor="#1A0E16" stopOpacity="0.78" />
+                <Stop offset="1" stopColor="#120A10" stopOpacity="0.95" />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width={w} height={h} fill="url(#scrim)" />
+          </Svg>
         </>
       ) : null}
     </View>
+  );
+}
+
+/** Cielo: sfumatura verticale fino all'orizzonte, con qualche macchia di colore (mesh). */
+function Sky({
+  id,
+  colors,
+  w,
+  h,
+  starList,
+}: {
+  id: string;
+  colors: readonly [string, string, string];
+  w: number;
+  h: number;
+  starList?: { x: number; y: number }[];
+}) {
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+      <Defs>
+        <LinearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={colors[0]} />
+          <Stop offset={HORIZON * 0.55} stopColor={colors[1]} />
+          <Stop offset={HORIZON} stopColor={colors[2]} />
+          <Stop offset="1" stopColor={colors[2]} />
+        </LinearGradient>
+        <RadialGradient id={`${id}m1`} cx="0.2" cy="0.12" rx="0.9" ry="0.4">
+          <Stop offset="0" stopColor="#4A4680" stopOpacity="0.45" />
+          <Stop offset="1" stopColor="#4A4680" stopOpacity="0" />
+        </RadialGradient>
+        <RadialGradient id={`${id}m2`} cx="0.85" cy="0.22" rx="0.8" ry="0.35">
+          <Stop offset="0" stopColor="#C47896" stopOpacity="0.3" />
+          <Stop offset="1" stopColor="#C47896" stopOpacity="0" />
+        </RadialGradient>
+        <RadialGradient id={`${id}m3`} cx="0.75" cy="0.48" rx="0.75" ry="0.3">
+          <Stop offset="0" stopColor="#FAD28C" stopOpacity="0.3" />
+          <Stop offset="1" stopColor="#FAD28C" stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      <Rect x="0" y="0" width={w} height={h} fill={`url(#${id}sky)`} />
+      <Rect x="0" y="0" width={w} height={h} fill={`url(#${id}m1)`} />
+      <Rect x="0" y="0" width={w} height={h} fill={`url(#${id}m2)`} />
+      <Rect x="0" y="0" width={w} height={h} fill={`url(#${id}m3)`} />
+      {starList?.map((s, i) => (
+        <Circle key={i} cx={s.x} cy={s.y} r={0.7} fill="#FFFAEB" opacity={0.25 + (i % 3) * 0.12} />
+      ))}
+    </Svg>
+  );
+}
+
+/** Tre colline sfocate con una nebbia chiara tra la prima e la seconda. */
+function Hills({
+  id,
+  colors,
+  hills,
+  w,
+  h,
+}: {
+  id: string;
+  colors: readonly [string, string, string];
+  hills: string[];
+  w: number;
+  h: number;
+}) {
+  return (
+    <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+      <Defs>
+        <Filter id={`${id}blur`} x="-10%" y="-10%" width="120%" height="120%">
+          <FeGaussianBlur stdDeviation={7} />
+        </Filter>
+        <LinearGradient id={`${id}mist`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FFE1C8" stopOpacity="0" />
+          <Stop offset="0.5" stopColor="#FFE1C8" stopOpacity="0.3" />
+          <Stop offset="1" stopColor="#FFE1C8" stopOpacity="0" />
+        </LinearGradient>
+      </Defs>
+      <G filter={`url(#${id}blur)`}>
+        <Path d={hills[0]} fill={colors[0]} opacity={0.95} />
+        <Rect x="0" y={h * HORIZON - 10} width={w} height={70} fill={`url(#${id}mist)`} />
+        <Path d={hills[1]} fill={colors[1]} opacity={0.95} />
+        <Path d={hills[2]} fill={colors[2]} />
+      </G>
+    </Svg>
   );
 }
 
@@ -219,7 +359,16 @@ function WaveLine({
   smooth: SharedValue<number>;
 }) {
   const animatedProps = useAnimatedProps(() => ({
-    d: wavePath(index, WAVE_LINES, width.value, height.value, phase.value, amp.value, smooth.value),
+    d: wavePath(
+      index,
+      WAVE_LINES,
+      width.value,
+      height.value,
+      phase.value,
+      amp.value,
+      smooth.value,
+      LINES_CENTER,
+    ),
   }));
   return (
     <AnimatedPath
