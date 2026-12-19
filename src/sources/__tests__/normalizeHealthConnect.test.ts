@@ -72,6 +72,17 @@ describe('normalizzazione Health Connect', () => {
     expect(hcSleepStage(99)).toBeNull();
   });
 
+  it('allenamento di tennis', () => {
+    const w = normalizeHCRecord({
+      recordType: 'ExerciseSession',
+      metadata: meta('ex2'),
+      startTime: '2026-12-19T10:00:00Z',
+      endTime: '2026-12-19T11:30:00Z',
+      exerciseType: 76,
+    });
+    expect(w.workouts[0]?.activityType).toBe('tennis');
+  });
+
   it('allenamento e record senza id (scartati)', () => {
     const w = normalizeHCRecord({
       recordType: 'ExerciseSession',

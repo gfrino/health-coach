@@ -212,8 +212,9 @@ export async function clearDemoData(): Promise<void> {
 let refreshingToday: Promise<void> | null = null;
 
 /**
- * Totali di oggi e di ieri letti subito dalla sorgente (pochi decimi di secondo), senza la
- * sincronizzazione completa: prima di ogni risposta del coach i passi devono essere quelli veri.
+ * Totali di oggi e di ieri e allenamenti delle ultime 48 ore letti subito dalla sorgente (pochi
+ * decimi di secondo), senza la sincronizzazione completa: prima di ogni risposta del coach passi e
+ * allenamenti devono essere quelli veri.
  * Su iOS si rilegge anche il sonno, così la mattina il coach vede la notte appena finita.
  */
 export function refreshTodayTotals(): Promise<void> {
@@ -224,15 +225,22 @@ export function refreshTodayTotals(): Promise<void> {
     const db = await getDb();
     /* eslint-disable @typescript-eslint/no-require-imports -- moduli nativi caricati solo sulla loro piattaforma */
     if (Platform.OS === 'ios') {
-      const { refreshTodayAppleHealth, syncAppleHealthSleep } =
+      const { refreshRecentWorkoutsAppleHealth, refreshTodayAppleHealth, syncAppleHealthSleep } =
         require('./appleHealth/sync') as typeof import('./appleHealth/sync');
-      await refreshTodayAppleHealth(db);
+      await Promise.all([
+        refreshTodayAppleHealth(db),
+        // Allenamento appena finito (es. la partita di oggi): il coach lo vede subito.
+        refreshRecentWorkoutsAppleHealth(db).catch(() => 0),
+      ]);
       // Anche la notte appena finita (query veloce), se non c'è già una sincronizzazione che la legge.
       if (!running) await syncAppleHealthSleep(db).catch(() => undefined);
     } else {
-      const { refreshTodayHealthConnect } =
+      const { refreshRecentWorkoutsHealthConnect, refreshTodayHealthConnect } =
         require('./healthConnect/sync') as typeof import('./healthConnect/sync');
-      await refreshTodayHealthConnect(db);
+      await Promise.all([
+        refreshTodayHealthConnect(db),
+        refreshRecentWorkoutsHealthConnect(db).catch(() => 0),
+      ]);
     }
     /* eslint-enable @typescript-eslint/no-require-imports */
     setTodayTotalsAt(Date.now());

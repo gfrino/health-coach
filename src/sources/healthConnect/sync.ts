@@ -325,3 +325,11 @@ export async function refreshTodayHealthConnect(db: Db): Promise<number> {
   );
   return healthDataRepository.upsertMetrics(db, results.flat());
 }
+
+/** Allenamenti delle ultime 48 ore letti subito, prima delle risposte del coach (vedi Apple Salute). */
+export async function refreshRecentWorkoutsHealthConnect(db: Db): Promise<number> {
+  if (!(await initialize())) return 0;
+  const now = Date.now();
+  const batch = await readAll('ExerciseSession', now - 2 * DAY_MS, now);
+  return healthDataRepository.upsertWorkouts(db, batch.workouts);
+}

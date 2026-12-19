@@ -4,7 +4,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { toAIError } from '@/ai/errors';
-import { retryLastTurn, runCoachTurn } from '@/coach/chatEngine';
+import { prefetchHealthData, retryLastTurn, runCoachTurn } from '@/coach/chatEngine';
 import { conversationRepository, getDb, labReportRepository } from '@/db';
 import type { MessageAttachment, StoredMessage } from '@/db/repositories/conversationRepository';
 import { useAddReport, useImportFrom } from '@/features/RecordsSection';
@@ -77,6 +77,8 @@ export function ChatView({
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      // Chat aperta: i dati di salute si aggiornano subito, prima della prima domanda.
+      prefetchHealthData();
       getDb()
         .then((db) =>
           conversationId ? conversationRepository.listMessages(db, conversationId) : [],

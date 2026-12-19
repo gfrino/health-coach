@@ -437,6 +437,26 @@ export async function syncAppleHealth(
 }
 
 /**
+ * Allenamenti delle ultime 48 ore letti subito (una query), senza aspettare la sincronizzazione
+ * completa, dove arrivano per ultimi: chiedendo al coach "com'è andata la partita?" l'allenamento
+ * appena finito deve esserci già. Non tocca l'anchor: la sync completa li riprende comunque.
+ */
+export async function refreshRecentWorkoutsAppleHealth(db: Db): Promise<number> {
+  const r = await hk(
+    queryWorkoutSamplesWithAnchor({
+      limit: 50,
+      filter: { date: { startDate: new Date(Date.now() - 2 * DAY_MS) } },
+    }),
+    'recent workouts',
+    15 * 1000,
+  );
+  return healthDataRepository.upsertWorkouts(
+    db,
+    r.workouts.map((w) => normalizeWorkout(w.toJSON())),
+  );
+}
+
+/**
  * Aggiornamento rapido dei totali di oggi e di ieri (passi, calorie, distanza, piani…): una
  * query di statistiche per tipo, in parallelo. Usato prima di ogni risposta del coach, perché
  * la sincronizzazione completa è più lenta e i passi cambiano di continuo.
