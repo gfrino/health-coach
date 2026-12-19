@@ -20,6 +20,7 @@ import { loadAttachmentContent } from '@/records/attachmentContent';
 import { fileTypeOf } from '@/records/fileMeta';
 import { resolveLanguage, deviceLanguageCodes } from '@/i18n';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
+import { diaryStatus, diaryStatusLine } from '@/food/diaryStatus';
 import { analyzeHeartMeals } from '@/food/heartResponse';
 import { loadFoodTargets } from '@/food/target';
 import { addDays, buildNutrientReport } from '@/food/nutrientReport';
@@ -244,17 +245,32 @@ async function loadFoodContext(
   now: Date,
 ): Promise<FoodContext | null> {
   const today = localIsoDate(now);
-  const [entries, year, targets, profile, heart] = await Promise.all([
+  const from = addDays(today, -365);
+  const [entries, yearAll, targets, profile, heart, meals, metas] = await Promise.all([
     foodRepository.listDay(db, today),
-    foodRepository.dailyTotals(db, addDays(today, -365), today),
+    foodRepository.dailyTotals(db, from, today),
     loadFoodTargets(db, now).catch(() => ({ calories: null, protein: null })),
     profileRepository.getProfile(db),
     loadHeartMeals(db, now).catch(() => null),
+    foodRepository.mealsByDay(db, from, today),
+    foodRepository.listDayMeta(db, from, today),
   ]);
+  // Stato del diario per giorno: le medie usano solo le giornate complete, così un diario a
+  // metà non diventa "ha mangiato poco".
+  const metaByDay = new Map(metas.map((m) => [m.day, m]));
+  const statusOf = (day: string) =>
+    diaryStatus(
+      meals.get(day) ?? [],
+      metaByDay.get(day) ?? null,
+      day === today ? now.getHours() : undefined,
+    );
+  const year = yearAll.filter((d) => d.day === today || statusOf(d.day).complete);
   const weekAgo = addDays(today, -7);
-  const past = year.filter((d) => d.day < today && d.day >= weekAgo);
+  const pastAll = yearAll.filter((d) => d.day < today && d.day >= weekAgo);
+  const past = pastAll.filter((d) => statusOf(d.day).complete);
+  const todayStatus = statusOf(today);
   const trackers = settings.food.trackers ?? [];
-  if (!entries.length && !past.length && !trackers.length) return null;
+  if (!entries.length && !pastAll.length && !trackers.length) return null;
   const estimated = targets.calories;
   const custom = settings.food.calorieTarget;
   const kcal = custom ?? estimated?.kcal ?? null;
@@ -275,14 +291,18 @@ async function loadFoodContext(
       name: e.name,
       quantity: e.quantity,
       kcal: e.calories,
+      accuracy: e.accuracy,
     })),
     todayTotals: foodRepository.totals(entries),
+    todayStatus: diaryStatusLine(todayStatus, true),
     avg7: past.length
       ? {
           calories: Math.round(past.reduce((a, d) => a + d.calories, 0) / past.length),
           days: past.length,
+          incomplete: pastAll.length - past.length,
         }
       : null,
+    incomplete7: pastAll.length - past.length,
     target: custom
       ? { kcal: custom, custom: true }
       : estimated

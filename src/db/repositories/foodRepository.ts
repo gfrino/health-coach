@@ -13,6 +13,13 @@ import type { Db } from '../types';
 export const FOOD_MEALS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
 export type FoodMeal = (typeof FOOD_MEALS)[number];
 
+/** Quanto è precisa la quantità: pesata o stimata (foto, descrizione, porzione a occhio). */
+export const FOOD_ACCURACY = ['weighed', 'estimated'] as const;
+export type FoodAccuracy = (typeof FOOD_ACCURACY)[number];
+
+export const asFoodAccuracy = (v: unknown): FoodAccuracy =>
+  v === 'weighed' ? 'weighed' : 'estimated';
+
 export interface FoodEntry {
   id: string;
   /** Giorno locale YYYY-MM-DD. */
@@ -33,6 +40,8 @@ export interface FoodEntry {
   /** Valori in più tracciati dall'utente ({ fructose: 12, caffeine: 80 }). */
   extras: Record<string, number> | null;
   source: 'user' | 'coach';
+  /** Pesata o stimata (le voci senza indicazione contano come stimate). */
+  accuracy: FoodAccuracy;
   recipeId: string | null;
   /** Id dei campioni scritti in Apple Salute, per tipo. */
   healthSamples: Record<string, string> | null;
@@ -55,6 +64,8 @@ export interface FoodInput {
   sodium?: number | null;
   extras?: Record<string, number> | null;
   recipeId?: string | null;
+  /** Default alla creazione: stimata. In modifica, se assente, resta com'era. */
+  accuracy?: FoodAccuracy;
 }
 
 export interface FoodTotals {
@@ -88,6 +99,7 @@ interface Row {
   sodium: number | null;
   extras: string | null;
   source: string;
+  accuracy: string | null;
   recipe_id: string | null;
   health_samples: string | null;
   created_at: number;
@@ -149,6 +161,7 @@ const toEntry = (r: Row): FoodEntry => ({
   sodium: r.sodium,
   extras: cleanExtras(parseJson(r.extras)),
   source: r.source === 'coach' ? 'coach' : 'user',
+  accuracy: asFoodAccuracy(r.accuracy),
   recipeId: r.recipe_id,
   healthSamples: samples(r.health_samples),
   createdAt: r.created_at,
@@ -183,8 +196,8 @@ export async function createEntry(
   const id = newId();
   await db.runAsync(
     `INSERT INTO food_entries (id, day, eaten_at, meal, name, quantity, calories, protein, carbs, fat,
-       fiber, sugar, saturated_fat, sodium, extras, source, recipe_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       fiber, sugar, saturated_fat, sodium, extras, source, accuracy, recipe_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       localIsoDate(new Date(eatenAt)),
@@ -202,6 +215,7 @@ export async function createEntry(
       c.sodium,
       c.extras ? JSON.stringify(c.extras) : null,
       source,
+      asFoodAccuracy(input.accuracy),
       input.recipeId ?? null,
       now,
       now,
@@ -219,7 +233,7 @@ export async function updateEntry(db: Db, id: string, input: FoodInput): Promise
   await db.runAsync(
     `UPDATE food_entries SET day = ?, eaten_at = ?, meal = ?, name = ?, quantity = ?, calories = ?,
        protein = ?, carbs = ?, fat = ?, fiber = ?, sugar = ?, saturated_fat = ?, sodium = ?,
-       extras = ?, updated_at = ? WHERE id = ?`,
+       extras = ?, accuracy = ?, updated_at = ? WHERE id = ?`,
     [
       localIsoDate(new Date(eatenAt)),
       eatenAt,
@@ -242,6 +256,7 @@ export async function updateEntry(db: Db, id: string, input: FoodInput): Promise
         : c.extras
           ? JSON.stringify(c.extras)
           : null,
+      input.accuracy === undefined ? current.accuracy : asFoodAccuracy(input.accuracy),
       Date.now(),
       id,
     ],
@@ -367,4 +382,96 @@ export async function recentFoods(db: Db, limit = 12): Promise<FoodEntry[]> {
     [limit],
   );
   return rows.map(toEntry);
+}
+
+// --- Stato delle giornate del diario --------------------------------------------------------
+
+/** Pasti principali: quelli che, se mancano, rendono incompleta una giornata. */
+export const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'] as const satisfies readonly FoodMeal[];
+
+export interface FoodDayMeta {
+  day: string;
+  /** L'utente ha segnato di aver registrato tutto. */
+  complete: boolean;
+  /** Pasti saltati davvero (non mangiati). */
+  skipped: FoodMeal[];
+}
+
+const parseSkipped = (raw: string | null): FoodMeal[] => {
+  const v = parseJson(raw);
+  return Array.isArray(v)
+    ? ([...new Set(v.filter((m) => FOOD_MEALS.includes(m as FoodMeal)))] as FoodMeal[])
+    : [];
+};
+
+export async function getDayMeta(db: Db, day: string): Promise<FoodDayMeta> {
+  const r = await db.getFirstAsync<{ day: string; complete: number; skipped: string | null }>(
+    'SELECT day, complete, skipped FROM food_days WHERE day = ?',
+    [day],
+  );
+  return { day, complete: !!r?.complete, skipped: parseSkipped(r?.skipped ?? null) };
+}
+
+/** Stato delle giornate tra due date (incluse), solo quelle con qualcosa di segnato. */
+export async function listDayMeta(db: Db, fromDay: string, toDay: string): Promise<FoodDayMeta[]> {
+  const rows = await db.getAllAsync<{ day: string; complete: number; skipped: string | null }>(
+    'SELECT day, complete, skipped FROM food_days WHERE day BETWEEN ? AND ? ORDER BY day',
+    [fromDay, toDay],
+  );
+  return rows.map((r) => ({
+    day: r.day,
+    complete: !!r.complete,
+    skipped: parseSkipped(r.skipped),
+  }));
+}
+
+async function saveDayMeta(db: Db, meta: FoodDayMeta): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO food_days (day, complete, skipped, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(day) DO UPDATE SET complete = excluded.complete, skipped = excluded.skipped,
+       updated_at = excluded.updated_at`,
+    [
+      meta.day,
+      meta.complete ? 1 : 0,
+      meta.skipped.length ? JSON.stringify(meta.skipped) : null,
+      Date.now(),
+    ],
+  );
+}
+
+export async function setDayComplete(db: Db, day: string, complete: boolean): Promise<void> {
+  const meta = await getDayMeta(db, day);
+  await saveDayMeta(db, { ...meta, complete });
+}
+
+export async function setMealSkipped(
+  db: Db,
+  day: string,
+  meal: FoodMeal,
+  skipped: boolean,
+): Promise<void> {
+  const meta = await getDayMeta(db, day);
+  const set = new Set(meta.skipped);
+  if (skipped) set.add(meal);
+  else set.delete(meal);
+  await saveDayMeta(db, { ...meta, skipped: FOOD_MEALS.filter((m) => set.has(m)) });
+}
+
+/** Per giorno: pasti con voci e quante voci pesate/stimate (per lo stato del diario). */
+export async function mealsByDay(
+  db: Db,
+  fromDay: string,
+  toDay: string,
+): Promise<Map<string, { meal: FoodMeal; accuracy: FoodAccuracy }[]>> {
+  const rows = await db.getAllAsync<{ day: string; meal: string; accuracy: string | null }>(
+    'SELECT day, meal, accuracy FROM food_entries WHERE day BETWEEN ? AND ?',
+    [fromDay, toDay],
+  );
+  const out = new Map<string, { meal: FoodMeal; accuracy: FoodAccuracy }[]>();
+  for (const r of rows) {
+    const list = out.get(r.day) ?? [];
+    list.push({ meal: asFoodMeal(r.meal), accuracy: asFoodAccuracy(r.accuracy) });
+    out.set(r.day, list);
+  }
+  return out;
 }

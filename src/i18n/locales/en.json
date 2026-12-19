@@ -1581,6 +1581,39 @@
       "lateBody_down": "The next day your resting heart rate is {{diff}} bpm lower than after earlier dinners ({{late}} late evenings, {{early}} regular).",
       "lateNeed": "The comparison needs at least 4 evenings with dinner after 9 pm and 4 with dinner earlier, plus the next day's resting heart rate.",
       "topTitle": "Meals with the biggest rise"
+    },
+    "accuracy": {
+      "label": "Amount",
+      "weighed": "Weighed",
+      "estimated": "Estimated"
+    },
+    "diary": {
+      "title": "Today’s diary is incomplete",
+      "titleAllMeals": "Main meals logged",
+      "titleComplete": "Day complete",
+      "logged_one": "{{count}} meal logged",
+      "logged_other": "{{count}} meals logged",
+      "estimated_one": "{{count}} entry estimated",
+      "estimated_other": "{{count}} entries estimated",
+      "weighed_one": "{{count}} weighed",
+      "weighed_other": "{{count}} weighed",
+      "why": "A meal that isn’t logged doesn’t count as zero: the coach judges calories and protein only on complete days.",
+      "markComplete": "I logged everything",
+      "unmarkComplete": "Not complete",
+      "skipped": "Skipped: you didn’t eat",
+      "notLogged": "Not logged",
+      "skip": "Skipped",
+      "unskip": "Not skipped",
+      "missing": {
+        "breakfast": "breakfast not logged",
+        "lunch": "lunch not logged",
+        "dinner": "dinner not logged"
+      },
+      "skippedMeals": {
+        "breakfast": "breakfast skipped",
+        "lunch": "lunch skipped",
+        "dinner": "dinner skipped"
+      }
     }
   },
   "citations": {

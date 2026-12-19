@@ -54,7 +54,7 @@ export function ChatView({
           ? t('chat.savingMemory')
           : tool === 'create_recipe' || tool === 'update_recipe'
             ? t('chat.savingRecipe')
-            : tool === 'log_food' || tool === 'delete_food_entry'
+            : tool === 'log_food' || tool === 'delete_food_entry' || tool === 'set_food_day'
               ? t('chat.savingFood')
               : t('chat.readingData');
   const { spacing } = useTheme();

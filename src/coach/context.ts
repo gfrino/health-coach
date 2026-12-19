@@ -10,6 +10,7 @@ import type { Insights } from './insights';
 import {
   ANSWER_GUIDE,
   coachIdentity,
+  EVIDENCE_RULE,
   GETTING_TO_KNOW,
   MEMORY_RULE,
   JOURNAL_RULE,
@@ -330,7 +331,19 @@ const PROGRAM_RULE = `PROGRAMS
 When the user asks for a plan, a routine or a program (or agrees to one you proposed), create it with create_program: a short title, the goal, 3–7 concrete, doable actions (recurring habits or one-time steps), each with a one-line how-to. A habit for some weekdays is ONE action with days, never one action per weekday; a habit done N times a week on free days (e.g. tennis 3 times a week) is ONE action with per_week and no days; put the workout and its minutes in the title (e.g. "20 min walk") so it ticks itself when the health app records it. Adapt it to their data, conditions, diet and preferences. To change an existing program (add, edit or remove actions, rename, mark it completed) use update_program with ids from ACTIVE PROGRAMS. Tell the user the program is in the Programs tab, where they can tick actions and edit it. When relevant, encourage progress on their active programs: base it on the last 7 days and the last time each action was done (see ACTIVE PROGRAMS), never say they did nothing just because today is not ticked yet.`;
 
 export interface FoodContext {
-  today: { id: string; meal: string; name: string; quantity: string | null; kcal: number | null }[];
+  today: {
+    id: string;
+    meal: string;
+    name: string;
+    quantity: string | null;
+    kcal: number | null;
+    /** Pesata o stimata. */
+    accuracy?: 'weighed' | 'estimated';
+  }[];
+  /** Stato del diario di oggi (pasti registrati, saltati, non registrati; pesate/stimate). */
+  todayStatus?: string;
+  /** Giorni con voci negli ultimi 7 (oggi escluso) lasciati fuori dalle medie perché incompleti. */
+  incomplete7?: number;
   todayTotals: {
     calories: number;
     protein: number;
@@ -344,8 +357,8 @@ export interface FoodContext {
   };
   /** Valori in più che l'utente traccia (id, nome per il modello, unità). */
   trackers?: { id: string; name: string; unit: string }[];
-  /** Media sui giorni con voci negli ultimi 7 (oggi escluso). */
-  avg7: { calories: number; days: number } | null;
+  /** Media sulle giornate complete degli ultimi 7 (oggi escluso). */
+  avg7: { calories: number; days: number; incomplete?: number } | null;
   target: { kcal: number; custom: boolean; paceKgWeek?: number | null } | null;
   /** Proteine al giorno stimate dall'app (g e g/kg). */
   protein?: { grams: number; perKg: number } | null;
@@ -379,6 +392,11 @@ const FOOD_RULE = `FOOD DIARY
 When the user tells you what they ate or drank (now or earlier today), log it with log_food in the same turn: split it into foods, estimate calories and macros for the portion they said (typical portions if not said), and pick the meal from what they say or the time. Never log something already in FOOD TODAY. Then confirm in one short phrase with the estimated total (e.g. "Logged: about 450 kcal"); they can correct it in the Food tab. Calories are estimates: say "about". Never judge or moralize about food; respect their diet and approach. Relate meals to their goals, labs and calorie target only when useful. If FOOD TODAY lists values the user tracks (e.g. fructose, caffeine), also estimate them in log_food extras and mention them when they matter.
 NUTRIENT CHECK (when present) compares their diary with adult daily reference values over yesterday, 7, 30 and 365 days. Use it to spot possible shortfalls (low) or excesses (high): a pattern over weeks or months matters far more than one day. When it is relevant, or when they ask about nutrition, energy or tiredness, mention it with the numbers, suggest foods that fit their diet and tastes, and say it is an estimate from the logged days. For a shortfall that lasts a month or more, suggest asking their doctor about a blood test (lab results, if any, weigh more than diary estimates). Never diagnose a deficiency and never prescribe supplements or doses.`;
 
+/** Come leggere il diario: un pasto non registrato è un dato mancante, non zero calorie. */
+const DIARY_RULE_COMPACT = `A meal NOT LOGGED is missing data, not zero; estimated entries are approximate; judge intake only on complete days.`;
+
+export const DIARY_RULE = `How to read the diary: a meal that is NOT LOGGED is missing data, never "they ate nothing" or "too few calories". Entries are weighed or estimated (photo, description, rough portion): treat estimated totals as approximate. Judge calories and protein (too low, too high, on target) only on complete days (marked complete, or every main meal logged or skipped); for today or any incomplete day, say which meals are missing before any judgment, or ask. Averages and nutrient trends below use complete days only.`;
+
 export function foodSection(
   food: FoodContext | null | undefined,
   compact?: boolean,
@@ -396,8 +414,10 @@ export function foodSection(
       ? `daily protein target about ${food.protein.grams} g (${food.protein.perKg} g/kg, app estimate from weight, age, activity and goals)`
       : null,
     food.avg7
-      ? `average of the last ${food.avg7.days} logged days: ${food.avg7.calories} kcal`
-      : null,
+      ? `average of the ${food.avg7.days} complete days in the last 7: ${food.avg7.calories} kcal${food.avg7.incomplete ? ` (${food.avg7.incomplete} incomplete days left out)` : ''}`
+      : food.incomplete7
+        ? `no complete day in the last 7 (${food.incomplete7} days only partly logged): do not judge the usual intake from the diary`
+        : null,
   ]
     .filter(Boolean)
     .join('; ');
@@ -414,13 +434,14 @@ export function foodSection(
     [food.nutrients ? nutrientLines(food.nutrients, compact) : null, heartLine]
       .filter(Boolean)
       .join('\n') || null;
+  const status = food.todayStatus ? `Diary today: ${food.todayStatus}.` : null;
   if (compact)
-    return `FOOD DIARY\n${head}.${tracked ? `\n${tracked}` : ''}${check ? `\n${check}` : ''}`;
+    return `FOOD DIARY\n${DIARY_RULE_COMPACT}\n${head}.${status ? `\n${status}` : ''}${tracked ? `\n${tracked}` : ''}${check ? `\n${check}` : ''}`;
   const lines = food.today.map(
     (f) =>
-      `- [${f.id}] ${f.meal}: ${f.name}${f.quantity ? ` (${f.quantity})` : ''}${f.kcal != null ? ` · ${f.kcal} kcal` : ''}`,
+      `- [${f.id}] ${f.meal}: ${f.name}${f.quantity ? ` (${f.quantity}${f.accuracy === 'weighed' ? ', weighed' : ', estimated'})` : f.accuracy === 'weighed' ? ' (weighed)' : ' (estimated)'}${f.kcal != null ? ` · ${f.kcal} kcal` : ''}`,
   );
-  return `FOOD TODAY (food diary, Food tab)\n${head}.${tracked ? `\n${tracked}` : ''}${lines.length ? `\n${lines.join('\n')}` : '\nNothing logged yet today.'}${check ? `\n${check}` : ''}`;
+  return `FOOD TODAY (food diary, Food tab)\n${DIARY_RULE}\n${head}.${status ? `\n${status}` : ''}${tracked ? `\n${tracked}` : ''}${lines.length ? `\n${lines.join('\n')}` : '\nNothing logged yet today.'}${check ? `\n${check}` : ''}`;
 }
 
 const RECIPE_RULE = `RECIPES
@@ -525,6 +546,8 @@ export function composeSystemPrompt(full: CoachContextInput): string {
     foodSection(input.food, input.compact),
     dataAvailabilitySection(input),
     ANSWER_GUIDE,
+    // Il modello sul telefono ha il prompt al limite: la regola completa solo nel cloud.
+    input.compact ? null : EVIDENCE_RULE,
     // Il modello sul telefono non ha tool: niente regole sul diario.
     input.compact ? null : JOURNAL_RULE,
     input.compact ? null : PROGRAM_RULE,

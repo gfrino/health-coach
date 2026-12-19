@@ -7,7 +7,13 @@ import { useTranslation } from 'react-i18next';
 import { AppText, Button, ChipGroup, Screen } from '@/components';
 import { TimeField } from '@/components/TimeField';
 import { foodRepository, getDb } from '@/db';
-import { FOOD_MEALS, type FoodEntry, type FoodMeal } from '@/db/repositories/foodRepository';
+import {
+  FOOD_ACCURACY,
+  FOOD_MEALS,
+  type FoodAccuracy,
+  type FoodEntry,
+  type FoodMeal,
+} from '@/db/repositories/foodRepository';
 import { atTime, timeOf } from '@/food/days';
 import { FoodItemFields, fromDraft, toDraft, type FoodDraft } from '@/food/FoodItemFields';
 import { HeartMealCard } from '@/food/HeartMealCard';
@@ -23,6 +29,7 @@ export default function FoodEntryScreen() {
   const [entry, setEntry] = useState<FoodEntry | null>(null);
   const [draft, setDraft] = useState<FoodDraft | null>(null);
   const [meal, setMeal] = useState<FoodMeal>('snack');
+  const [accuracy, setAccuracy] = useState<FoodAccuracy>('estimated');
   const [time, setTime] = useState('12:00');
   const [busy, setBusy] = useState(false);
 
@@ -33,6 +40,7 @@ export default function FoodEntryScreen() {
       if (e) {
         setDraft(toDraft(e));
         setMeal(e.meal);
+        setAccuracy(e.accuracy);
         setTime(timeOf(e.eatenAt));
       }
     })();
@@ -47,6 +55,7 @@ export default function FoodEntryScreen() {
     await foodRepository.updateEntry(await getDb(), entry.id, {
       ...v,
       meal,
+      accuracy,
       eatenAt: atTime(entry.day, time),
     });
     haptic.success();
@@ -107,6 +116,12 @@ export default function FoodEntryScreen() {
           value={time}
           onChange={setTime}
           hint={t('food.timeHint')}
+        />
+        <ChipGroup
+          label={t('food.accuracy.label')}
+          value={accuracy}
+          onChange={setAccuracy}
+          options={FOOD_ACCURACY.map((a) => ({ value: a, label: t(`food.accuracy.${a}`) }))}
         />
         <HeartMealCard eatenAt={atTime(entry.day, time)} />
         <FoodItemFields value={draft} onChange={setDraft} />

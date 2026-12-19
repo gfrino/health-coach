@@ -17,7 +17,14 @@ import {
   TextField,
 } from '@/components';
 import { foodRepository, getDb, profileRepository } from '@/db';
-import { FOOD_MEALS, type FoodEntry, type FoodMeal } from '@/db/repositories/foodRepository';
+import {
+  FOOD_MEALS,
+  MAIN_MEALS,
+  type FoodDayMeta,
+  type FoodEntry,
+  type FoodMeal,
+} from '@/db/repositories/foodRepository';
+import { diaryStatus } from '@/food/diaryStatus';
 import { shiftDay } from '@/food/days';
 import { macroGuide } from '@/food/macroGuide';
 import { loadFoodTargets, type CalorieTarget, type ProteinTarget } from '@/food/target';
@@ -34,6 +41,9 @@ import { num } from '@/lib/units';
 import { parseNumber } from '@/records/labExtraction';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
+
+/** I pasti principali: gli unici che possono risultare saltati o non registrati. */
+type MainMeal = (typeof MAIN_MEALS)[number];
 
 const MEAL_ICONS: Record<FoodMeal, AppIconName> = {
   breakfast: 'breakfast',
@@ -57,6 +67,7 @@ export default function FoodScreen() {
   const today = localIsoDate(new Date());
   const [day, setDay] = useState(today);
   const [entries, setEntries] = useState<FoodEntry[] | null>(null);
+  const [meta, setMeta] = useState<FoodDayMeta | null>(null);
   const [estimated, setEstimated] = useState<CalorieTarget | null>(null);
   const [protein, setProtein] = useState<ProteinTarget | null>(null);
   const [person, setPerson] = useState<Pick<RefProfile, 'sex' | 'age'>>({ sex: null, age: null });
@@ -68,13 +79,15 @@ export default function FoodScreen() {
 
   const load = useCallback(async () => {
     const db = await getDb();
-    const [list, targets, profile, drunk] = await Promise.all([
+    const [list, dayMeta, targets, profile, drunk] = await Promise.all([
       foodRepository.listDay(db, day),
+      foodRepository.getDayMeta(db, day),
       loadFoodTargets(db).catch(() => ({ calories: null, protein: null })),
       profileRepository.getProfile(db),
       waterOfDay(db, day).catch(() => ({ total: 0, manual: 0 })),
     ]);
     setEntries(list);
+    setMeta(dayMeta);
     setWater(drunk.total);
     setEstimated(targets.calories);
     setProtein(targets.protein);
@@ -92,6 +105,31 @@ export default function FoodScreen() {
   };
 
   const totals = foodRepository.totals(entries ?? []);
+  // Diario trasparente: pasti registrati, saltati, non registrati; voci pesate o stimate.
+  const status = diaryStatus(
+    entries ?? [],
+    meta,
+    day === today ? new Date().getHours() : undefined,
+  );
+  const statusText = [
+    t('food.diary.logged', { count: status.logged.length }),
+    status.estimated ? t('food.diary.estimated', { count: status.estimated }) : null,
+    status.weighed ? t('food.diary.weighed', { count: status.weighed }) : null,
+    ...status.skipped.map((m) => t(`food.diary.skippedMeals.${m as MainMeal}`)),
+    ...status.missing.map((m) => t(`food.diary.missing.${m as MainMeal}`)),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const toggleComplete = async () => {
+    haptic.tap();
+    await foodRepository.setDayComplete(await getDb(), day, !status.markedComplete);
+    void load();
+  };
+  const toggleSkipped = async (meal: FoodMeal, skipped: boolean) => {
+    haptic.tap();
+    await foodRepository.setMealSkipped(await getDb(), day, meal, skipped);
+    void load();
+  };
   const waterDefault = defaultWaterTarget(person.sex);
   const waterTarget = settings.food.waterTarget ?? waterDefault;
   const custom = settings.food.calorieTarget;
@@ -510,10 +548,44 @@ export default function FoodScreen() {
           <SourcesLink topic="energy" />
         </Card>
 
+        {/* Stato del diario del giorno */}
+        {entries ? (
+          <Card tone="soft">
+            <AppText variant="headline">
+              {status.markedComplete
+                ? t('food.diary.titleComplete')
+                : status.complete
+                  ? t('food.diary.titleAllMeals')
+                  : t('food.diary.title')}
+            </AppText>
+            <AppText variant="callout" tone="textMuted">
+              {statusText}
+            </AppText>
+            {!status.markedComplete && !status.complete ? (
+              <AppText variant="caption" tone="textMuted">
+                {t('food.diary.why')}
+              </AppText>
+            ) : null}
+            <Button
+              label={
+                status.markedComplete
+                  ? t('food.diary.unmarkComplete')
+                  : t('food.diary.markComplete')
+              }
+              icon={status.markedComplete ? undefined : 'check'}
+              variant={status.markedComplete ? 'ghost' : 'secondary'}
+              onPress={() => void toggleComplete()}
+            />
+          </Card>
+        ) : null}
+
         {/* Pasti */}
         {FOOD_MEALS.map((meal) => {
           const items = (entries ?? []).filter((e) => e.meal === meal);
           const kcal = foodRepository.totals(items).calories;
+          const main = (MAIN_MEALS as readonly FoodMeal[]).includes(meal);
+          const skipped = status.skipped.includes(meal);
+          const missing = status.missing.includes(meal);
           return (
             <Card key={meal}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -546,7 +618,7 @@ export default function FoodScreen() {
                     router.push({ pathname: '/food/[id]', params: { id: e.id } });
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={`${e.name}${e.quantity ? `, ${e.quantity}` : ''}, ${e.calories != null ? t('food.kcal', { value: num(e.calories, locale, 0) }) : ''}`}
+                  accessibilityLabel={`${e.name}${e.quantity ? `, ${e.quantity}` : ''}, ${t(`food.accuracy.${e.accuracy}`)}, ${e.calories != null ? t('food.kcal', { value: num(e.calories, locale, 0) }) : ''}`}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -558,18 +630,45 @@ export default function FoodScreen() {
                 >
                   <View style={{ flex: 1, gap: 2 }}>
                     <AppText>{e.name}</AppText>
-                    {e.quantity || e.source === 'coach' ? (
-                      <AppText variant="caption" tone="textMuted">
-                        {[
-                          e.quantity,
-                          e.source === 'coach'
-                            ? t('food.byCoach', { name: settings.coach.name })
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </AppText>
-                    ) : null}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: spacing.xs,
+                        flexWrap: 'wrap',
+                      }}
+                    >
+                      <View
+                        style={{
+                          paddingHorizontal: 6,
+                          paddingVertical: 1,
+                          borderRadius: radius.sm,
+                          backgroundColor:
+                            e.accuracy === 'weighed' ? colors.primarySoft : colors.surfaceAlt,
+                        }}
+                      >
+                        <AppText
+                          variant="caption"
+                          style={{
+                            color: e.accuracy === 'weighed' ? colors.primary : colors.textMuted,
+                          }}
+                        >
+                          {t(`food.accuracy.${e.accuracy}`)}
+                        </AppText>
+                      </View>
+                      {e.quantity || e.source === 'coach' ? (
+                        <AppText variant="caption" tone="textMuted">
+                          {[
+                            e.quantity,
+                            e.source === 'coach'
+                              ? t('food.byCoach', { name: settings.coach.name })
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </AppText>
+                      ) : null}
+                    </View>
                   </View>
                   <AppText variant="callout" style={{ fontWeight: '600' }}>
                     {e.calories != null ? num(e.calories, locale, 0) : '–'}
@@ -578,10 +677,23 @@ export default function FoodScreen() {
               ))}
               {!items.length ? (
                 <AppText variant="callout" tone="textMuted">
-                  {t('food.nothingYet')}
+                  {skipped
+                    ? t('food.diary.skipped')
+                    : missing
+                      ? t('food.diary.notLogged')
+                      : t('food.nothingYet')}
                 </AppText>
               ) : null}
-              <Button label={t('food.add')} variant="ghost" onPress={() => add(meal)} />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+                <Button label={t('food.add')} variant="ghost" onPress={() => add(meal)} />
+                {main && !items.length ? (
+                  <Button
+                    label={skipped ? t('food.diary.unskip') : t('food.diary.skip')}
+                    variant="ghost"
+                    onPress={() => void toggleSkipped(meal, !skipped)}
+                  />
+                ) : null}
+              </View>
             </Card>
           );
         })}

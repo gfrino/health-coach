@@ -71,7 +71,7 @@ export default function VoiceScreen() {
           ? t('chat.savingMemory')
           : v.tool === 'create_recipe' || v.tool === 'update_recipe'
             ? t('chat.savingRecipe')
-            : v.tool === 'log_food' || v.tool === 'delete_food_entry'
+            : v.tool === 'log_food' || v.tool === 'delete_food_entry' || v.tool === 'set_food_day'
               ? t('chat.savingFood')
               : v.tool
                 ? t('chat.readingData')
