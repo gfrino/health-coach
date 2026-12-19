@@ -10,7 +10,7 @@ import { loadDemoData, syncHealthData, useSyncStore } from '@/sources/syncServic
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
 
-import { loadToday, type TodayData } from './loadToday';
+import { loadToday, type ProvenanceKey, type TodayData } from './loadToday';
 import { OtherMeasures } from './OtherMeasures';
 import { ShareSummaryButton } from './ShareSummaryButton';
 import { WorkoutZones } from './WorkoutZones';
@@ -94,6 +94,41 @@ export function TodaySection() {
   const s = data.series;
   const avgText = (v: number | null, format: (n: number) => string) =>
     v != null ? t('today.avg7', { value: format(v) }) : null;
+  const time = (ms: number) =>
+    new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+  const isToday = (ms: number) => new Date(ms).toDateString() === new Date().toDateString();
+  /** "Apple Watch · iPhone · finora, alle 16:40": da dove viene il numero e di quando è. */
+  const sourceLine = (key: ProvenanceKey): string | null => {
+    const p = data.provenance[key];
+    if (!p) return null;
+    const names = p.sources.map((x) =>
+      x.kind === 'device' || x.kind === 'app'
+        ? x.name
+        : x.kind === 'platform'
+          ? x.platform === 'healthConnect'
+            ? 'Health Connect'
+            : 'Apple Health'
+          : x.kind === 'manual'
+            ? t('today.provenance.manual')
+            : t('today.provenance.demo'),
+    );
+    // Totali di oggi senza ora dell'ultimo campione: vale l'ultima sincronizzazione.
+    const at = p.lastAt ?? (p.partial ? lastSyncAt : null);
+    const when =
+      at == null
+        ? p.partial
+          ? t('today.provenance.partial')
+          : null
+        : p.partial
+          ? t('today.provenance.partialAt', { time: time(at) })
+          : isToday(at)
+            ? t('today.provenance.at', { time: time(at) })
+            : t('today.provenance.onDay', {
+                date: new Date(at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+                time: time(at),
+              });
+    return [...names, when].filter(Boolean).join(' · ') || null;
+  };
   const spark = (values: (number | null)[], title: string) => (
     <Sparkline values={values} accessibilityLabel={t('today.chartLabel', { title })} />
   );
@@ -121,6 +156,9 @@ export function TodaySection() {
               : ''}
         </AppText>
       </View>
+      <AppText variant="caption" tone="textMuted">
+        {t('today.avgNote')}
+      </AppText>
       {syncing && manual && progress ? (
         <ProgressBar
           value={progress.done / progress.total}
@@ -140,6 +178,7 @@ export function TodaySection() {
           .join(' · ')}
         emptyText={t('today.noData')}
         chart={spark(s.steps.values, t('today.steps'))}
+        source={sourceLine('steps')}
       />
 
       <MetricCard
@@ -163,7 +202,9 @@ export function TodaySection() {
                 rem: formatDuration(data.sleep.remMin),
                 light: formatDuration(data.sleep.lightMin),
               })
-            : avgText(s.sleep.avg, (v) => formatDuration(v * 60))
+            : s.sleep.avg != null
+              ? t('today.avg7Nights', { value: formatDuration(s.sleep.avg * 60) })
+              : null
         }
         emptyText={t('today.noData')}
         chart={spark(s.sleep.values, t('today.sleep'))}
@@ -187,6 +228,7 @@ export function TodaySection() {
           .join(' · ')}
         emptyText={t('today.noData')}
         chart={spark(s.activeEnergy.values, t('today.activeEnergy'))}
+        source={sourceLine('activeEnergy')}
       />
 
       <MetricCard
@@ -196,6 +238,7 @@ export function TodaySection() {
         subtitle={avgText(s.restingHeartRate.avg, (v) => `${num(v, locale)} bpm`)}
         emptyText={t('today.noData')}
         chart={spark(s.restingHeartRate.values, t('today.restingHeartRate'))}
+        source={sourceLine('restingHeartRate')}
       />
 
       <MetricCard
@@ -205,6 +248,7 @@ export function TodaySection() {
         subtitle={avgText(s.hrv.avg, (v) => `${num(v, locale)} ms`)}
         emptyText={t('today.noData')}
         chart={spark(s.hrv.values, t('today.hrv'))}
+        source={sourceLine('hrv')}
       />
 
       <MetricCard
@@ -219,6 +263,7 @@ export function TodaySection() {
             : null
         }
         emptyText={t('today.noData')}
+        source={sourceLine('weight')}
       />
 
       {data.oxygenSaturation || data.bloodPressure ? (

@@ -13,10 +13,21 @@ interface Props {
   subtitle?: string | null;
   emptyText: string;
   chart?: ReactNode;
+  /** Da dove viene il numero e di quando è (es. "Apple Watch · finora, alle 16:40"). */
+  source?: string | null;
   children?: ReactNode;
 }
 
-export function MetricCard({ icon, title, value, subtitle, emptyText, chart, children }: Props) {
+export function MetricCard({
+  icon,
+  title,
+  value,
+  subtitle,
+  emptyText,
+  chart,
+  source,
+  children,
+}: Props) {
   const { colors, spacing, radius } = useTheme();
   return (
     <View
@@ -46,7 +57,7 @@ export function MetricCard({ icon, title, value, subtitle, emptyText, chart, chi
         <View
           style={{ flex: 1, gap: 2 }}
           accessible
-          accessibilityLabel={`${title}: ${value ?? emptyText}${subtitle ? `, ${subtitle}` : ''}`}
+          accessibilityLabel={`${title}: ${value ?? emptyText}${subtitle ? `, ${subtitle}` : ''}${value && source ? `, ${source}` : ''}`}
         >
           <AppText variant="title" tone={value ? 'text' : 'textMuted'}>
             {value ?? emptyText}
@@ -60,6 +71,14 @@ export function MetricCard({ icon, title, value, subtitle, emptyText, chart, chi
         {chart}
       </View>
       {children}
+      {value && source ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+          <Icon name="clock" size={12} color={colors.textMuted} />
+          <AppText variant="caption" tone="textMuted" style={{ flex: 1 }} numberOfLines={1}>
+            {source}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   );
 }

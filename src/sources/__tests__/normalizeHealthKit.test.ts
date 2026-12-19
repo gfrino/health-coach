@@ -41,7 +41,7 @@ describe('normalizzazione HealthKit', () => {
       source: 'apple_health',
       sourceId: 'u1',
     });
-    expect(spo2?.metadata).toEqual({ origin: 'com.apple.health.X' });
+    expect(spo2?.metadata).toEqual({ origin: 'com.apple.health.X', originName: 'Apple Watch' });
     const hr = normalizeQuantitySample('HKQuantityTypeIdentifierHeartRate', {
       ...base('u2', '2026-09-29T08:00:00Z'),
       quantity: 61,

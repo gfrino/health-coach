@@ -1,5 +1,6 @@
 import { healthDataRepository, healthQueries, type Db } from '@/db';
-import { DAY_MS, localIsoDate } from '@/lib/dates';
+import { isPartialToday, windowAverage, windowRange, windowStartMs } from '@/health/dailyStats';
+import { localIsoDate } from '@/lib/dates';
 import { trendOf } from '@/lib/time';
 
 import type { MetricSummary } from './context';
@@ -19,7 +20,6 @@ const SNAPSHOT_TYPES: { type: string; label: string }[] = [
   { type: 'dietaryEnergy', label: 'Calories eaten per day' },
 ];
 
-const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const r1 = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10);
 
 export interface HealthSnapshot {
@@ -30,8 +30,10 @@ export interface HealthSnapshot {
 
 export async function buildHealthSnapshot(db: Db, now: Date): Promise<HealthSnapshot> {
   const to = now.getTime() + 1;
-  const from30 = to - 30 * DAY_MS;
-  const cutoff7 = to - 7 * DAY_MS;
+  // 30 giorni completi prima di oggi + oggi: stesse finestre della schermata Oggi (dailyStats).
+  const from30 = windowStartMs(now, 30);
+  const today = localIsoDate(now);
+  const startToday = windowStartMs(now, 0);
   const metrics: MetricSummary[] = [];
   const anomalies: string[] = [];
   const series: Record<string, DailyPoint[]> = {};
@@ -40,18 +42,26 @@ export async function buildHealthSnapshot(db: Db, now: Date): Promise<HealthSnap
     const { unit, days } = await healthQueries.dailyMetric(db, type, from30, to);
     if (!days.length) continue;
     series[type] = days;
-    const last7 = days
-      .filter((d) => new Date(`${d.day}T00:00:00`).getTime() >= cutoff7)
-      .map((d) => d.value);
-    const a7 = avg(last7);
-    const a30 = avg(days.map((d) => d.value));
+    const w7 = windowAverage(type, days, today, 7);
+    const w30 = windowAverage(type, days, today, 30);
+    const last = days.at(-1)!;
+    const partial = isPartialToday(type, last.day, today);
+    // Ultimo giorno completo con dati (per i totali: non oggi, che è parziale).
+    const lastComplete = partial ? days.at(-2) : last;
+    const prov = await healthDataRepository.provenanceOf(db, type, partial ? startToday : null);
     metrics.push({
       label,
       unit: unit ?? '',
-      avg7: r1(a7),
-      avg30: r1(a30),
-      last: days.at(-1)?.value ?? null,
-      trend: trendOf(a7, a30),
+      avg7: r1(w7.avg),
+      avg30: r1(w30.avg),
+      days7: w7.daysWithData,
+      days30: w30.daysWithData,
+      last: lastComplete ? r1(lastComplete.value) : null,
+      lastDay: lastComplete?.day ?? null,
+      today: partial ? r1(last.value) : null,
+      todayAsOf: partial ? (prov?.lastAt ?? null) : null,
+      source: prov?.label ?? null,
+      trend: trendOf(w7.avg, w30.avg),
     });
 
     // HRV in calo / frequenza a riposo in salita negli ultimi 5 giorni.
@@ -69,39 +79,45 @@ export async function buildHealthSnapshot(db: Db, now: Date): Promise<HealthSnap
 
   const nights = await healthDataRepository.nightsBetween(db, from30, to);
   if (nights.length) {
-    const hours = nights.map((n) => n.asleepMin / 60);
-    const recent = nights.filter((n) => n.endAt >= cutoff7);
-    const h7 = avg(recent.map((n) => n.asleepMin / 60));
-    const h30 = avg(hours);
+    const points = nights.map((n) => ({ day: n.day, value: n.asleepMin / 60 }));
+    const w7 = windowAverage('sleep', points, today, 7);
+    const w30 = windowAverage('sleep', points, today, 30);
+    const lastNight = points.at(-1)!;
     // Il sonno va in testa: nel prompt compatto le metriche vengono troncate.
     metrics.unshift({
       label: 'Sleep per night',
       unit: 'hours',
-      avg7: r1(h7),
-      avg30: r1(h30),
-      last: r1(hours.at(-1) ?? null),
-      trend: trendOf(h7, h30),
+      avg7: r1(w7.avg),
+      avg30: r1(w30.avg),
+      days7: w7.daysWithData,
+      days30: w30.daysWithData,
+      last: r1(lastNight.value),
+      lastDay: lastNight.day,
+      trend: trendOf(w7.avg, w30.avg),
     });
+    const recent = nights.filter((n) => n.day >= windowRange('sleep', today, 7).from);
     const short = recent.filter((n) => n.asleepMin < 360).length;
     if (short >= 3)
       anomalies.push(`${short} of the last ${recent.length} nights had less than 6 hours of sleep`);
   }
 
-  const workouts = await healthDataRepository.workoutsBetween(db, cutoff7, to, 100);
+  // Allenamenti: ultimi 7 giorni di calendario (oggi compreso, come la scheda di Oggi).
+  const from7 = windowStartMs(now, 6);
+  const workouts = await healthDataRepository.workoutsBetween(db, from7, to, 100);
   const workouts30 = await healthDataRepository.workoutsBetween(db, from30, to, 500);
   if (workouts30.length) {
     metrics.push({
-      label: 'Workouts per week',
+      label: 'Workouts in the last 7 days (today included)',
       unit: 'sessions',
       avg7: workouts.length,
-      avg30: r1((workouts30.length / 30) * 7),
+      avg30: r1((workouts30.length / 31) * 7),
       last: null,
-      trend: trendOf(workouts.length, (workouts30.length / 30) * 7),
+      trend: trendOf(workouts.length, (workouts30.length / 31) * 7),
     });
   }
 
   const insights = buildInsights({
-    today: localIsoDate(now),
+    today,
     steps: series.steps,
     activeEnergy: series.activeEnergy,
     restingHeartRate: series.restingHeartRate,

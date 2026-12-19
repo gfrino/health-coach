@@ -1,6 +1,14 @@
 import { healthDataRepository, healthQueries, profileRepository, type Db } from '@/db';
 import type { NightSummary, WorkoutRow } from '@/db/repositories/healthDataRepository';
+import type { Provenance } from '@/health/provenance';
 import { ageFromBirthDate, maxHeartRateForAge, type WorkoutHeartRate } from '@/health/hrZones';
+import {
+  lastDaysUntil,
+  valueOn,
+  valuesFor,
+  windowAverage,
+  windowStartMs,
+} from '@/health/dailyStats';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
 import { SleepStage } from '@/sources/model';
 import { stageMinutes } from '@/sources/sleep';
@@ -8,7 +16,13 @@ import { stageMinutes } from '@/sources/sleep';
 export interface Series {
   /** Valori degli ultimi 7 giorni (null = nessun dato), dal più vecchio a oggi. */
   values: (number | null)[];
+  /**
+   * Media dei 7 giorni completi prima di oggi, solo sui giorni con dati (per il sonno: le 7
+   * notti fino a stanotte). Stessa regola del coach: src/health/dailyStats.ts.
+   */
   avg: number | null;
+  /** Giorni con dati su cui è calcolata la media. */
+  avgDays: number;
 }
 
 export interface TodayData {
@@ -35,6 +49,8 @@ export interface TodayData {
   workouts: (WorkoutRow & { heartRate: WorkoutHeartRate | null })[];
   /** FC massima stimata dall'età (null se manca la data di nascita): base delle zone. */
   hrMax: number | null;
+  /** Da dove vengono i numeri delle schede e di quando sono (null = nessun dato). */
+  provenance: Record<ProvenanceKey, CardProvenance | null>;
   series: {
     steps: Series;
     sleep: Series;
@@ -44,20 +60,35 @@ export interface TodayData {
   };
 }
 
-function lastDays(n: number, now: Date): string[] {
-  return Array.from({ length: n }, (_, i) =>
-    localIsoDate(new Date(now.getTime() - (n - 1 - i) * DAY_MS)),
-  );
+export type ProvenanceKey =
+  'steps' | 'activeEnergy' | 'restingHeartRate' | 'hrv' | 'weight' | 'oxygenSaturation';
+
+export interface CardProvenance {
+  sources: Provenance[];
+  /** Ora dell'ultimo dato (null se non nota: allora vale l'ora dell'ultima sincronizzazione). */
+  lastAt: number | null;
+  /** Totale di oggi ancora in corso (passi, calorie). */
+  partial: boolean;
 }
 
-function toSeries(days: string[], rows: { day: string; value: number }[]): Series {
-  const map = new Map(rows.map((r) => [r.day, r.value]));
-  const values = days.map((d) => map.get(d) ?? null);
-  const present = values.filter((v): v is number => v !== null);
-  return {
-    values,
-    avg: present.length ? present.reduce((a, b) => a + b, 0) / present.length : null,
-  };
+/** Totali di oggi (parziali) e valori campionati (ultimo campione). */
+const PROVENANCE_TYPES: { key: ProvenanceKey; partial: boolean }[] = [
+  { key: 'steps', partial: true },
+  { key: 'activeEnergy', partial: true },
+  { key: 'restingHeartRate', partial: false },
+  { key: 'hrv', partial: false },
+  { key: 'weight', partial: false },
+  { key: 'oxygenSaturation', partial: false },
+];
+
+function toSeries(
+  type: string,
+  days: string[],
+  today: string,
+  rows: { day: string; value: number }[],
+): Series {
+  const w = windowAverage(type, rows, today, 7);
+  return { values: valuesFor(rows, days), avg: w.avg, avgDays: w.daysWithData };
 }
 
 export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
@@ -65,9 +96,10 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
   startToday.setHours(0, 0, 0, 0);
   const t0 = startToday.getTime();
   const end = now.getTime() + 1;
-  const from7 = t0 - 6 * DAY_MS;
-  const days = lastDays(7, now);
+  // 7 giorni completi prima di oggi (per le medie) + oggi (per il valore di oggi).
+  const from7 = windowStartMs(now, 7);
   const today = localIsoDate(now);
+  const days = lastDaysUntil(today, 7);
 
   const [
     steps7,
@@ -103,14 +135,23 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
     healthDataRepository.hasAnyHealthData(db),
   ]);
 
+  const provenanceEntries = await Promise.all(
+    PROVENANCE_TYPES.map(async ({ key, partial }) => {
+      const p = await healthDataRepository
+        .provenanceOf(db, key, partial ? t0 : null)
+        .catch(() => null);
+      return [key, p ? { sources: p.provenance, lastAt: p.lastAt, partial } : null] as const;
+    }),
+  );
+  const provenance = Object.fromEntries(provenanceEntries) as TodayData['provenance'];
+
   const profile = await profileRepository.getProfile(db).catch(() => null);
   const hrMax = maxHeartRateForAge(ageFromBirthDate(profile?.birthDate, now));
   const workouts = await healthDataRepository
     .withHeartRate(db, workoutRows, hrMax)
     .catch(() => workoutRows.map((w) => ({ ...w, heartRate: null })));
 
-  const todayValue = (s: { days: { day: string; value: number }[] }) =>
-    s.days.find((d) => d.day === today)?.value ?? null;
+  const todayValue = (s: { days: { day: string; value: number }[] }) => valueOn(s.days, today);
 
   let weightInfo: TodayData['weight'] = null;
   if (weight) {
@@ -156,13 +197,16 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
         : null,
     workouts,
     hrMax,
+    provenance,
     series: {
-      steps: toSeries(days, steps7.days),
-      activeEnergy: toSeries(days, energy7.days),
-      restingHeartRate: toSeries(days, rhr7.days),
-      hrv: toSeries(days, hrv7.days),
+      steps: toSeries('steps', days, today, steps7.days),
+      activeEnergy: toSeries('activeEnergy', days, today, energy7.days),
+      restingHeartRate: toSeries('restingHeartRate', days, today, rhr7.days),
+      hrv: toSeries('hrv', days, today, hrv7.days),
       sleep: toSeries(
+        'sleep',
         days,
+        today,
         nights.map((n) => ({ day: n.day, value: n.asleepMin / 60 })),
       ),
     },

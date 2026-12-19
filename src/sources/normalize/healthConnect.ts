@@ -426,6 +426,11 @@ export function normalizeHCDailyGroup(
   const spec = HC_DAILY_AGGREGATES.find((a) => a.recordType === recordType);
   if (!spec) return [];
   const day = localIsoDate(new Date(group.startTime));
+  // App che hanno contribuito al totale (per mostrare da dove viene il numero).
+  const raw = (group.result as { dataOrigins?: unknown }).dataOrigins;
+  const origins = Array.isArray(raw)
+    ? raw.filter((o): o is string => typeof o === 'string' && o.length > 0).slice(0, 5)
+    : [];
   const out: NormalizedMetric[] = [];
   for (const f of spec.fields) {
     const v = f.read(group.result);
@@ -438,7 +443,7 @@ export function normalizeHCDailyGroup(
       endAt: ms(group.endTime),
       source: SOURCE_HEALTH_CONNECT,
       sourceId: `daily:${f.type}:${day}`,
-      metadata: { aggregate: 'day' },
+      metadata: origins.length ? { aggregate: 'day', origins } : { aggregate: 'day' },
     });
   }
   return out;

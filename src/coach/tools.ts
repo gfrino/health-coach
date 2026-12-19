@@ -22,6 +22,7 @@ import type { MessageAttachment } from '@/db/repositories/conversationRepository
 import { DAY_MS, localIsoDate } from '@/lib/dates';
 import { METRIC_UNITS, SleepStage } from '@/sources/model';
 import { stageMinutes } from '@/sources/sleep';
+import { isPartialToday } from '@/health/dailyStats';
 
 /**
  * Funzioni locali esposte al modello via tool calling: interrogano il DB cifrato sul
@@ -469,9 +470,25 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
           });
         }
         const res = await healthQueries.dailyMetric(db, type, from, to);
-        return ok(
-          res.days.length ? res : { message: 'No data recorded for this metric in the period.' },
+        if (!res.days.length)
+          return ok({ message: 'No data recorded for this metric in the period.' });
+        // Stesse regole della schermata Oggi: il totale di oggi è parziale, i giorni assenti non
+        // sono zeri, le medie contano solo i giorni con dati.
+        const today = localIsoDate(new Date());
+        const days = res.days.map((d) =>
+          isPartialToday(type, d.day, today) ? { ...d, partial_day_in_progress: true } : d,
         );
+        const complete = res.days.filter((d) => !isPartialToday(type, d.day, today));
+        const mean = complete.length
+          ? Math.round((complete.reduce((a, d) => a + d.value, 0) / complete.length) * 10) / 10
+          : null;
+        return ok({
+          unit: res.unit,
+          days,
+          average_of_days_with_data: mean,
+          days_with_data: complete.length,
+          note: 'Days missing from the list have NO DATA (not zero). A day marked partial_day_in_progress is today and not over: never treat it as a full day or compare it with full days.',
+        });
       }
       case 'get_lab_results': {
         if (typeof args.name !== 'string' || !args.name.trim())

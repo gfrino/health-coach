@@ -360,7 +360,17 @@
     "shareSummaryTitle": "Il mio riepilogo di salute",
     "shareSummaryHint": "Invia i tuoi dati principali (sonno, attività, esami, diario) a un'altra app, per esempio ChatGPT. Parte solo quando lo tocchi.",
     "shareSummaryHeader": "Il mio riepilogo di salute da AlbA. Usalo come contesto per le mie domande. I numeri sono calcolati dall'app dai miei dati; non sono diagnosi.",
-    "shareSummaryError": "Non è stato possibile preparare il riepilogo. Riprova."
+    "shareSummaryError": "Non è stato possibile preparare il riepilogo. Riprova.",
+    "avgNote": "Medie: 7 giorni completi prima di oggi, contando solo i giorni con dati.",
+    "avg7Nights": "media 7 notti {{value}}",
+    "provenance": {
+      "partial": "finora (giornata in corso)",
+      "partialAt": "finora, alle {{time}}",
+      "at": "alle {{time}}",
+      "onDay": "{{date}}, {{time}}",
+      "manual": "inserito a mano",
+      "demo": "dati di esempio"
+    }
   },
   "journal": {
     "emptyTitle": "Il diario è vuoto",

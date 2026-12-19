@@ -360,7 +360,17 @@
     "shareSummaryTitle": "我的健康摘要",
     "shareSummaryHint": "將你的主要資料（睡眠、活動、檢驗結果、日誌）傳送到其他 App，例如 ChatGPT。只有在你點按時才會傳送。",
     "shareSummaryHeader": "這是我在 AlbA 的健康摘要。請把它當作我提問的背景資料。數字由 App 根據我的資料計算，並非診斷。",
-    "shareSummaryError": "無法準備摘要。請再試一次。"
+    "shareSummaryError": "無法準備摘要。請再試一次。",
+    "avgNote": "平均值：今天之前的 7 個完整日，只計算有資料的日子。",
+    "avg7Nights": "7 晚平均 {{value}}",
+    "provenance": {
+      "partial": "目前為止（今天尚未結束）",
+      "partialAt": "截至 {{time}}",
+      "at": "{{time}}",
+      "onDay": "{{date}} {{time}}",
+      "manual": "手動輸入",
+      "demo": "範例資料"
+    }
   },
   "journal": {
     "emptyTitle": "你的日誌還是空的",

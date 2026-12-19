@@ -1,4 +1,5 @@
 import { workoutHeartRate, type WorkoutHeartRate } from '@/health/hrZones';
+import { provenanceFromRow, provenanceText, type Provenance } from '@/health/provenance';
 import type {
   MetricType,
   NormalizedMetric,
@@ -273,6 +274,40 @@ export async function latestMetric(
     [type],
   );
   return r ? { value: r.value, at: r.end_at } : null;
+}
+
+/**
+ * Da dove viene l'ultimo dato di un tipo e di quando è.
+ * - `sinceMs` dato (totali di oggi): la riga del giorno da `sinceMs`; `lastAt` è l'ora dell'ultimo
+ *   campione salvato dalla sincronizzazione (`null` se la riga è di una versione precedente).
+ * - altrimenti: l'ultimo campione del tipo (frequenza a riposo, peso…), con la sua ora.
+ */
+export async function provenanceOf(
+  db: Db,
+  type: string,
+  sinceMs: number | null,
+): Promise<{ provenance: Provenance[]; label: string | null; lastAt: number | null } | null> {
+  const r = await db.getFirstAsync<{ source: string; metadata: string | null; end_at: number }>(
+    sinceMs != null
+      ? 'SELECT source, metadata, end_at FROM metrics WHERE type = ? AND start_at >= ? ORDER BY end_at DESC LIMIT 1'
+      : 'SELECT source, metadata, end_at FROM metrics WHERE type = ? ORDER BY end_at DESC LIMIT 1',
+    sinceMs != null ? [type, sinceMs] : [type],
+  );
+  if (!r) return null;
+  let meta: Record<string, unknown> | null = null;
+  try {
+    meta = r.metadata ? (JSON.parse(r.metadata) as Record<string, unknown>) : null;
+  } catch {
+    meta = null;
+  }
+  const provenance = provenanceFromRow(r.source, meta);
+  const daily = meta?.aggregate === 'day';
+  const lastAt = daily
+    ? typeof meta?.lastAt === 'number'
+      ? meta.lastAt
+      : null
+    : Math.min(r.end_at, Date.now());
+  return { provenance, label: provenanceText(provenance), lastAt };
 }
 
 export interface NightSummary {

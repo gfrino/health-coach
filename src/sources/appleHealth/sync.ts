@@ -1,5 +1,6 @@
 import {
   queryCategorySamplesWithAnchor,
+  queryQuantitySamples,
   queryQuantitySamplesWithAnchor,
   queryStateOfMindSamplesWithAnchor,
   queryStatisticsCollectionForQuantity,
@@ -11,6 +12,7 @@ import {
 import { Platform } from 'react-native';
 
 import { healthDataRepository, type Db } from '@/db';
+import { hkDeviceName } from '@/health/provenance';
 import { DAY_MS } from '@/lib/dates';
 
 import {
@@ -40,6 +42,58 @@ import {
 } from '../normalize/healthKit';
 import { buildSleepSessions } from '../sleep';
 import type { SyncProgress, SyncReport } from '../syncTypes';
+
+/**
+ * Totali con una scheda in "Oggi": per il giorno in corso si leggono anche gli ultimi campioni,
+ * per dire da quali dispositivi viene il numero e fino a che ora arriva ("finora, alle 16:40").
+ */
+const TODAY_DETAIL_IDS = new Set([
+  'HKQuantityTypeIdentifierStepCount',
+  'HKQuantityTypeIdentifierActiveEnergyBurned',
+  'HKQuantityTypeIdentifierDistanceWalkingRunning',
+  'HKQuantityTypeIdentifierFlightsClimbed',
+]);
+
+/** Dispositivi e ora dell'ultimo campione di oggi; `null` se non si riesce a leggerli. */
+async function todayDetail(
+  id: QuantityTypeIdentifier,
+  startOfToday: Date,
+): Promise<{ devices: string[]; lastAt: number | null } | null> {
+  if (!TODAY_DETAIL_IDS.has(id)) return null;
+  try {
+    const samples = await queryQuantitySamples(id, {
+      limit: 200,
+      ascending: false,
+      filter: { date: { startDate: startOfToday } },
+    });
+    const devices = new Set<string>();
+    let lastAt: number | null = null;
+    for (const s of samples) {
+      const name = hkDeviceName(s);
+      if (name) devices.add(name);
+      const end = s.endDate.getTime();
+      if (lastAt == null || end > lastAt) lastAt = end;
+    }
+    return { devices: [...devices].slice(0, 3), lastAt };
+  } catch {
+    return null;
+  }
+}
+
+/** Righe giornaliere da una statistica; per la riga di oggi aggiunge dispositivi e ora. */
+async function dailyRows(
+  id: QuantityTypeIdentifier,
+  stats: readonly { startDate?: Date; endDate?: Date; sumQuantity?: { quantity: number } }[],
+  now: number,
+): Promise<NormalizedMetric[]> {
+  const startOfToday = new Date(startOfDay(now));
+  const isToday = (x: { startDate?: Date }) =>
+    !!x.startDate && x.startDate.getTime() >= startOfToday.getTime();
+  const detail = stats.some(isToday) ? await todayDetail(id, startOfToday) : null;
+  return stats
+    .map((x) => normalizeDailyStatistic(id, x, isToday(x) ? detail : null))
+    .filter((m): m is NormalizedMetric => m !== null);
+}
 
 const ownFood = (id: string) => (FOOD_WRITE_TYPES as readonly string[]).includes(id);
 
@@ -251,9 +305,7 @@ export async function syncAppleHealth(
         ),
         id,
       );
-      const rows = stats
-        .map((x) => normalizeDailyStatistic(id, x))
-        .filter((m): m is NormalizedMetric => m !== null);
+      const rows = await dailyRows(id, stats, now);
       const anchor = deep || !state?.lastSyncedAt ? String(now) : undefined;
       return { id, rows, anchor, error: null };
     } catch (e) {
@@ -491,9 +543,7 @@ export async function refreshTodayAppleHealth(db: Db): Promise<number> {
           id,
           15 * 1000,
         );
-        return stats
-          .map((s) => normalizeDailyStatistic(id, s))
-          .filter((m): m is NormalizedMetric => m !== null);
+        return await dailyRows(id, stats, now);
       } catch {
         return []; // tipo non autorizzato
       }
