@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ImagePasteModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.imagepaste.ImagePasteModule"]
+  }
+}

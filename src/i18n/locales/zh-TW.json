@@ -833,9 +833,7 @@
     "savingRecipe": "正在儲存食譜…",
     "savingFood": "正在加入你的飲食日記…",
     "copy": "拷貝",
-    "copied": "已拷貝",
-    "pasteImage": "貼上已拷貝的照片",
-    "copiedImage": "已拷貝的照片："
+    "copied": "已拷貝"
   },
   "integrations": {
     "healthTitle": "手機健康資料",

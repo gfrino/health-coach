@@ -833,9 +833,7 @@
     "savingRecipe": "Rezept wird gespeichert…",
     "savingFood": "Ich trage es ins Ernährungstagebuch ein…",
     "copy": "Kopieren",
-    "copied": "Kopiert",
-    "pasteImage": "Kopiertes Foto einfügen",
-    "copiedImage": "Kopiertes Foto:"
+    "copied": "Kopiert"
   },
   "integrations": {
     "healthTitle": "Gesundheitsdaten des Telefons",

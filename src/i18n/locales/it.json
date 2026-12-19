@@ -833,9 +833,7 @@
     "savingRecipe": "Salvo la ricetta…",
     "savingFood": "Lo segno nel diario alimentare…",
     "copy": "Copia",
-    "copied": "Copiato",
-    "pasteImage": "Incolla la foto copiata",
-    "copiedImage": "Foto copiata:"
+    "copied": "Copiato"
   },
   "integrations": {
     "healthTitle": "Salute del telefono",

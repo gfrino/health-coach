@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
+import type { PastedImage } from 'image-paste';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import { retryLastTurn, runCoachTurn } from '@/coach/chatEngine';
 import { conversationRepository, getDb, labReportRepository } from '@/db';
 import type { MessageAttachment, StoredMessage } from '@/db/repositories/conversationRepository';
 import { useAddReport, useImportFrom } from '@/features/RecordsSection';
-import { imageFileFromData, pasteImageFromClipboard } from '@/records/importReport';
 import { resolveLanguage, deviceLanguageCodes } from '@/i18n';
 import { useSettingsStore } from '@/store/settingsStore';
 import { speechLocale } from '@/voice/locale';
@@ -163,10 +163,8 @@ export function ChatView({
   };
   const attach = useAddReport(onImported);
   const importFrom = useImportFrom(onImported);
-  const pasteImage = (dataUri?: string) =>
-    void importFrom(async () =>
-      dataUri ? [imageFileFromData(dataUri)] : pasteImageFromClipboard(),
-    );
+  const pasteImages = (files: PastedImage[]) =>
+    void importFrom(async () => files.map((f) => ({ ...f, fileName: null })));
   const openAttachment = (a: MessageAttachment) =>
     router.push({ pathname: '/me/report/[id]', params: { id: a.reportId } }, { withAnchor: true });
 
@@ -320,7 +318,7 @@ export function ChatView({
         voice={voice}
         attachments={attachments}
         onAttach={attach}
-        onPasteImage={pasteImage}
+        onPasteImages={pasteImages}
         onRemoveAttachment={(rid) => setAttachments((cur) => cur.filter((a) => a.reportId !== rid))}
         onVoiceMode={() => void openVoiceMode()}
       />
