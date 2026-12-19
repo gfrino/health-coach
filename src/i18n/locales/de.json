@@ -58,6 +58,11 @@
     "workoutsWeek": "Trainings (7 Tage)",
     "workoutsCount": "{{count}} Trainings",
     "noWorkouts": "Keine Trainings",
+    "hrZones": {
+      "title": "Herzfrequenzzonen",
+      "avgMax": "♥ Ø {{avg}} · max. {{max}} bpm",
+      "zoneMin": "Z{{zone}} {{min}}′"
+    },
     "activity": {
       "running": "Laufen",
       "walking": "Gehen",

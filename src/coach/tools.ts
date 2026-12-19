@@ -6,6 +6,7 @@ import {
   labReportRepository,
   memoryRepository,
   programRepository,
+  profileRepository,
   foodRepository,
   recipeRepository,
   type Db,
@@ -14,6 +15,7 @@ import type { FoodEntry } from '@/db/repositories/foodRepository';
 import { FOOD_MEALS } from '@/db/repositories/foodRepository';
 import { PROGRAM_CATEGORIES } from '@/db/repositories/programRepository';
 import { RECIPE_MEALS } from '@/db/repositories/recipeRepository';
+import { ageFromBirthDate, maxHeartRateForAge, zoneBounds } from '@/health/hrZones';
 import { parseProgramItems } from '@/programs/parse';
 import { parseDays } from '@/programs/schedule';
 import type { MessageAttachment } from '@/db/repositories/conversationRepository';
@@ -73,7 +75,7 @@ export const COACH_TOOLS: ToolDefinition[] = [
   {
     name: 'get_metric',
     description:
-      'Daily values of one health metric between two dates (sum per day for cumulative metrics such as steps, average for sampled ones such as heart rate). "sleep" returns one row per night (hours asleep and stage minutes); "workouts" returns the list of workouts.',
+      'Daily values of one health metric between two dates (sum per day for cumulative metrics such as steps, average for sampled ones such as heart rate). "sleep" returns one row per night (hours asleep and stage minutes); "workouts" returns the list of workouts, with average/max heart rate and minutes in heart-rate zones Z1–Z5 (% of estimated max HR: Z1 50–60, Z2 60–70, Z3 70–80, Z4 80–90, Z5 90+) when heart-rate samples exist (last 30 days).',
     parameters: {
       type: 'object',
       properties: {
@@ -429,12 +431,35 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
           return ok(rows.length ? rows : { message: 'No sleep data recorded in the period.' });
         }
         if (type === 'workouts') {
-          const rows = await healthDataRepository.workoutsBetween(db, from, to, 100);
-          return ok(
-            rows.length
-              ? rows.map((w) => ({ ...w, date: new Date(w.startAt).toISOString().slice(0, 10) }))
-              : { message: 'No workouts recorded in the period.' },
-          );
+          const base = await healthDataRepository.workoutsBetween(db, from, to, 100);
+          if (!base.length) return ok({ message: 'No workouts recorded in the period.' });
+          const profile = await profileRepository.getProfile(db).catch(() => null);
+          const hrMax = maxHeartRateForAge(ageFromBirthDate(profile?.birthDate, new Date()));
+          const rows = await healthDataRepository
+            .withHeartRate(db, base, hrMax)
+            .catch(() => base.map((w) => ({ ...w, heartRate: null })));
+          return ok({
+            ...(hrMax
+              ? { estimated_max_hr: hrMax, zone_start_bpm: zoneBounds(hrMax) }
+              : { note: 'Birth date unknown: no heart-rate zones.' }),
+            workouts: rows.map(({ heartRate, endAt: _end, ...w }) => ({
+              ...w,
+              date: localIsoDate(new Date(w.startAt)),
+              ...(heartRate
+                ? {
+                    avg_hr: heartRate.avgHr,
+                    max_hr: heartRate.maxHr,
+                    ...(hrMax
+                      ? {
+                          zone_minutes: Object.fromEntries(
+                            heartRate.zoneMin.map((m, i) => [`Z${i + 1}`, m]),
+                          ),
+                        }
+                      : {}),
+                  }
+                : {}),
+            })),
+          });
         }
         const res = await healthQueries.dailyMetric(db, type, from, to);
         return ok(

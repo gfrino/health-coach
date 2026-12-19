@@ -8,6 +8,7 @@ import { loadToday } from '../loadToday';
 jest.mock('@/db', () => ({
   healthQueries: jest.requireActual('@/db/repositories/healthQueries'),
   healthDataRepository: jest.requireActual('@/db/repositories/healthDataRepository'),
+  profileRepository: jest.requireActual('@/db/repositories/profileRepository'),
 }));
 jest.mock('@/db/ids', () => {
   let n = 0;

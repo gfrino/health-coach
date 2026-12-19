@@ -13,6 +13,7 @@ import { useTheme } from '@/theme';
 import { loadToday, type TodayData } from './loadToday';
 import { OtherMeasures } from './OtherMeasures';
 import { ShareSummaryButton } from './ShareSummaryButton';
+import { WorkoutZones } from './WorkoutZones';
 
 /**
  * Dati di esempio: in sviluppo, oppure nelle build locali per gli screenshot dello store
@@ -252,14 +253,18 @@ export function TodaySection() {
         emptyText={t('today.noWorkouts')}
       >
         {data.workouts.slice(0, 4).map((w) => (
-          <AppText key={`${w.startAt}`} variant="caption" tone="textMuted">
-            {new Date(w.startAt).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' })} ·{' '}
-            {t(`today.activity.${w.activityType}` as 'today.activity.other', {
-              defaultValue: w.activityType,
-            })}
-            {w.durationMin ? ` · ${formatDuration(w.durationMin)}` : ''}
-            {w.distanceKm ? ` · ${formatDistance(w.distanceKm * 1000, units, locale)}` : ''}
-          </AppText>
+          <View key={`${w.startAt}`}>
+            <AppText variant="caption" tone="textMuted">
+              {new Date(w.startAt).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' })}{' '}
+              ·{' '}
+              {t(`today.activity.${w.activityType}` as 'today.activity.other', {
+                defaultValue: w.activityType,
+              })}
+              {w.durationMin ? ` · ${formatDuration(w.durationMin)}` : ''}
+              {w.distanceKm ? ` · ${formatDistance(w.distanceKm * 1000, units, locale)}` : ''}
+            </AppText>
+            {w.heartRate ? <WorkoutZones hr={w.heartRate} /> : null}
+          </View>
         ))}
       </MetricCard>
 

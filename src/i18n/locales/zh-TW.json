@@ -58,6 +58,11 @@
     "workoutsWeek": "體能訓練（7 天）",
     "workoutsCount": "{{count}} 次體能訓練",
     "noWorkouts": "沒有體能訓練",
+    "hrZones": {
+      "title": "心率區間",
+      "avgMax": "♥ 平均 {{avg}} · 最高 {{max}} bpm",
+      "zoneMin": "Z{{zone}} {{min}} 分"
+    },
     "activity": {
       "running": "跑步",
       "walking": "步行",
