@@ -13,9 +13,12 @@ export const HORIZON = 0.6;
 export const SUN_TOP = 0.32;
 
 /** Avanzamento dell'alba 0…1 dopo `t` secondi: veloce all'inizio, rallenta mentre sale. */
-export function sunriseProgress(t: number, riseSeconds = RISE_SECONDS): number {
+export function sunriseProgress(t: number, riseSeconds?: number): number {
   'worklet';
-  const k = Math.max(0, Math.min(1, t / riseSeconds));
+  // Niente costanti del modulo nei valori di default: nel worklet (thread dell'interfaccia) non
+  // esistono e l'app si chiudeva ("Property 'RISE_SECONDS' doesn't exist"). Nel corpo sì.
+  const rise = riseSeconds ?? RISE_SECONDS;
+  const k = Math.max(0, Math.min(1, t / rise));
   return 1 - Math.pow(1 - k, 3);
 }
 

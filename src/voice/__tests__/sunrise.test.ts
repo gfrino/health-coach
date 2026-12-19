@@ -1,3 +1,6 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import { HORIZON, SUN_TOP, hillPath, stars, sunCenterY, sunriseProgress } from '../sunrise';
 
 describe('alba della modalità vocale', () => {
@@ -33,5 +36,17 @@ describe('alba della modalità vocale', () => {
     const list = stars(390, 844);
     expect(list.length).toBeGreaterThan(10);
     expect(list.every((s) => s.x >= 0 && s.x <= 390 && s.y < 844 * HORIZON)).toBe(true);
+  });
+});
+
+describe('worklet', () => {
+  // Una costante del modulo come valore di default di un worklet non esiste sul thread
+  // dell'interfaccia: l'app si chiudeva aprendo la modalità voce (1.61.1).
+  it('nessuna costante del modulo nei valori di default dei worklet', () => {
+    for (const file of ['../sunrise.ts', '../waves.ts']) {
+      const src = readFileSync(join(__dirname, file), 'utf8');
+      expect(src).not.toMatch(/\(([^)]*?)=\s*[A-Z][A-Z0-9_]+\s*[,)]/);
+    }
+    expect(sunriseProgress(20)).toBeGreaterThan(0);
   });
 });
