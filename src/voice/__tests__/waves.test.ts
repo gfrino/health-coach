@@ -1,3 +1,4 @@
+import { audioLevelsFromStats } from '../realtime/openaiRealtime';
 import { baseAmplitude, smoothLevel, syntheticSpeech, wavePath } from '../waves';
 
 const points = (d: string) =>
@@ -43,6 +44,23 @@ describe('onde della modalità vocale', () => {
     expect(Math.max(...values)).toBeLessThanOrEqual(1);
     expect(Math.max(...values)).toBeGreaterThan(0.8);
     expect(Math.min(...values)).toBeLessThan(0.3);
+  });
+});
+
+describe('volumi dalle statistiche WebRTC', () => {
+  it('microfono da media-source, coach da inbound-rtp audio', () => {
+    const lv = audioLevelsFromStats([
+      { type: 'media-source', kind: 'audio', audioLevel: 0.04 },
+      { type: 'inbound-rtp', kind: 'audio', audioLevel: 0.25 },
+      { type: 'inbound-rtp', kind: 'video', audioLevel: 0.9 },
+      { type: 'transport' },
+    ]);
+    expect(lv?.mic).toBeCloseTo(0.32, 2);
+    expect(lv?.coach).toBeCloseTo(0.8, 2);
+  });
+
+  it('senza dati di volume: null', () => {
+    expect(audioLevelsFromStats([{ type: 'transport' }])).toBeNull();
   });
 });
 
