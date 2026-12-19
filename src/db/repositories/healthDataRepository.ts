@@ -1,3 +1,4 @@
+import { workoutHeartRate, type WorkoutHeartRate } from '@/health/hrZones';
 import type {
   MetricType,
   NormalizedMetric,
@@ -46,6 +47,29 @@ export async function upsertMetrics(db: Db, rows: NormalizedMetric[]): Promise<n
     }
   });
   return unique.length;
+}
+
+/**
+ * Frequenza media/massima e minuti nelle zone cardiache di ogni allenamento, dai campioni
+ * di frequenza cardiaca grezzi (ci sono per gli ultimi HEART_RATE_RAW_DAYS giorni; più vecchi
+ * restano solo i riassunti giornalieri e l'allenamento non ha zone).
+ */
+export async function withHeartRate<T extends { startAt: number; endAt: number }>(
+  db: Db,
+  rows: T[],
+  hrMax: number | null,
+): Promise<(T & { heartRate: WorkoutHeartRate | null })[]> {
+  const out: (T & { heartRate: WorkoutHeartRate | null })[] = [];
+  for (const w of rows) {
+    const samples = await db.getAllAsync<{ at: number; bpm: number }>(
+      `SELECT start_at AS at, value AS bpm FROM metrics
+       WHERE type = 'heartRate' AND source <> ? AND start_at >= ? AND start_at <= ?
+       ORDER BY start_at`,
+      [SOURCE_DAILY_SUMMARY, w.startAt, w.endAt],
+    );
+    out.push({ ...w, heartRate: workoutHeartRate(samples, w.startAt, w.endAt, hrMax) });
+  }
+  return out;
 }
 
 export async function upsertWorkouts(db: Db, rows: NormalizedWorkout[]): Promise<number> {
@@ -298,6 +322,7 @@ export async function nightsBetween(db: Db, fromMs: number, toMs: number): Promi
 export interface WorkoutRow {
   activityType: string;
   startAt: number;
+  endAt: number;
   durationMin: number | null;
   energyKcal: number | null;
   distanceKm: number | null;
@@ -312,16 +337,18 @@ export async function workoutsBetween(
   const rows = await db.getAllAsync<{
     activity_type: string;
     start_at: number;
+    end_at: number;
     duration_s: number | null;
     energy_kcal: number | null;
     distance_m: number | null;
   }>(
-    'SELECT activity_type, start_at, duration_s, energy_kcal, distance_m FROM workouts WHERE start_at >= ? AND start_at < ? ORDER BY start_at DESC LIMIT ?',
+    'SELECT activity_type, start_at, end_at, duration_s, energy_kcal, distance_m FROM workouts WHERE start_at >= ? AND start_at < ? ORDER BY start_at DESC LIMIT ?',
     [fromMs, toMs, limit],
   );
   return rows.map((r) => ({
     activityType: r.activity_type,
     startAt: r.start_at,
+    endAt: r.end_at,
     durationMin: r.duration_s != null ? Math.round(r.duration_s / 60) : null,
     energyKcal: r.energy_kcal != null ? Math.round(r.energy_kcal) : null,
     distanceKm: r.distance_m != null ? Math.round(r.distance_m / 10) / 100 : null,

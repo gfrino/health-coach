@@ -1,5 +1,6 @@
-import { healthDataRepository, healthQueries, type Db } from '@/db';
+import { healthDataRepository, healthQueries, profileRepository, type Db } from '@/db';
 import type { NightSummary, WorkoutRow } from '@/db/repositories/healthDataRepository';
+import { ageFromBirthDate, maxHeartRateForAge, type WorkoutHeartRate } from '@/health/hrZones';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
 import { SleepStage } from '@/sources/model';
 import { stageMinutes } from '@/sources/sleep';
@@ -31,7 +32,9 @@ export interface TodayData {
   weight: { value: number; at: number; delta30: number | null } | null;
   oxygenSaturation: { value: number; at: number } | null;
   bloodPressure: { systolic: number; diastolic: number; at: number } | null;
-  workouts: WorkoutRow[];
+  workouts: (WorkoutRow & { heartRate: WorkoutHeartRate | null })[];
+  /** FC massima stimata dall'età (null se manca la data di nascita): base delle zone. */
+  hrMax: number | null;
   series: {
     steps: Series;
     sleep: Series;
@@ -74,7 +77,7 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
     rhr7,
     hrv7,
     nights,
-    workouts,
+    workoutRows,
     rhr,
     hrv,
     weight,
@@ -99,6 +102,12 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
     healthDataRepository.latestMetric(db, 'bloodPressureDiastolic'),
     healthDataRepository.hasAnyHealthData(db),
   ]);
+
+  const profile = await profileRepository.getProfile(db).catch(() => null);
+  const hrMax = maxHeartRateForAge(ageFromBirthDate(profile?.birthDate, now));
+  const workouts = await healthDataRepository
+    .withHeartRate(db, workoutRows, hrMax)
+    .catch(() => workoutRows.map((w) => ({ ...w, heartRate: null })));
 
   const todayValue = (s: { days: { day: string; value: number }[] }) =>
     s.days.find((d) => d.day === today)?.value ?? null;
@@ -146,6 +155,7 @@ export async function loadToday(db: Db, now = new Date()): Promise<TodayData> {
         ? { systolic: sys.value, diastolic: dia.value, at: sys.at }
         : null,
     workouts,
+    hrMax,
     series: {
       steps: toSeries(days, steps7.days),
       activeEnergy: toSeries(days, energy7.days),

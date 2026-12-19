@@ -58,6 +58,11 @@
     "workoutsWeek": "Allenamenti (7 giorni)",
     "workoutsCount": "{{count}} allenamenti",
     "noWorkouts": "Nessun allenamento",
+    "hrZones": {
+      "title": "Zone cardiache",
+      "avgMax": "♥ media {{avg}} · max {{max}} bpm",
+      "zoneMin": "Z{{zone}} {{min}}′"
+    },
     "activity": {
       "running": "Corsa",
       "walking": "Camminata",
