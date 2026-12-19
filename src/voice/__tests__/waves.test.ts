@@ -63,3 +63,12 @@ describe('volumi dalle statistiche WebRTC', () => {
     expect(audioLevelsFromStats([{ type: 'transport' }])).toBeNull();
   });
 });
+
+describe('valori non validi', () => {
+  it('niente NaN nel percorso né nel livello', () => {
+    const d = wavePath(1, 5, 300, NaN, NaN, NaN, Infinity);
+    expect(d).not.toContain('NaN');
+    expect(d).not.toContain('Infinity');
+    expect(smoothLevel(NaN, NaN, NaN)).toBe(0);
+  });
+});

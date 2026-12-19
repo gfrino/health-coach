@@ -12,7 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { useKeepAwake } from '@/lib/keepAwake';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
-import { NatureWaves, WAVES_BACKGROUND } from '@/voice/NatureWaves';
+import { NatureWaves, WAVES_BACKGROUND, WavesBoundary } from '@/voice/NatureWaves';
 import { useVoiceConversation } from '@/voice/useVoiceConversation';
 import type { WaveMode } from '@/voice/waves';
 
@@ -84,7 +84,9 @@ export default function VoiceScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: WAVES_BACKGROUND }}>
       <StatusBar style="light" />
-      <NatureWaves mode={waveMode} level={level} dimmed={v.muted || !!v.error} />
+      <WavesBoundary>
+        <NatureWaves mode={waveMode} level={level} dimmed={v.muted || !!v.error} />
+      </WavesBoundary>
       <SafeAreaView
         style={{ flex: 1, padding: spacing.lg }}
         // Anche i lati: sullo schermo esterno di iPhone Duo la barra di stato è verticale.

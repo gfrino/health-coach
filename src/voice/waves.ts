@@ -50,7 +50,9 @@ export function waveSpeed(mode: WaveMode): number {
  */
 export function smoothLevel(current: number, target: number, dt: number): number {
   'worklet';
-  const t = Math.max(0, Math.min(1, target));
+  if (!Number.isFinite(current)) current = 0;
+  if (!Number.isFinite(dt)) dt = 0;
+  const t = Number.isFinite(target) ? Math.max(0, Math.min(1, target)) : 0;
   const rate = t > current ? 18 : 4;
   const k = 1 - Math.exp(-rate * Math.max(0, dt));
   return current + (t - current) * k;
@@ -95,6 +97,14 @@ export function wavePath(
   center = 0.5,
 ): string {
   'worklet';
+  // Un NaN nel percorso fa chiudere l'app (il disegno nativo non lo accetta): valori sicuri.
+  const ok = (v: number, fallback = 0) => (Number.isFinite(v) ? v : fallback);
+  width = Math.max(0, ok(width));
+  height = Math.max(0, ok(height));
+  phase = ok(phase);
+  amp = Math.max(0, Math.min(1, ok(amp)));
+  level = Math.max(0, Math.min(1, ok(level)));
+  center = ok(center, 0.5);
   const cy = height * center;
   // Righe raccolte in un fascio che si apre quando la voce è forte.
   const spread = height * (0.035 + 0.05 * level);
