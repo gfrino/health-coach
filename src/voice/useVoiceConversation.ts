@@ -258,9 +258,12 @@ export function useVoiceConversation(
   const readVolume = voice.readVolume;
   const readLevel = useCallback(async (): Promise<number | null> => {
     const st = stateRef.current;
-    // Conversazione realtime: niente statistiche WebRTC (getStats() chiamato 12 volte al secondo
-    // faceva chiudere l'app su iPhone): le onde simulano il parlato.
-    if (engine === 'realtime') return null;
+    if (engine === 'realtime') {
+      const lv = await session.current?.levels();
+      if (!lv) return null;
+      if (st === 'speaking') return lv.coach;
+      return mutedRef.current ? 0 : lv.mic;
+    }
     if (st === 'listening') return readVolume();
     return null;
   }, [engine, readVolume]);
