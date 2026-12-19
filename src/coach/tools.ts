@@ -17,7 +17,7 @@ import { PROGRAM_CATEGORIES } from '@/db/repositories/programRepository';
 import { RECIPE_MEALS } from '@/db/repositories/recipeRepository';
 import { ageFromBirthDate, maxHeartRateForAge, zoneBounds } from '@/health/hrZones';
 import { parseProgramItems } from '@/programs/parse';
-import { parseDays } from '@/programs/schedule';
+import { parseDays, parsePerWeek } from '@/programs/schedule';
 import type { MessageAttachment } from '@/db/repositories/conversationRepository';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
 import { METRIC_UNITS, SleepStage } from '@/sources/model';
@@ -51,6 +51,13 @@ const PROGRAM_ITEM = {
       items: { type: 'string', enum: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] },
       description:
         'For a habit done only on some weekdays (e.g. ["mon","wed","fri"]). Omit for every day. Use ONE action with days, never one action per weekday.',
+    },
+    per_week: {
+      type: 'integer',
+      minimum: 0,
+      maximum: 6,
+      description:
+        'For a habit done N times a week on any days the user chooses (e.g. "tennis 3 times a week" → 3). Omit days. Use 0 to turn it back into an every-day habit.',
     },
     auto: {
       type: 'boolean',
@@ -566,6 +573,7 @@ export async function executeTool(db: Db, call: ToolCall): Promise<ToolOutcome> 
               frequency:
                 u.frequency === 'once' || u.frequency === 'daily' ? u.frequency : undefined,
               days: Array.isArray(u.days) ? parseDays(u.days) : undefined,
+              perWeek: u.per_week === undefined ? undefined : (parsePerWeek(u.per_week) ?? null),
               auto: u.auto === false ? 'off' : u.auto === true ? null : undefined,
             });
           }

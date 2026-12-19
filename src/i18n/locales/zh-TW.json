@@ -1215,7 +1215,11 @@
     "backToLast": "回到最後一天",
     "overrun": "這個計畫原定 {{total}} 天，已於 {{date}} 結束。你還在繼續執行嗎？",
     "overrunContinue": "繼續執行，不設結束日期",
-    "overrunComplete": "標示為已完成"
+    "overrunComplete": "標示為已完成",
+    "perWeek_other": "每週 {{count}} 次",
+    "weekProgress": "本週 {{done}}/{{total}}",
+    "perWeek_one": "每週 {{count}} 次",
+    "perWeekLabel": "每週次數（不固定日期，可選）"
   },
   "memory": {
     "title": "教練記得的事",

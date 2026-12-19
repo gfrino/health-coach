@@ -1215,7 +1215,11 @@
     "backToLast": "Back to the last day",
     "overrun": "This program was planned for {{total}} days, which ended on {{date}}. Are you still following it?",
     "overrunContinue": "Keep going, no end date",
-    "overrunComplete": "Mark as completed"
+    "overrunComplete": "Mark as completed",
+    "perWeek_one": "{{count}} time a week",
+    "perWeek_other": "{{count}} times a week",
+    "weekProgress": "{{done}}/{{total}} this week",
+    "perWeekLabel": "Times a week (any days, optional)"
   },
   "memory": {
     "title": "What your coach remembers",

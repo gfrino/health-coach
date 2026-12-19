@@ -4,7 +4,14 @@ import * as programRepository from '@/db/repositories/programRepository';
 import { createTestDb } from '@/test/nodeSqliteDb';
 
 import { autoCheckPrograms } from '../autoCheck';
-import { inferAutoRule, inferDays, parseDays, ruleSatisfied, weekdayOf } from '../schedule';
+import {
+  inferAutoRule,
+  inferDays,
+  inferPerWeek,
+  parseDays,
+  ruleSatisfied,
+  weekdayOf,
+} from '../schedule';
 import { adherence, loadProgramContext } from '../summary';
 import { programsSection } from '@/coach/context';
 
@@ -129,5 +136,71 @@ describe('giorni e spunta automatica', () => {
     } as unknown as programRepository.Program;
     // Dal 2 al 8 novembre: lunedì 2 e mercoledì 4 previsti, fatto solo lunedì.
     expect(adherence(p, [{ itemId: 'a', day: '2026-11-02' }], '2026-11-09')).toBe(50);
+  });
+
+  it('N volte a settimana e sport (tennis) dal titolo', () => {
+    expect(inferPerWeek('Tennis 3 volte a settimana')).toBe(3);
+    expect(inferPerWeek('Tennis 3x a settimana')).toBe(3);
+    expect(inferPerWeek('Run 2 times a week')).toBe(2);
+    expect(inferPerWeek('Krafttraining 2 mal pro Woche')).toBe(2);
+    expect(inferPerWeek('Natation 2 fois par semaine')).toBe(2);
+    expect(inferPerWeek('Camminata 30 minuti')).toBeNull();
+    expect(inferAutoRule('Partita di tennis')).toMatchObject({
+      kind: 'workout',
+      activities: ['tennis'],
+    });
+    expect(inferAutoRule('Padel 60 min')?.kind).toBe('workout');
+  });
+
+  it('programma "Tennis 3 volte a settimana": spunte dai workout, conta sulla settimana', async () => {
+    const db = createTestDb();
+    await migrate(db);
+    const id = await programRepository.createProgram(db, {
+      title: 'Tennis 3 volte a settimana',
+      startDay: '2026-12-07',
+      items: [
+        { title: 'Sessione di gioco' },
+        { title: 'Stretching dopo la partita', frequency: 'once' },
+      ],
+    });
+    const item = (await programRepository.getProgram(db, id))!.items[0]!;
+    // Titolo dell'azione generico: tipo e frequenza dal titolo del programma.
+    expect(item.perWeek).toBe(3);
+    expect(item.days).toBeNull();
+    expect(item.auto).toMatchObject({ kind: 'workout', activities: ['tennis'] });
+
+    const tennis = (day: string, n: number) => {
+      const at = new Date(`${day}T17:00:00`).getTime();
+      return {
+        activityType: 'tennis',
+        startAt: at,
+        endAt: at + 60 * 60_000,
+        durationS: 3600,
+        energyKcal: 500,
+        distanceM: null,
+        source: 'apple_health',
+        sourceId: `t${n}`,
+        metadata: undefined,
+      };
+    };
+    await healthDataRepository.upsertWorkouts(db, [
+      tennis('2026-12-15', 1),
+      tennis('2026-12-17', 2),
+      tennis('2026-12-19', 3),
+    ]);
+    const now = new Date('2026-12-19T20:00:00');
+    expect(await autoCheckPrograms(db, now)).toBe(3);
+
+    const ctx = await loadProgramContext(db, now);
+    const text = programsSection(ctx)!;
+    expect(text).toContain(
+      'Sessione di gioco (3 times a week, any days; 3/3 this week (Mon–Sun), done today (from a workout)',
+    );
+    // Costanza sugli ultimi 7 giorni completi (oggi escluso): 2 sessioni su 3 attese.
+    expect(ctx[0]!.adherence7).toBe(67);
+
+    // L'utente può cambiarla: torna un'azione quotidiana normale.
+    await programRepository.updateItem(db, item.id, { perWeek: null });
+    expect((await programRepository.getProgram(db, id))!.items[0]!.perWeek).toBeNull();
   });
 });

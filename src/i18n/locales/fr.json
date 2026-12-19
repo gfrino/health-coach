@@ -1215,7 +1215,11 @@
     "backToLast": "Revenir au dernier jour",
     "overrun": "Ce programme était prévu pour {{total}} jours, terminés le {{date}}. Tu le suis encore ?",
     "overrunContinue": "Continuer sans date de fin",
-    "overrunComplete": "Marquer comme terminé"
+    "overrunComplete": "Marquer comme terminé",
+    "perWeek_one": "{{count}} fois par semaine",
+    "perWeek_other": "{{count}} fois par semaine",
+    "weekProgress": "{{done}}/{{total}} cette semaine",
+    "perWeekLabel": "Fois par semaine (jours libres, facultatif)"
   },
   "memory": {
     "title": "Ce dont ton coach se souvient",

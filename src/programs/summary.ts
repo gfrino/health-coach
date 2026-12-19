@@ -5,6 +5,7 @@ import type { ProgramContext } from '@/coach/context';
 
 import { autoCheckPrograms } from './autoCheck';
 import { describeRule, WEEKDAY_KEYS, type Weekday } from './schedule';
+import { weekStart } from './week';
 
 const DAY = 86_400_000;
 
@@ -33,6 +34,14 @@ export function adherence(
   let done = 0;
   const set = new Set(checks.map((c) => `${c.itemId}|${c.day}`));
   for (const i of daily) {
+    if (i.perWeek) {
+      // N volte a settimana in giorni liberi: si conta sull'obiettivo, non sui singoli giorni.
+      const target = (i.perWeek * days.length) / 7;
+      const n = days.filter((d) => set.has(`${i.id}|${d}`)).length;
+      expected += target;
+      done += Math.min(n, target);
+      continue;
+    }
     for (const d of days) {
       if (!programRepository.itemScheduled(i, d)) continue;
       expected++;
@@ -56,6 +65,7 @@ export async function loadProgramContext(db: Db, now: Date): Promise<ProgramCont
       const todayChecks = await programRepository.dayChecks(db, p.items, today);
       const checks = await programRepository.checksBetween(db, p.items, from, today);
       const window = lastDays(p, today);
+      const monday = weekStart(today);
       return {
         id: p.id,
         title: p.title,
@@ -86,6 +96,10 @@ export async function loadProgramContext(db: Db, now: Date): Promise<ProgramCont
                 ? { done: doneDays.length, scheduled: scheduled.length }
                 : null,
             lastDone: last,
+            perWeek: i.perWeek,
+            week: i.perWeek
+              ? { done: new Set(mine.filter((c) => c.day >= monday).map((c) => c.day)).size }
+              : null,
           };
         }),
       };

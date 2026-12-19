@@ -41,6 +41,8 @@ interface DraftItem {
   frequency: ItemFrequency;
   /** Giorni scelti; vuoto = tutti i giorni. */
   days: Weekday[];
+  /** Volte a settimana in giorni liberi; 0 = no. */
+  perWeek: number;
 }
 
 interface Draft {
@@ -58,6 +60,7 @@ const toDraft = (p: Program): Draft => ({
     details: i.details ?? '',
     frequency: i.frequency,
     days: i.days ?? [],
+    perWeek: i.perWeek ?? 0,
   })),
 });
 
@@ -76,7 +79,11 @@ async function saveDraft(p: Program, d: Draft) {
       title: it.title,
       details: it.details,
       frequency: it.frequency,
-      days: it.frequency === 'daily' && it.days.length && it.days.length < 7 ? it.days : null,
+      days:
+        it.frequency === 'daily' && !it.perWeek && it.days.length && it.days.length < 7
+          ? it.days
+          : null,
+      perWeek: it.frequency === 'daily' && it.perWeek ? it.perWeek : null,
     };
     if (it.id) await programRepository.updateItem(db, it.id, input);
     else await programRepository.addItem(db, p.id, input);
@@ -263,6 +270,16 @@ export default function ProgramScreen() {
                 />
                 {it.frequency === 'daily' ? (
                   <ChipGroup
+                    label={t('programs.perWeekLabel')}
+                    value={it.perWeek ? [String(it.perWeek)] : []}
+                    onChange={(v) =>
+                      setItem(index, { perWeek: Number(v) === it.perWeek ? 0 : Number(v) })
+                    }
+                    options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: `${n}×` }))}
+                  />
+                ) : null}
+                {it.frequency === 'daily' && !it.perWeek ? (
+                  <ChipGroup
                     label={t('programs.daysLabel')}
                     value={it.days.map(String)}
                     onChange={(v) => {
@@ -290,7 +307,7 @@ export default function ProgramScreen() {
                   ...draft,
                   items: [
                     ...draft.items,
-                    { id: null, title: '', details: '', frequency: 'daily', days: [] },
+                    { id: null, title: '', details: '', frequency: 'daily', days: [], perWeek: 0 },
                   ],
                 });
               }}

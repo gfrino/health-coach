@@ -52,6 +52,7 @@ export function ProgramTodayList({
       done={view.done.has(item.id)}
       auto={view.auto.has(item.id)}
       scheduled={scheduled}
+      weekDone={view.weekDone.get(item.id) ?? 0}
       onToggle={(d) => onToggle(item, d)}
     />
   );
