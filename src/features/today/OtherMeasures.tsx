@@ -79,10 +79,18 @@ export function OtherMeasures() {
 
   if (!data || (!data.extras.length && !data.glucose && !data.cycle)) return null;
 
+  /** Totali: media dei 7 giorni completi; senza giorni completi, il valore più recente con la sua data. */
+  const shownValue = (m: ExtraMeasure) => (m.daily && m.avg7 != null ? m.avg7 : m.latest);
+  const noteOf = (m: ExtraMeasure) =>
+    m.daily && m.avg7 != null
+      ? t('today.other.perDay7')
+      : m.latestPartial
+        ? t('today.provenance.partial')
+        : date(m.latestDay);
   const date = (day: string) =>
     new Date(`${day}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
   const value = (m: ExtraMeasure): string => {
-    const v = m.daily ? (m.avg7 ?? m.latest) : m.latest;
+    const v = shownValue(m);
     switch (m.type) {
       case 'leanMass':
         return formatWeight(v, units, locale);
@@ -110,7 +118,7 @@ export function OtherMeasures() {
 
   // Resto di Apple Salute: unità convertite per la lettura (m/s → km/h, m → km, °C/°F…).
   const otherValue = (m: ExtraMeasure): string => {
-    const v = m.daily ? (m.avg7 ?? m.latest) : m.latest;
+    const v = shownValue(m);
     const u = m.unit;
     if (m.type.startsWith('symptom'))
       return t(
@@ -130,7 +138,7 @@ export function OtherMeasures() {
     .map((m) => ({
       label: t(`today.other.health.${m.type}` as 'today.other.health.exerciseTime'),
       value: otherValue(m),
-      note: m.daily ? t('today.other.perDay7') : date(m.latestDay),
+      note: noteOf(m),
     }));
 
   const rows: { label: string; value: string; note: string }[] = [
@@ -148,7 +156,7 @@ export function OtherMeasures() {
       .map((m) => ({
         label: t(`today.other.${m.type as (typeof EXTRA_MEASURES)[number]}`),
         value: value(m),
-        note: m.daily ? t('today.other.perDay7') : date(m.latestDay),
+        note: noteOf(m),
       })),
     ...(data.cycle
       ? [

@@ -1,6 +1,7 @@
 import { healthQueries, profileRepository, type Db } from '@/db';
 import { weightGoalProgress, type WeightGoalProgress } from '@/goals/progress';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
+import { windowAverage, windowStartMs } from '@/health/dailyStats';
 
 /**
  * Obiettivo calorico giornaliero stimato dall'app (mai inventato dal modello):
@@ -145,14 +146,11 @@ export async function loadFoodTargets(db: Db, now = new Date()): Promise<FoodTar
   const to = now.getTime() + 1;
   const [weight, active] = await Promise.all([
     healthQueries.dailyMetric(db, 'weight', to - 180 * DAY_MS, to),
-    healthQueries.dailyMetric(db, 'activeEnergy', to - 8 * DAY_MS, to),
+    healthQueries.dailyMetric(db, 'activeEnergy', windowStartMs(now, 7), to),
   ]);
-  // Oggi è parziale: si usano i 7 giorni completi precedenti.
+  // Stessa media della schermata Oggi: 7 giorni completi prima di oggi, solo quelli con dati.
   const today = localIsoDate(now);
-  const fullDays = active.days.filter((d) => d.day < today).slice(-7);
-  const activeKcal = fullDays.length
-    ? fullDays.reduce((a, d) => a + d.value, 0) / fullDays.length
-    : null;
+  const activeKcal = windowAverage('activeEnergy', active.days, today, 7).avg;
   const input = {
     sex: profile.sex,
     age: ageOn(profile.birthDate, now),

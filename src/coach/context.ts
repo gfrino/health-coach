@@ -46,9 +46,20 @@ export interface ProfileContext {
 export interface MetricSummary {
   label: string;
   unit: string;
+  /** Media dei 7/30 giorni completi prima di oggi, solo sui giorni con dati (dailyStats). */
   avg7?: number | null;
   avg30?: number | null;
+  /** Giorni con dati nelle due finestre. */
+  days7?: number;
+  days30?: number;
+  /** Ultimo giorno completo con dati (per i totali giornalieri: mai oggi, che è parziale). */
   last?: number | null;
+  lastDay?: string | null;
+  /** Totale di oggi ancora in corso (passi, calorie…), con l'ora dell'ultimo dato. */
+  today?: number | null;
+  todayAsOf?: number | null;
+  /** Da dove viene il numero (es. "Apple Watch", "Apple Health"). */
+  source?: string | null;
   trend?: 'up' | 'down' | 'stable' | null;
 }
 
@@ -151,6 +162,11 @@ export function ageFromBirthDate(birthDate: string, now: Date): number | null {
 }
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+/** Ora locale HH:MM di un istante (per "dati fino alle 16:40"). */
+const clock = (ms: number) => {
+  const d = new Date(ms);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
 
 function profileSection(p: ProfileContext | undefined, now: Date): string | null {
   if (!p) return null;
@@ -199,14 +215,26 @@ function metricsSection(
   const lines: string[] = [];
   for (const m of metrics ?? []) {
     const parts: string[] = [];
-    if (m.avg7 != null) parts.push(`7-day avg ${fmt(m.avg7)}`);
-    if (m.avg30 != null) parts.push(`30-day avg ${fmt(m.avg30)}`);
-    if (m.last != null) parts.push(`latest ${fmt(m.last)}`);
+    const avgPart = (n: number, v: number | null | undefined, days: number | undefined) =>
+      v != null
+        ? `${n}-day avg ${fmt(v)}${days != null && days < n ? ` (only ${days} of ${n} days have data)` : ''}`
+        : `${n}-day avg: no data`;
+    parts.push(avgPart(7, m.avg7, m.days7));
+    parts.push(avgPart(30, m.avg30, m.days30));
+    if (m.last != null)
+      parts.push(`latest complete ${fmt(m.last)}${m.lastDay ? ` (${m.lastDay})` : ''}`);
+    if (m.today != null)
+      parts.push(
+        `today so far ${fmt(m.today)} (PARTIAL: the day is not over${m.todayAsOf ? `, data up to ${clock(m.todayAsOf)}` : ''})`,
+      );
     if (m.trend) parts.push(`trend ${m.trend}`);
-    if (parts.length) lines.push(`- ${m.label} (${m.unit}): ${parts.join(', ')}`);
+    if (m.source) parts.push(`source ${m.source}`);
+    lines.push(`- ${m.label} (${m.unit}): ${parts.join(', ')}`);
   }
   for (const a of anomalies ?? []) lines.push(`- Notable: ${a}`);
-  return lines.length ? `HEALTH DATA SNAPSHOT\n${lines.join('\n')}` : null;
+  return lines.length
+    ? `HEALTH DATA SNAPSHOT (averages are over complete days before today, counting only days with data; "no data" means nothing was recorded, never zero)\n${lines.join('\n')}`
+    : null;
 }
 
 function insightsSection(
@@ -358,7 +386,9 @@ export function foodSection(
   if (!food) return null;
   const t = food.todayTotals;
   const head = [
-    `Today so far: ${t.calories} kcal (protein ${t.protein} g, carbs ${t.carbs} g, fat ${t.fat} g${t.saturatedFat ? ` of which saturated ${t.saturatedFat} g` : ''}${t.fiber ? `, fiber ${t.fiber} g` : ''}${t.sugar ? `, sugar ${t.sugar} g` : ''}${t.sodium ? `, sodium ${t.sodium} mg` : ''}; estimates) in ${food.today.length} foods`,
+    !food.today.length
+      ? 'Today: nothing logged yet (no data: it does not mean they ate nothing)'
+      : `Today so far: ${t.calories} kcal (protein ${t.protein} g, carbs ${t.carbs} g, fat ${t.fat} g${t.saturatedFat ? ` of which saturated ${t.saturatedFat} g` : ''}${t.fiber ? `, fiber ${t.fiber} g` : ''}${t.sugar ? `, sugar ${t.sugar} g` : ''}${t.sodium ? `, sodium ${t.sodium} mg` : ''}; estimates, the day is not over) in ${food.today.length} foods`,
     food.target
       ? `daily target ${food.target.kcal} kcal (${food.target.custom ? 'set by the user' : `estimated by the app from profile and activity${food.target.paceKgWeek ? `, for about ${food.target.paceKgWeek} kg/week toward their weight goal` : ''}`})`
       : null,
@@ -375,7 +405,7 @@ export function foodSection(
     ? `Values the user tracks today (estimates; keep them in mind for their goals and conditions): ${food.trackers
         .map(
           (tr) =>
-            `${tr.name} ${t.extras?.[tr.id] ?? 0} ${tr.unit}${compact ? '' : ` [id ${tr.id}]`}`,
+            `${tr.name} ${t.extras?.[tr.id] != null ? `${t.extras[tr.id]} ${tr.unit}` : 'not logged yet'}${compact ? '' : ` [id ${tr.id}]`}`,
         )
         .join(', ')}.`
     : null;

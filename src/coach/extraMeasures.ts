@@ -1,4 +1,5 @@
 import { healthQueries, type Db } from '@/db';
+import { isPartialToday, windowAverage, windowStartMs } from '@/health/dailyStats';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
 import { EXTRA_METRIC_UNITS, type ExtraMetricType } from '@/sources/hkExtra';
 import { CUMULATIVE_METRICS, METRIC_UNITS } from '@/sources/model';
@@ -21,8 +22,9 @@ const r1 = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10);
 
 export async function loadExtraMeasures(db: Db, now: Date): Promise<ExtraMeasure[]> {
   const to = now.getTime() + 1;
-  const from30 = to - 30 * DAY_MS;
-  const cut7 = localIsoDate(new Date(to - 7 * DAY_MS));
+  // Stesse finestre della schermata Oggi: 30 giorni completi prima di oggi + oggi.
+  const from30 = windowStartMs(now, 30);
+  const today = localIsoDate(now);
   const out: ExtraMeasure[] = [];
   for (const type of EXTRA_MEASURES) {
     const { unit, days } = await healthQueries.dailyMetric(db, type, from30, to);
@@ -34,11 +36,12 @@ export async function loadExtraMeasures(db: Db, now: Date): Promise<ExtraMeasure
       daily: CUMULATIVE_METRICS.has(type),
       latest: last.value,
       latestDay: last.day,
-      avg7: r1(avg(days.filter((d) => d.day > cut7).map((d) => d.value))),
-      avg30: r1(avg(days.map((d) => d.value))),
+      latestPartial: isPartialToday(type, last.day, today),
+      avg7: r1(windowAverage(type, days, today, 7).avg),
+      avg30: r1(windowAverage(type, days, today, 30).avg),
     });
   }
-  return [...out, ...(await loadOtherHealthMeasures(db, from30, to, cut7))];
+  return [...out, ...(await loadOtherHealthMeasures(db, from30, to, today))];
 }
 
 const OTHER_TYPES = Object.keys(EXTRA_METRIC_UNITS) as ExtraMetricType[];
@@ -51,7 +54,7 @@ async function loadOtherHealthMeasures(
   db: Db,
   from: number,
   to: number,
-  cut7: string,
+  today: string,
 ): Promise<ExtraMeasure[]> {
   const rows = await db.getAllAsync<{
     type: ExtraMetricType;
@@ -83,8 +86,9 @@ async function loadOtherHealthMeasures(
       daily: CUMULATIVE_METRICS.has(type),
       latest: r1(last.value)!,
       latestDay: last.day,
-      avg7: r1(avg(days.filter((d) => d.day > cut7).map((d) => d.value))),
-      avg30: r1(avg(days.map((d) => d.value))),
+      latestPartial: isPartialToday(type, last.day, today),
+      avg7: r1(windowAverage(type, days, today, 7).avg),
+      avg30: r1(windowAverage(type, days, today, 30).avg),
     });
   }
   return out;

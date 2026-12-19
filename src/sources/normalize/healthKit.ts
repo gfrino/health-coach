@@ -1,3 +1,4 @@
+import { hkOriginMetadata } from '@/health/provenance';
 import { localIsoDate } from '@/lib/dates';
 
 import {
@@ -93,7 +94,11 @@ export interface HKSampleLike {
   uuid: string;
   startDate: Date;
   endDate: Date;
-  sourceRevision?: { source?: { name?: string; bundleIdentifier?: string } };
+  sourceRevision?: {
+    source?: { name?: string; bundleIdentifier?: string };
+    /** Es. "Watch7,1", "iPhone17,2": dice se il dato è dell'Apple Watch o dell'iPhone. */
+    productType?: string;
+  };
   metadata?: Record<string, unknown>;
 }
 
@@ -132,10 +137,8 @@ export const FOOD_WRITE_TYPES = [
   'HKQuantityTypeIdentifierHeight',
 ] as const;
 
-const origin = (s: HKSampleLike) => {
-  const src = s.sourceRevision?.source;
-  return src ? { origin: src.bundleIdentifier ?? src.name } : undefined;
-};
+/** App, nome del dispositivo e tipo di prodotto del campione (per mostrare da dove viene). */
+const origin = (s: HKSampleLike) => hkOriginMetadata(s);
 
 export function normalizeQuantitySample(
   identifier: string,
@@ -160,6 +163,8 @@ export function normalizeQuantitySample(
 export function normalizeDailyStatistic(
   identifier: string,
   stat: { startDate?: Date; endDate?: Date; sumQuantity?: { quantity: number } },
+  /** Solo per oggi: dispositivi che hanno contribuito e ora dell'ultimo campione. */
+  detail?: { devices: string[]; lastAt: number | null } | null,
 ): NormalizedMetric | null {
   const m = HK_QUANTITY[identifier];
   if (!m || !stat.startDate || !stat.endDate || !stat.sumQuantity) return null;
@@ -175,7 +180,13 @@ export function normalizeDailyStatistic(
     source: SOURCE_APPLE_HEALTH,
     // Una riga per tipo e giorno: la risincronizzazione la sovrascrive.
     sourceId: `daily:${identifier}:${day}`,
-    metadata: { aggregate: 'day' },
+    metadata: detail
+      ? {
+          aggregate: 'day',
+          ...(detail.devices.length ? { devices: detail.devices } : {}),
+          ...(detail.lastAt ? { lastAt: detail.lastAt } : {}),
+        }
+      : { aggregate: 'day' },
   };
 }
 

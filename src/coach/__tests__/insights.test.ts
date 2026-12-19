@@ -53,8 +53,8 @@ describe('buildInsights', () => {
   it('segnala HRV in calo e frequenza a riposo in salita', () => {
     const r = buildInsights({
       today,
-      hrv: series((n) => (n < 7 ? 40 : 60)),
-      restingHeartRate: series((n) => (n < 7 ? 64 : 58)),
+      hrv: series((n) => (n <= 7 ? 40 : 60)),
+      restingHeartRate: series((n) => (n <= 7 ? 64 : 58)),
     });
     expect(r.lines.join(' ')).toMatch(/Resting heart rate: 64 bpm.*above/);
     expect(r.lines.join(' ')).toMatch(/HRV: 40 ms.*below/);

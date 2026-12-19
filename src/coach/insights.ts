@@ -1,3 +1,4 @@
+import { valueOn, windowAverage, windowRange } from '@/health/dailyStats';
 import { SleepStage, type StageInterval } from '@/sources/model';
 import { stageMinutes } from '@/sources/sleep';
 
@@ -40,7 +41,6 @@ export interface Insights {
   recent: string[];
 }
 
-const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const int = (n: number) => Math.round(n).toLocaleString('en-US');
 const pct = (a: number, b: number) => Math.round(((a - b) / Math.abs(b)) * 100);
 
@@ -58,20 +58,19 @@ function daysBefore(today: string, n: number): string {
   return `${y}-${mo}-${da}`;
 }
 
-function last7Days(points: DailyPoint[], today: string) {
-  const from = daysBefore(today, 7);
-  return points.filter((p) => p.day > from && p.day <= today).map((p) => p.value);
-}
-
-/** Giorni completi (oggi escluso: i totali di oggi sono parziali). */
-function windows(points: DailyPoint[], today: string) {
-  const past = points.filter((p) => p.day < today);
-  const from7 = daysBefore(today, 7);
+/**
+ * Medie a 7 e 30 giorni con le regole comuni (src/health/dailyStats.ts): giorni completi prima
+ * di oggi, solo i giorni con dati. Come la schermata Oggi.
+ */
+function windows(type: string, points: DailyPoint[], today: string) {
+  const w7 = windowAverage(type, points, today, 7);
+  const w30 = windowAverage(type, points, today, 30);
   return {
-    last7: past.filter((p) => p.day >= from7).map((p) => p.value),
-    all: past.map((p) => p.value),
-    today: points.find((p) => p.day === today)?.value ?? null,
-    latest: points.at(-1) ?? null,
+    a7: w7.avg,
+    a30: w30.avg,
+    days7: w7.daysWithData,
+    days30: w30.daysWithData,
+    today: valueOn(points, today),
   };
 }
 
@@ -105,11 +104,12 @@ export function buildInsights(input: InsightInput): Insights {
   // Sonno
   const nights = (input.nights ?? []).filter((n) => n.day <= today);
   if (nights.length) {
-    const from7 = daysBefore(today, 7);
-    const week = nights.filter((n) => n.day > from7);
+    const week = nights.filter((n) => n.day >= windowRange('sleep', today, 7).from);
     const last = nights.at(-1)!;
-    const a7 = avg(week.map((n) => n.asleepMin));
-    const a30 = avg(nights.map((n) => n.asleepMin));
+    const points = nights.map((n) => ({ day: n.day, value: n.asleepMin }));
+    const a7 = windowAverage('sleep', points, today, 7).avg;
+    const w30 = windowAverage('sleep', points, today, 30);
+    const a30 = w30.avg;
     // La notte appena finita è quella con risveglio oggi. Se non c'è ancora (il Watch la invia ad
     // Apple Salute dopo il risveglio, a volte più tardi), l'ultima registrata NON è "stanotte".
     const parts = [
@@ -129,7 +129,7 @@ export function buildInsights(input: InsightInput): Insights {
     }
     if (a7 != null && week.length >= 3) {
       let s = `average ${hm(a7)} over the last ${week.length} nights`;
-      if (a30 != null && nights.length > week.length) {
+      if (a30 != null && w30.daysWithData > week.length) {
         const d = Math.round(a7 - a30);
         s +=
           Math.abs(d) < 10
@@ -155,12 +155,11 @@ export function buildInsights(input: InsightInput): Insights {
 
   // Passi
   if (input.steps?.length) {
-    const w = windows(input.steps, today);
-    const a7 = avg(w.last7);
-    const a30 = avg(w.all);
+    const w = windows('steps', input.steps, today);
+    const { a7, a30 } = w;
     if (a7 != null) {
-      let s = `Steps: ${int(a7)}/day on average over the last 7 days`;
-      if (a30 != null && w.all.length > w.last7.length) {
+      let s = `Steps: ${int(a7)}/day on average over the 7 complete days before today${w.days7 < 7 ? ` (${w.days7} days with data)` : ''}`;
+      if (a30 != null && w.days30 > w.days7) {
         const c = change(a7, a30, 'steps', true);
         s += `, ${c.text}`;
         if (c.delta <= -15) {
@@ -171,7 +170,7 @@ export function buildInsights(input: InsightInput): Insights {
           });
         }
       }
-      if (w.today != null) s += `; today so far ${int(w.today)}`;
+      if (w.today != null) s += `; today so far ${int(w.today)} (partial, the day is not over)`;
       lines.push(`${s}.`);
       if (a7 < 6000) {
         focus.push({
@@ -191,26 +190,23 @@ export function buildInsights(input: InsightInput): Insights {
 
   // Calorie attive
   if (input.activeEnergy?.length) {
-    const w = windows(input.activeEnergy, today);
-    const a7 = avg(w.last7);
-    const a30 = avg(w.all);
+    const w = windows('activeEnergy', input.activeEnergy, today);
+    const { a7, a30 } = w;
     if (a7 != null) {
-      let s = `Active energy: ${int(a7)} kcal/day on average over the last 7 days`;
-      if (a30 != null && w.all.length > w.last7.length)
-        s += `, ${change(a7, a30, 'kcal', true).text}`;
+      let s = `Active energy: ${int(a7)} kcal/day on average over the 7 complete days before today${w.days7 < 7 ? ` (${w.days7} days with data)` : ''}`;
+      if (a30 != null && w.days30 > w.days7) s += `, ${change(a7, a30, 'kcal', true).text}`;
+      if (w.today != null) s += `; today so far ${int(w.today)} kcal (partial)`;
       lines.push(`${s}.`);
     }
   }
 
   // Frequenza a riposo (più bassa = meglio)
   if (input.restingHeartRate?.length) {
-    // Valori campionati: anche oggi è un giorno valido (ultimi 7 giorni, oggi compreso).
-    const a7 = avg(last7Days(input.restingHeartRate, today));
-    const a30 = avg(input.restingHeartRate.map((p) => p.value));
+    const { a7, a30 } = windows('restingHeartRate', input.restingHeartRate, today);
     if (a7 != null && a30 != null) {
       const c = change(a7, a30, 'bpm', false);
       lines.push(
-        `Resting heart rate: ${Math.round(a7)} bpm over the last 7 days, ${c.text}${c.delta >= 3 ? ' (a rise can mean fatigue, stress, illness or poor recovery)' : c.delta <= -2 ? ' (a good sign of fitness and recovery)' : ''}.`,
+        `Resting heart rate: ${Math.round(a7)} bpm over the 7 complete days before today, ${c.text}${c.delta >= 3 ? ' (a rise can mean fatigue, stress, illness or poor recovery)' : c.delta <= -2 ? ' (a good sign of fitness and recovery)' : ''}.`,
       );
       if (c.delta >= 3) {
         focus.push({
@@ -224,13 +220,11 @@ export function buildInsights(input: InsightInput): Insights {
 
   // HRV (più alta = meglio)
   if (input.hrv?.length) {
-    // Valori campionati: anche oggi è un giorno valido (ultimi 7 giorni, oggi compreso).
-    const a7 = avg(last7Days(input.hrv, today));
-    const a30 = avg(input.hrv.map((p) => p.value));
+    const { a7, a30 } = windows('hrv', input.hrv, today);
     if (a7 != null && a30 != null) {
       const c = change(a7, a30, 'ms', true);
       lines.push(
-        `HRV: ${Math.round(a7)} ms over the last 7 days, ${c.text}${c.delta <= -10 ? ' (lower HRV usually means more stress or less recovery)' : c.delta >= 10 ? ' (a sign of good recovery)' : ''}.`,
+        `HRV: ${Math.round(a7)} ms over the 7 complete days before today, ${c.text}${c.delta <= -10 ? ' (lower HRV usually means more stress or less recovery)' : c.delta >= 10 ? ' (a sign of good recovery)' : ''}.`,
       );
       if (c.delta <= -10) {
         focus.push({ score: Math.abs(c.delta) / 5, area: 'recovery', reason: `HRV ${c.text}` });

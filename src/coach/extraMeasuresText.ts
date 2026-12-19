@@ -30,6 +30,9 @@ export interface ExtraMeasure {
   daily: boolean;
   latest: number;
   latestDay: string;
+  /** L'ultimo valore è il totale di oggi, ancora in corso. */
+  latestPartial?: boolean;
+  /** Medie dei 7/30 giorni completi prima di oggi, solo sui giorni con dati (dailyStats). */
   avg7: number | null;
   avg30: number | null;
 }
@@ -71,7 +74,10 @@ export function extraMeasuresSection(
   const lines = (extras ?? []).map((m) => {
     const u = m.unit === 'count' ? '' : ` ${m.unit}`;
     if (m.daily) {
-      return `- ${label(m.type)}: ${m.avg7 ?? m.latest}${u}/day (7-day avg), 30-day avg ${m.avg30}${u}/day`;
+      const a7 = m.avg7 != null ? `${m.avg7}${u}/day (7-day avg)` : '7-day avg: no data';
+      const a30 = m.avg30 != null ? `30-day avg ${m.avg30}${u}/day` : '30-day avg: no data';
+      const today = m.latestPartial ? `, today so far ${m.latest}${u} (partial)` : '';
+      return `- ${label(m.type)}: ${a7}, ${a30}${today}`;
     }
     const avg30 = m.avg30 != null && m.avg30 !== m.latest ? `, 30-day avg ${m.avg30}${u}` : '';
     return `- ${label(m.type)}: ${m.latest}${u} (${m.latestDay})${avg30}`;

@@ -360,7 +360,17 @@
     "shareSummaryTitle": "Meine Gesundheitszusammenfassung",
     "shareSummaryHint": "Sende deine wichtigsten Daten (Schlaf, Aktivität, Laborwerte, Tagebuch) an eine andere App, zum Beispiel ChatGPT. Geschieht nur, wenn du tippst.",
     "shareSummaryHeader": "Meine Gesundheitszusammenfassung aus AlbA. Nutze sie als Kontext für meine Fragen. Die Zahlen berechnet die App aus meinen Daten; es sind keine Diagnosen.",
-    "shareSummaryError": "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuche es erneut."
+    "shareSummaryError": "Die Zusammenfassung konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "avgNote": "Durchschnitte: die 7 vollen Tage vor heute, nur Tage mit Daten.",
+    "avg7Nights": "Ø 7 Nächte {{value}}",
+    "provenance": {
+      "partial": "bisher (Tag läuft noch)",
+      "partialAt": "bisher, um {{time}}",
+      "at": "um {{time}}",
+      "onDay": "{{date}}, {{time}}",
+      "manual": "von Hand eingegeben",
+      "demo": "Beispieldaten"
+    }
   },
   "journal": {
     "emptyTitle": "Dein Tagebuch ist leer",

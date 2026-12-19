@@ -360,7 +360,17 @@
     "shareSummaryTitle": "Mon résumé de santé",
     "shareSummaryHint": "Envoie tes données principales (sommeil, activité, analyses, journal) à une autre app, par exemple ChatGPT. Seulement quand tu touches le bouton.",
     "shareSummaryHeader": "Mon résumé de santé depuis AlbA. Utilise-le comme contexte pour mes questions. Les chiffres sont calculés par l'app à partir de mes données ; ce ne sont pas des diagnostics.",
-    "shareSummaryError": "Impossible de préparer le résumé. Réessaie."
+    "shareSummaryError": "Impossible de préparer le résumé. Réessaie.",
+    "avgNote": "Moyennes : les 7 jours complets avant aujourd'hui, seulement les jours avec des données.",
+    "avg7Nights": "moy. 7 nuits {{value}}",
+    "provenance": {
+      "partial": "jusqu'ici (journée en cours)",
+      "partialAt": "jusqu'ici, à {{time}}",
+      "at": "à {{time}}",
+      "onDay": "{{date}}, {{time}}",
+      "manual": "saisi à la main",
+      "demo": "données d'exemple"
+    }
   },
   "journal": {
     "emptyTitle": "Ton journal est vide",
