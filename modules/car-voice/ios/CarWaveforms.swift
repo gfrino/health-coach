@@ -2,8 +2,9 @@ import CoreGraphics
 import Foundation
 import UIKit
 
-/// Onde animate per il template vocale di CarPlay: righe orizzontali verdi che ondeggiano, come
-/// nella modalità vocale del telefono (src/voice/waves.ts), con sfumature da muschio a foglia.
+/// Onde animate per il template vocale di CarPlay: solo righe orizzontali nei colori dell'alba
+/// (crema, oro, pesca, rosa, menta) su fondo trasparente, che restano sul nero di CarPlay. Sono le
+/// stesse righe della modalità vocale del telefono (src/voice/waves.ts), senza il paesaggio.
 ///
 /// CarPlay non permette alle app vocali di disegnare liberamente sullo schermo dell'auto né di
 /// seguire il volume in tempo reale: ogni stato del template ha una sola immagine, che però può
@@ -22,18 +23,16 @@ struct CarWaveforms {
   static let size = CGSize(width: 260, height: 120)
   static let scale: CGFloat = 2
 
-  /// Colori (RGB) ispirati alla natura: muschio, salvia, menta, foglia giovane, acqua di lago.
+  /// Colori (RGB) della luce del mattino: oro, rosa, crema, pesca, menta.
   static let palette: [[CGFloat]] = [
-    [0.18, 0.42, 0.31],
-    [0.31, 0.60, 0.45],
-    [0.49, 0.77, 0.64],
-    [0.66, 0.85, 0.63],
-    [0.78, 0.90, 0.63],
-    [0.37, 0.70, 0.63],
-    [0.56, 0.84, 0.65],
+    [1.00, 0.89, 0.63],
+    [0.94, 0.67, 0.71],
+    [1.00, 0.98, 0.90],
+    [1.00, 0.78, 0.63],
+    [0.78, 0.94, 0.84],
   ]
-  /// Verde menta di AlbA, per le icone della schermata iniziale.
-  static let mintColor = UIColor(red: 0.49, green: 0.77, blue: 0.64, alpha: 1)
+  /// Oro dell'alba, per le icone della schermata iniziale.
+  static let accentColor = UIColor(red: 0.96, green: 0.77, blue: 0.56, alpha: 1)
 
   /// Numero di fotogrammi e durata del ciclo per ogni stato.
   static func timing(_ kind: CarWaveformKind) -> (frames: Int, duration: Double) {
@@ -65,7 +64,7 @@ struct CarWaveforms {
     ctx.scaleBy(x: scale, y: scale)
     let count = palette.count
     // Prima gli aloni (larghi e tenui) delle righe centrali, poi le righe.
-    for i in [2, 3, 4] {
+    for i in [1, 2, 3] {
       drawLine(ctx, kind: kind, t: t, index: i, count: count, width: 9, alpha: 0.13)
     }
     for i in 0..<count {
@@ -127,7 +126,7 @@ struct CarWaveforms {
     let rgb = palette[index % palette.count]
     let dimmed = kind == .idle ? 0.45 : 1.0
     let a = CGFloat(alpha * dimmed)
-    let light: [CGFloat] = index % 2 == 1 ? [0.89, 0.96, 0.85] : [rgb[0], rgb[1], rgb[2]]
+    let light: [CGFloat] = index % 2 == 1 ? [1.0, 0.98, 0.92] : [rgb[0], rgb[1], rgb[2]]
     let colors = [
       CGColor(red: rgb[0], green: rgb[1], blue: rgb[2], alpha: 0),
       CGColor(red: rgb[0], green: rgb[1], blue: rgb[2], alpha: a * 0.5),
@@ -174,7 +173,8 @@ struct CarWaveforms {
 
   // MARK: - Icona "Parla con…"
 
-  /// Cerchio verde bosco con tre righe ondulate chiare: l'icona della riga principale.
+  /// Piccola alba in un cerchio (cielo prugna → pesca, sole sfumato, collina) con tre righe
+  /// ondulate chiare: l'icona della riga principale.
   static func talkIcon() -> UIImage {
     let side: CGFloat = 44
     let format = UIGraphicsImageRendererFormat()
@@ -185,18 +185,37 @@ struct CarWaveforms {
       let rect = CGRect(x: 0, y: 0, width: side, height: side)
       ctx.addEllipse(in: rect)
       ctx.clip()
-      let bg = [
-        CGColor(red: 0.18, green: 0.42, blue: 0.31, alpha: 1),
-        CGColor(red: 0.37, green: 0.70, blue: 0.56, alpha: 1),
+      let space = CGColorSpaceCreateDeviceRGB()
+      let sky = [
+        CGColor(red: 0.29, green: 0.21, blue: 0.34, alpha: 1),
+        CGColor(red: 0.79, green: 0.51, blue: 0.60, alpha: 1),
+        CGColor(red: 0.96, green: 0.77, blue: 0.56, alpha: 1),
       ]
-      if let g = CGGradient(
-        colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: bg as CFArray, locations: [0, 1])
-      {
+      if let g = CGGradient(colorsSpace: space, colors: sky as CFArray, locations: [0, 0.55, 1]) {
         ctx.drawLinearGradient(
-          g, start: CGPoint(x: 0, y: side), end: CGPoint(x: side, y: 0), options: [])
+          g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: side), options: [])
       }
+      let sun = [
+        CGColor(red: 1, green: 0.97, blue: 0.86, alpha: 1),
+        CGColor(red: 1, green: 0.84, blue: 0.59, alpha: 0.9),
+        CGColor(red: 1, green: 0.75, blue: 0.47, alpha: 0),
+      ]
+      if let g = CGGradient(colorsSpace: space, colors: sun as CFArray, locations: [0, 0.6, 1]) {
+        let c = CGPoint(x: side / 2, y: side * 0.62)
+        ctx.drawRadialGradient(g, startCenter: c, startRadius: 0, endCenter: c, endRadius: 14, options: [])
+      }
+      let hill = CGMutablePath()
+      hill.move(to: CGPoint(x: 0, y: side))
+      hill.addLine(to: CGPoint(x: 0, y: side * 0.77))
+      hill.addQuadCurve(to: CGPoint(x: side * 0.6, y: side * 0.77), control: CGPoint(x: side * 0.3, y: side * 0.66))
+      hill.addQuadCurve(to: CGPoint(x: side, y: side * 0.75), control: CGPoint(x: side * 0.82, y: side * 0.84))
+      hill.addLine(to: CGPoint(x: side, y: side))
+      hill.closeSubpath()
+      ctx.addPath(hill)
+      ctx.setFillColor(CGColor(red: 0.48, green: 0.29, blue: 0.33, alpha: 1))
+      ctx.fillPath()
       let lines: [(dy: CGFloat, amp: CGFloat, alpha: CGFloat, width: CGFloat)] = [
-        (-7, 3, 0.7, 1.6), (0, 6, 1, 2.4), (7, 3, 0.7, 1.6),
+        (-5, 2.5, 0.8, 1.3), (0, 4, 1, 1.8), (5, 2.5, 0.8, 1.3),
       ]
       for (i, line) in lines.enumerated() {
         let path = CGMutablePath()
@@ -204,11 +223,11 @@ struct CarWaveforms {
           let u = CGFloat(s) / 24
           let x = 8 + u * (side - 16)
           let env = sin(.pi * u)
-          let y = side / 2 + line.dy + sin(2 * .pi * u * 1.5 + CGFloat(i)) * line.amp * env
+          let y = side * 0.42 + line.dy + sin(2 * .pi * u * 1.5 + CGFloat(i)) * line.amp * env
           if s == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
         }
         ctx.addPath(path)
-        ctx.setStrokeColor(UIColor(red: 0.91, green: 0.97, blue: 0.88, alpha: line.alpha).cgColor)
+        ctx.setStrokeColor(UIColor(red: 1, green: 0.98, blue: 0.91, alpha: line.alpha).cgColor)
         ctx.setLineWidth(line.width)
         ctx.setLineCap(.round)
         ctx.strokePath()

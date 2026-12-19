@@ -1,24 +1,14 @@
 /**
- * Onde della modalità vocale: righe orizzontali verdi che ondeggiano con la voce, come erba al
- * vento o increspature sull'acqua. Solo matematica (worklet), così il disegno gira sul thread
+ * Onde della modalità vocale: righe orizzontali chiare che ondeggiano con la voce davanti
+ * all'alba (vedi sunrise.ts). Solo matematica (worklet), così il disegno gira sul thread
  * dell'interfaccia e si può testare senza telefono.
  */
 
 /** Stato visivo delle onde (lo stato della conversazione, ridotto a ciò che cambia il disegno). */
 export type WaveMode = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking';
 
-/** Colori ispirati alla natura: muschio, salvia, menta, foglia giovane, acqua di lago. */
-export const WAVE_COLORS = [
-  '#2F6B4F',
-  '#4E9A72',
-  '#7CC4A4',
-  '#A9D8A0',
-  '#C8E6A0',
-  '#5FB3A1',
-  '#8FD5A6',
-  '#3F8A6A',
-  '#B5E3C5',
-] as const;
+/** Colori della luce del mattino: crema, oro, menta pallida, albicocca, azzurro. */
+export const WAVE_COLORS = ['#FFFAE6', '#FFECB4', '#E6FFEC', '#FFD6AA', '#DCF0FF'] as const;
 
 export const WAVE_LINES = WAVE_COLORS.length;
 
@@ -91,7 +81,8 @@ export function syntheticSpeech(t: number): number {
  * Percorso SVG di una riga: orizzontale da bordo a bordo, ferma ai lati e mossa al centro.
  * - `index`/`count`: quale riga, per distanziarle e sfasarle;
  * - `phase`: fase accumulata (velocità × tempo); `amp`: ampiezza 0…1 (stato + voce);
- *   `level`: voce 0…1 (allarga il fascio).
+ *   `level`: voce 0…1 (allarga il fascio);
+ * - `center`: altezza del fascio, frazione dell'altezza (0.5 = a metà).
  */
 export function wavePath(
   index: number,
@@ -101,9 +92,10 @@ export function wavePath(
   phase: number,
   amp: number,
   level: number,
+  center = 0.5,
 ): string {
   'worklet';
-  const cy = height / 2;
+  const cy = height * center;
   // Righe raccolte in un fascio che si apre quando la voce è forte.
   const spread = height * (0.035 + 0.05 * level);
   const offset = (index - (count - 1) / 2) * spread * 0.5;

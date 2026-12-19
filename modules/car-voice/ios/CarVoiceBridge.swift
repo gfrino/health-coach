@@ -124,7 +124,7 @@ public final class CarVoiceBridge: NSObject {
   }
 
   /// Schermata iniziale (anche dopo la X): "Parla con…" con l'icona delle onde verdi e, sotto,
-  /// le domande pronte con simboli tinti di verde. Lo sfondo lo decide CarPlay.
+  /// le domande pronte con simboli nell'oro dell'alba. Lo sfondo lo decide CarPlay.
   private func makeRootTemplate() -> CPListTemplate {
     let talk = CPListItem(
       text: texts.talk, detailText: texts.talkDetail.isEmpty ? nil : texts.talkDetail,
@@ -139,7 +139,7 @@ public final class CarVoiceBridge: NSObject {
       let config = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
       let items = texts.topics.prefix(6).map { topic -> CPListItem in
         let symbol = UIImage(systemName: topic.symbol, withConfiguration: config)?
-          .withTintColor(CarWaveforms.mintColor, renderingMode: .alwaysOriginal)
+          .withTintColor(CarWaveforms.accentColor, renderingMode: .alwaysOriginal)
         let item = CPListItem(text: topic.title, detailText: nil, image: symbol)
         item.handler = { [weak self] _, completion in
           self?.onAction?("topic:\(topic.id)")

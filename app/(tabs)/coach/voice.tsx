@@ -17,7 +17,7 @@ import { useVoiceConversation } from '@/voice/useVoiceConversation';
 import type { WaveMode } from '@/voice/waves';
 
 /**
- * Conversazione a voce a schermo intero: righe verdi che ondeggiano con la voce (NatureWaves),
+ * Conversazione a voce a schermo intero: un'alba con righe chiare che ondeggiano con la voce (NatureWaves),
  * testo di ciò che si dice sotto, microfono e chiusura in basso.
  */
 export default function VoiceScreen() {
