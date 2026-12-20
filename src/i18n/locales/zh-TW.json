@@ -491,7 +491,9 @@
       "encrypted": "已加密（SQLCipher {{version}}）",
       "notEncrypted": "未加密",
       "schema": "結構 v{{version}}",
-      "disclaimer": "醫療免責聲明"
+      "disclaimer": "醫療免責聲明",
+      "betaOn": "已在此手機啟用測試版功能。",
+      "betaOff": "已停用測試版功能。"
     },
     "aiTitle": "AI 供應商",
     "aiIntro": "你可以隨時更換，不需額外付費。使用手機內建 AI 時，你的資料絕不會經過我們的伺服器。",

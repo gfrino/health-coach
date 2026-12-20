@@ -491,7 +491,9 @@
       "encrypted": "Verschlüsselt (SQLCipher {{version}})",
       "notEncrypted": "NICHT verschlüsselt",
       "schema": "Schema v{{version}}",
-      "disclaimer": "Medizinischer Hinweis"
+      "disclaimer": "Medizinischer Hinweis",
+      "betaOn": "Beta-Funktionen auf diesem Telefon aktiviert.",
+      "betaOff": "Beta-Funktionen deaktiviert."
     },
     "aiTitle": "KI-Anbieter",
     "aiIntro": "Du kannst jederzeit wechseln, ohne Zusatzkosten. Mit der KI des Telefons gehen deine Daten nie über unsere Server.",

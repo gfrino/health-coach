@@ -491,7 +491,9 @@
       "encrypted": "Encrypted (SQLCipher {{version}})",
       "notEncrypted": "NOT encrypted",
       "schema": "Schema v{{version}}",
-      "disclaimer": "Medical disclaimer"
+      "disclaimer": "Medical disclaimer",
+      "betaOn": "Beta features enabled on this phone.",
+      "betaOff": "Beta features disabled."
     },
     "aiTitle": "AI provider",
     "aiIntro": "You can change it at any time, at no extra cost. With the phone's AI your data never goes through our servers.",

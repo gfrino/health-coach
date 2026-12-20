@@ -1,3 +1,4 @@
+import { betaEnabled } from '@/config/betaFlags';
 import { env } from '@/config/env';
 import { featureFlags } from '@/config/featureFlags';
 
@@ -30,11 +31,11 @@ export const WITHINGS_SCOPES = ['user.info', 'user.metrics', 'user.activity'];
 
 /**
  * Visibile solo se configurata e, finché non è pronta, solo nelle build di sviluppo/anteprima
- * (o con il flag acceso).
+ * (o con il flag acceso, o con le funzioni beta attivate sul telefono).
  */
 export function withingsEnabled(): boolean {
   if (!WITHINGS_CLIENT_ID) return false;
-  return featureFlags.withings || env.variant !== 'production';
+  return featureFlags.withings || env.variant !== 'production' || betaEnabled();
 }
 
 /** Il pulsante "account demo" di Withings (mode=demo) serve solo per i test. */
