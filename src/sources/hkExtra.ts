@@ -192,6 +192,12 @@ export const EXTRA_METRIC_UNITS = {
   speed: 'm/s',
   power: 'W',
   stepsCadence: 'count/min',
+  // Solo Withings (integrazione diretta)
+  fatMass: 'kg',
+  muscleMass: 'kg',
+  pulseWaveVelocity: 'm/s',
+  vascularAge: 'years',
+  sleepScore: 'score',
 } as const;
 
 export type ExtraMetricType = keyof typeof EXTRA_METRIC_UNITS;
@@ -707,6 +713,15 @@ export const HC_ONLY_LABELS: Readonly<Partial<Record<ExtraMetricType, string>>> 
   stepsCadence: 'Steps cadence',
 };
 
+/** Metriche che arrivano solo dall'integrazione diretta con Withings, con il nome per il coach. */
+export const WITHINGS_ONLY_LABELS: Readonly<Partial<Record<ExtraMetricType, string>>> = {
+  fatMass: 'Fat mass',
+  muscleMass: 'Muscle mass',
+  pulseWaveVelocity: 'Pulse wave velocity (arterial stiffness, Withings)',
+  vascularAge: 'Vascular age (Withings estimate)',
+  sleepScore: 'Sleep score (Withings, 0-100)',
+};
+
 /** Metriche che si sommano nel giorno (le altre: media; i sintomi: il valore più alto). */
 export const EXTRA_CUMULATIVE: ReadonlySet<ExtraMetricType> = new Set<ExtraMetricType>([
   'elevationGained',
@@ -722,6 +737,7 @@ export const EXTRA_LABELS: Readonly<Record<string, string>> = Object.fromEntries
   ...HK_EXTRA_CATEGORIES.map((x) => [x.type, x.label] as const),
   ['stateOfMind', 'State of mind (Apple, -1 very unpleasant … +1 very pleasant)'] as const,
   ...Object.entries(HC_ONLY_LABELS),
+  ...Object.entries(WITHINGS_ONLY_LABELS),
 ]);
 
 /** Il tipo esiste nella versione di iOS indicata? */

@@ -7,15 +7,21 @@ import { useTranslation } from 'react-i18next';
 import { AppText, Card, NavRow, Screen } from '@/components';
 import { HealthSourceCard } from '@/components/HealthSourceCard';
 import { IntegrationCard } from '@/components/IntegrationCard';
+import { WithingsCard } from '@/components/WithingsCard';
 import { getDb, integrationInterestRepository } from '@/db';
 import { comingSoonByCategory } from '@/integrations/integrationsCatalog';
+import { withingsEnabled } from '@/integrations/withings/config';
 import { useTheme } from '@/theme';
 
 export default function IntegrationsScreen() {
   const { t } = useTranslation();
   const { spacing } = useTheme();
   const [interests, setInterests] = useState<Set<string>>(new Set());
-  const groups = comingSoonByCategory(Platform.OS === 'ios' ? 'ios' : 'android');
+  const withings = withingsEnabled();
+  // Con Withings attivo la sua scheda "Presto disponibile" lascia il posto a quella vera.
+  const groups = comingSoonByCategory(Platform.OS === 'ios' ? 'ios' : 'android')
+    .map((g) => ({ ...g, items: g.items.filter((i) => !(withings && i.id === 'withings')) }))
+    .filter((g) => g.items.length > 0);
 
   useFocusEffect(
     useCallback(() => {
@@ -58,6 +64,13 @@ export default function IntegrationsScreen() {
       <Screen menu title={t('tabs.integrations')}>
         {section(t('integrations.healthTitle'))}
         <HealthSourceCard showCategories={false} />
+
+        {withings ? (
+          <>
+            {section(t('integrations.connectedServicesTitle'))}
+            <WithingsCard />
+          </>
+        ) : null}
 
         {section(t('integrations.comingSoonTitle'), t('integrations.comingSoonIntro'))}
         {groups.map((g) => (

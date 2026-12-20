@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Stack } from 'expo-router/stack';
-import { Alert, Linking } from 'react-native';
+import { useRef } from 'react';
+import { Alert, Linking, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useBillingStore } from '@/billing/billingStore';
 import { AppText, Card, InfoRow, NavRow, OptionGroup, Screen } from '@/components';
 import { SUPPORTED_LANGUAGES, type AppSettings, type Units } from '@/config/settingsSchema';
+import { betaEnabled, setBetaEnabled } from '@/config/betaFlags';
 import { appVersion, codeVersion } from '@/config/env';
 import { featureFlags } from '@/config/featureFlags';
 import { getDatabaseInfo } from '@/db';
@@ -18,6 +20,19 @@ export default function SettingsScreen() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const dbInfo = getDatabaseInfo();
+  // 7 tocchi sulla versione: attiva/disattiva le funzioni beta su questo telefono.
+  const versionTaps = useRef({ count: 0, last: 0 });
+  const onVersionTap = () => {
+    const now = Date.now();
+    const taps = versionTaps.current;
+    taps.count = now - taps.last < 1500 ? taps.count + 1 : 1;
+    taps.last = now;
+    if (taps.count < 7) return;
+    taps.count = 0;
+    const enabled = !betaEnabled();
+    setBetaEnabled(enabled);
+    Alert.alert(t(enabled ? 'settings.about.betaOn' : 'settings.about.betaOff'));
+  };
   // Sblocca / Ripristina per tutti tranne chi ha già acquistato (prova, scaduta, utenti storici).
   const showUnlock = useBillingStore(
     (s) => featureFlags.billingEnabled && s.status !== 'purchased',
@@ -124,10 +139,12 @@ export default function SettingsScreen() {
 
         <AppText variant="headline">{t('settings.sections.about')}</AppText>
         <Card>
-          <InfoRow
-            label={t('settings.about.version')}
-            value={codeVersion === appVersion ? appVersion : `${appVersion} (${codeVersion})`}
-          />
+          <Pressable onPress={onVersionTap} accessible={false}>
+            <InfoRow
+              label={t('settings.about.version')}
+              value={codeVersion === appVersion ? appVersion : `${appVersion} (${codeVersion})`}
+            />
+          </Pressable>
           <InfoRow
             label={t('settings.about.database')}
             value={

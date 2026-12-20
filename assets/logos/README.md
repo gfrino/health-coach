@@ -10,7 +10,7 @@ salvalo qui come `<id>.png` (quadrato, sfondo incluso, almeno 120×120 px) e reg
 | apple_health | Apple Health | ✅ incluso — Wikimedia Commons "Icon - Apple Health.png" |
 | health_connect | Health Connect | developer.android.com → Health Connect → brand guidelines |
 | openai / chatgpt_account | OpenAI / ChatGPT | openai.com/brand |
-| withings | Withings | Withings press kit |
+| withings | Withings | SVG in `src/integrations/logoAssets.ts` (wordmark da withings.com, 12.2026) |
 | oura | Oura | ouraring.com press / brand |
 | whoop | Whoop | whoop.com press kit |
 | polar | Polar | polar.com media / brand |

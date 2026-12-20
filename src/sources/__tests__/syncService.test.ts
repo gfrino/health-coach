@@ -33,6 +33,7 @@ jest.mock('../platformHealth', () => ({
   readLatestHealthBody: jest.fn(async () => []),
   askHealthBodyRead: jest.fn(async () => undefined),
 }));
+jest.mock('@/integrations/withings/sync', () => ({ syncWithings: jest.fn(async () => null) }));
 jest.mock('@/profile/body', () => ({ syncProfileBody: jest.fn(async () => false) }));
 jest.mock('../demo/demoData', () => ({ generateDemoData: jest.fn(), SOURCE_DEMO: 'demo' }));
 const mockSyncAppleHealth = jest.fn(async () => ({ upserted: 0, deleted: 0, errors: [] }));

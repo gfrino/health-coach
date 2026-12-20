@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "Variazione della temperatura cutanea",
         "speed": "Velocità",
         "power": "Potenza",
-        "stepsCadence": "Cadenza dei passi"
+        "stepsCadence": "Cadenza dei passi",
+        "fatMass": "Massa grassa",
+        "muscleMass": "Massa muscolare",
+        "pulseWaveVelocity": "Velocità dell'onda di polso",
+        "vascularAge": "Età vascolare",
+        "sleepScore": "Punteggio del sonno (Withings)"
       },
       "more": "Altri dati di salute ({{count}})",
       "less": "Mostra meno",
@@ -486,7 +491,9 @@
       "encrypted": "Cifrato (SQLCipher {{version}})",
       "notEncrypted": "NON cifrato",
       "schema": "Schema v{{version}}",
-      "disclaimer": "Avvertenza medica"
+      "disclaimer": "Avvertenza medica",
+      "betaOn": "Funzioni beta attivate su questo telefono.",
+      "betaOff": "Funzioni beta disattivate."
     },
     "aiTitle": "Provider AI",
     "aiIntro": "Puoi cambiare quando vuoi, senza costi aggiuntivi. Con l'AI del telefono i tuoi dati non passano mai dai nostri server.",
@@ -912,6 +919,7 @@
     "healthTitle": "Salute del telefono",
     "comingSoonTitle": "Presto disponibili",
     "comingSoonIntro": "Collegamenti diretti con servizi e dispositivi. Tocca \"Avvisami\" per sapere quando arrivano.",
+    "connectedServicesTitle": "Servizi collegati",
     "categories": {
       "scales": "Bilance e pressione",
       "wearables": "Anelli e bracciali",
@@ -1000,7 +1008,32 @@
         "data": "Usa il tuo abbonamento ChatGPT (anche Team/Business) al posto di una chiave API. In attesa dell'approvazione di OpenAI."
       }
     },
-    "lastSync": "Ultima sincronizzazione: {{when}}"
+    "lastSync": "Ultima sincronizzazione: {{when}}",
+    "withings": {
+      "notConnected": "Non collegato",
+      "connectedSince": "Collegato dal {{date}}",
+      "connect": "Collega Withings",
+      "connectDemo": "Prova con l'account demo di Withings",
+      "privacyNote": "Accedi sulla pagina ufficiale di Withings: AlbA non vede mai la tua password. I dati arrivano direttamente sul telefono.",
+      "devicesTitle": "Dispositivi",
+      "loadingDevices": "Carico i dispositivi…",
+      "noDevices": "Nessun dispositivo trovato nell'account.",
+      "battery": {
+        "high": "batteria alta",
+        "medium": "batteria media",
+        "low": "batteria bassa"
+      },
+      "disconnect": "Scollega",
+      "disconnectTitle": "Scollegare Withings?",
+      "disconnectBody": "AlbA smetterà di leggere i dati di Withings. I dati già importati restano sul telefono.",
+      "revokeHint": "Per togliere del tutto l'accesso, rimuovi AlbA anche dalle app collegate nel tuo account Withings.",
+      "error": "Non sono riuscito a collegare Withings. Riprova tra poco.",
+      "reconnect": "L'accesso a Withings è scaduto o è stato revocato. Collegalo di nuovo.",
+      "syncNow": "Sincronizza ora",
+      "syncing": "Sincronizzo i dati da Withings…",
+      "lastSync": "Ultima sincronizzazione: {{time}}",
+      "syncError": "Non sono riuscito a scaricare i dati da Withings. Riprova tra qualche minuto."
+    }
   },
   "tabsShort": {
     "coach": "Coach",

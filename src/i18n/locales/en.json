@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "Skin temperature change",
         "speed": "Speed",
         "power": "Power",
-        "stepsCadence": "Steps cadence"
+        "stepsCadence": "Steps cadence",
+        "fatMass": "Fat mass",
+        "muscleMass": "Muscle mass",
+        "pulseWaveVelocity": "Pulse wave velocity",
+        "vascularAge": "Vascular age",
+        "sleepScore": "Sleep score (Withings)"
       },
       "more": "More health data ({{count}})",
       "less": "Show less",
@@ -486,7 +491,9 @@
       "encrypted": "Encrypted (SQLCipher {{version}})",
       "notEncrypted": "NOT encrypted",
       "schema": "Schema v{{version}}",
-      "disclaimer": "Medical disclaimer"
+      "disclaimer": "Medical disclaimer",
+      "betaOn": "Beta features enabled on this phone.",
+      "betaOff": "Beta features disabled."
     },
     "aiTitle": "AI provider",
     "aiIntro": "You can change it at any time, at no extra cost. With the phone's AI your data never goes through our servers.",
@@ -912,6 +919,7 @@
     "healthTitle": "Phone health data",
     "comingSoonTitle": "Coming soon",
     "comingSoonIntro": "Direct connections with services and devices. Tap \"Notify me\" to know when they arrive.",
+    "connectedServicesTitle": "Connected services",
     "categories": {
       "scales": "Scales and blood pressure",
       "wearables": "Rings and bands",
@@ -1000,7 +1008,32 @@
         "data": "Use your ChatGPT subscription (including Team/Business) instead of an API key. Awaiting OpenAI approval."
       }
     },
-    "lastSync": "Last sync: {{when}}"
+    "lastSync": "Last sync: {{when}}",
+    "withings": {
+      "notConnected": "Not connected",
+      "connectedSince": "Connected since {{date}}",
+      "connect": "Connect Withings",
+      "connectDemo": "Try with the Withings demo account",
+      "privacyNote": "You sign in on Withings' official page: AlbA never sees your password. Data goes straight to your phone.",
+      "devicesTitle": "Devices",
+      "loadingDevices": "Loading devices…",
+      "noDevices": "No devices found in the account.",
+      "battery": {
+        "high": "battery high",
+        "medium": "battery medium",
+        "low": "battery low"
+      },
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect Withings?",
+      "disconnectBody": "AlbA will stop reading your Withings data. Data already imported stays on your phone.",
+      "revokeHint": "To remove access completely, also remove AlbA from the connected apps in your Withings account.",
+      "error": "Couldn't connect Withings. Please try again shortly.",
+      "reconnect": "Your Withings access expired or was revoked. Please connect it again.",
+      "syncNow": "Sync now",
+      "syncing": "Syncing data from Withings…",
+      "lastSync": "Last sync: {{time}}",
+      "syncError": "Couldn't download your Withings data. Please try again in a few minutes."
+    }
   },
   "tabsShort": {
     "coach": "Coach",
