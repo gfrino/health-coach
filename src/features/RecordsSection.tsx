@@ -18,6 +18,7 @@ import {
 import { useSettingsStore } from '@/store/settingsStore';
 import { extractUnreadReports, useExtractionStore } from '@/records/labExtraction';
 import { fileTypeOf, type FileKind } from '@/records/fileMeta';
+import { importErrorMessage } from '@/records/importErrors';
 import { useTheme } from '@/theme';
 
 const kindOf = (mime: string | null): FileKind => fileTypeOf(mime)?.kind ?? 'document';
@@ -38,19 +39,7 @@ export function useImportFrom(onAdded: (ids: string[]) => void) {
       const ids = await importFiles(files, t('records.defaultTitle'));
       onAdded(ids);
     } catch (e) {
-      const code = e instanceof Error ? e.message : '';
-      Alert.alert(
-        t('records.importFailed'),
-        code === 'file_too_large'
-          ? t('records.tooLarge')
-          : code === 'unsupported_type'
-            ? t('records.unsupported')
-            : code === 'permission_denied'
-              ? t('records.cameraDenied')
-              : code === 'paste_denied'
-                ? t('records.pasteDenied')
-                : t('errors.generic'),
-      );
+      Alert.alert(t('records.importFailed'), importErrorMessage(t, e));
     }
   };
 }
