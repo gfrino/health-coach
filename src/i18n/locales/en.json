@@ -1553,5 +1553,15 @@
     "setupNeeded": "Open AlbA on your phone and finish setting it up.",
     "startError": "AlbA couldn't start. Open it on your phone.",
     "ok": "OK"
+  },
+  "partners": {
+    "title": "Health Partners",
+    "intro": "Health products we recommend.",
+    "buy": "Buy {{name}}",
+    "buyHint": "Opens the partner's website in the browser",
+    "note": "Partner link: buying here supports AlbA. Supplements don't replace a varied diet or your doctor's advice.",
+    "im8": {
+      "description": "IM8 is a daily powdered supplement co-founded by David Beckham and developed with experts from Mayo Clinic and NASA. Daily Ultimate Essentials combines 90+ ingredients (vitamins, minerals, probiotics, adaptogens) in a single drink to support energy, digestion, sleep and focus."
+    }
   }
 }

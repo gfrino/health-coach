@@ -1553,5 +1553,15 @@
     "setupNeeded": "Öffne AlbA auf dem Telefon und schließe die Einrichtung ab.",
     "startError": "AlbA konnte nicht starten. Öffne die App auf dem Telefon.",
     "ok": "OK"
+  },
+  "partners": {
+    "title": "Health Partners",
+    "intro": "Gesundheitsprodukte, die wir empfehlen.",
+    "buy": "{{name}} kaufen",
+    "buyHint": "Öffnet die Website des Partners im Browser",
+    "note": "Partnerlink: Mit einem Kauf hier unterstützt du AlbA. Nahrungsergänzungsmittel ersetzen weder eine abwechslungsreiche Ernährung noch ärztlichen Rat.",
+    "im8": {
+      "description": "IM8 ist ein tägliches Nahrungsergänzungsmittel in Pulverform, mitgegründet von David Beckham und entwickelt mit Fachleuten der Mayo Clinic und der NASA. Daily Ultimate Essentials vereint über 90 Inhaltsstoffe (Vitamine, Mineralstoffe, Probiotika, Adaptogene) in einem Getränk für Energie, Verdauung, Schlaf und Konzentration."
+    }
   }
 }

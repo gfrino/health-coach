@@ -16,7 +16,7 @@ import { ProfileAvatar } from '@/profile/ProfileAvatar';
 
 /**
  * Menu laterale (in alto a sinistra): Il mio profilo (con la foto), Oggi, Cartella clinica,
- * Integrazioni, Provider AI; in fondo la versione dello store e Opzioni.
+ * Integrazioni, Provider AI, Health Partners; in fondo la versione dello store e Opzioni.
  */
 export const useSidebar = create<{ open: boolean }>(() => ({ open: false }));
 export const openSidebar = () => {
@@ -27,7 +27,7 @@ const closeSidebar = () => useSidebar.setState({ open: false });
 
 /** Oggi e Cartella clinica sono la stessa schermata (/me) con una sezione diversa. */
 const ITEMS: {
-  route: '/profile' | '/me' | '/integrations' | '/ai' | '/settings';
+  route: '/profile' | '/me' | '/integrations' | '/ai' | '/partners' | '/settings';
   section?: 'today' | 'records';
   icon: AppIconName;
   key: string;
@@ -37,6 +37,7 @@ const ITEMS: {
   { route: '/me', section: 'records', icon: 'records', key: 'tabs.records' },
   { route: '/integrations', icon: 'integrations', key: 'tabsShort.integrations' },
   { route: '/ai', icon: 'sparkles', key: 'tabs.ai' },
+  { route: '/partners', icon: 'heart', key: 'partners.title' },
   { route: '/settings', icon: 'settings', key: 'tabsShort.settings' },
 ];
 

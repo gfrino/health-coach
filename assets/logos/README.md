@@ -20,6 +20,7 @@ salvalo qui come `<id>.png` (quadrato, sfondo incluso, almeno 120×120 px) e reg
 | eversense | Eversense (Senseonics) | Senseonics press |
 | sibionics | Sibionics | sibionics.com |
 | lumen | Lumen | lumen.me press |
+| im8 (Health Partners) | IM8 | ✅ incluso come SVG in `src/partners/Im8Logo.tsx` — im8health.com "IM8_Logo-R_Pink.svg" |
 
 Già inclusi automaticamente (non servono file):
 - **Apple Intelligence**: simbolo di sistema `apple.intelligence` (SF Symbols, fornito da Apple per le app).
