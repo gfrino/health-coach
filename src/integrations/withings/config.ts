@@ -7,7 +7,7 @@ import { featureFlags } from '@/config/featureFlags';
  */
 
 /** Client ID dell'app registrata su developer.withings.com (pubblico). Vuoto = integrazione spenta. */
-export const WITHINGS_CLIENT_ID = '';
+export const WITHINGS_CLIENT_ID = 'a889b50bc292825d4d5d12a46ac7f28d3de4b51109376a5fb95722ae87b80c24';
 
 /** Backend AlbA su EAS Hosting (solo scambio/rinnovo token, nessun dato di salute). */
 export const ALBA_BACKEND_URL = 'https://alba-backend.expo.app';
