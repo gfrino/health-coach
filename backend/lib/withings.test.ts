@@ -30,7 +30,7 @@ test('readEnv richiede tutte e tre le variabili', () => {
   });
 });
 
-test('callback passa codice e stato all\'app', () => {
+test("callback passa codice e stato all'app", () => {
   assert.equal(
     callbackRedirect('https://x/withings/callback?code=abc&state=s1&foo=bar'),
     'healthcoach://withings-auth?code=abc&state=s1',
@@ -48,12 +48,24 @@ test('callback passa codice e stato all\'app', () => {
 test('token: scambia il codice con client_secret e redirect fisso', async () => {
   const f = fakeFetch({
     status: 0,
-    body: { userid: 42, access_token: 'a', refresh_token: 'r', expires_in: 10800, scope: 'user.metrics', token_type: 'Bearer' },
+    body: {
+      userid: 42,
+      access_token: 'a',
+      refresh_token: 'r',
+      expires_in: 10800,
+      scope: 'user.metrics',
+      token_type: 'Bearer',
+    },
   });
   const res = await handleTokenRequest(post({ code: 'c1' }), 'code', ENV, f.impl);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {
-    userid: '42', access_token: 'a', refresh_token: 'r', expires_in: 10800, scope: 'user.metrics', token_type: 'Bearer',
+    userid: '42',
+    access_token: 'a',
+    refresh_token: 'r',
+    expires_in: 10800,
+    scope: 'user.metrics',
+    token_type: 'Bearer',
   });
   const sent = new URLSearchParams(f.calls[0]!.body);
   assert.equal(sent.get('action'), 'requesttoken');
@@ -64,7 +76,10 @@ test('token: scambia il codice con client_secret e redirect fisso', async () => 
 });
 
 test('refresh: usa grant refresh_token', async () => {
-  const f = fakeFetch({ status: 0, body: { userid: 1, access_token: 'a2', refresh_token: 'r2', expires_in: 10800 } });
+  const f = fakeFetch({
+    status: 0,
+    body: { userid: 1, access_token: 'a2', refresh_token: 'r2', expires_in: 10800 },
+  });
   const res = await handleTokenRequest(post({ refresh_token: 'r1' }), 'refresh', ENV, f.impl);
   assert.equal(res.status, 200);
   const sent = new URLSearchParams(f.calls[0]!.body);

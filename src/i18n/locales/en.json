@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "Skin temperature change",
         "speed": "Speed",
         "power": "Power",
-        "stepsCadence": "Steps cadence"
+        "stepsCadence": "Steps cadence",
+        "fatMass": "Fat mass",
+        "muscleMass": "Muscle mass",
+        "pulseWaveVelocity": "Pulse wave velocity",
+        "vascularAge": "Vascular age",
+        "sleepScore": "Sleep score (Withings)"
       },
       "more": "More health data ({{count}})",
       "less": "Show less",
@@ -1014,13 +1019,16 @@
         "medium": "battery medium",
         "low": "battery low"
       },
-      "dataSoon": "Importing weight, blood pressure and sleep comes with the next update.",
       "disconnect": "Disconnect",
       "disconnectTitle": "Disconnect Withings?",
       "disconnectBody": "AlbA will stop reading your Withings data. Data already imported stays on your phone.",
       "revokeHint": "To remove access completely, also remove AlbA from the connected apps in your Withings account.",
       "error": "Couldn't connect Withings. Please try again shortly.",
-      "reconnect": "Your Withings access expired or was revoked. Please connect it again."
+      "reconnect": "Your Withings access expired or was revoked. Please connect it again.",
+      "syncNow": "Sync now",
+      "syncing": "Syncing data from Withings…",
+      "lastSync": "Last sync: {{time}}",
+      "syncError": "Couldn't download your Withings data. Please try again in a few minutes."
     }
   },
   "tabsShort": {

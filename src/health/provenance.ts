@@ -43,6 +43,11 @@ export function provenanceFromRow(
 ): Provenance[] {
   if (source === 'manual') return [{ kind: 'manual' }];
   if (source === 'demo') return [{ kind: 'demo' }];
+  // Integrazione diretta: il nome del dispositivo Withings se noto, altrimenti Withings.
+  if (source === 'withings') {
+    const device = typeof metadata?.device === 'string' && metadata.device ? metadata.device : null;
+    return [device ? { kind: 'device', name: device } : { kind: 'app', name: 'Withings' }];
+  }
   const platform: Provenance = {
     kind: 'platform',
     platform: source === 'health_connect' ? 'healthConnect' : 'appleHealth',

@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "Variation de température cutanée",
         "speed": "Vitesse",
         "power": "Puissance",
-        "stepsCadence": "Cadence des pas"
+        "stepsCadence": "Cadence des pas",
+        "fatMass": "Masse grasse",
+        "muscleMass": "Masse musculaire",
+        "pulseWaveVelocity": "Vitesse de l'onde de pouls",
+        "vascularAge": "Âge vasculaire",
+        "sleepScore": "Score de sommeil (Withings)"
       },
       "more": "Autres données de santé ({{count}})",
       "less": "Afficher moins",
@@ -1014,13 +1019,16 @@
         "medium": "batterie moyenne",
         "low": "batterie faible"
       },
-      "dataSoon": "L'import du poids, de la tension et du sommeil arrive avec la prochaine mise à jour.",
       "disconnect": "Déconnecter",
       "disconnectTitle": "Déconnecter Withings ?",
       "disconnectBody": "AlbA ne lira plus tes données Withings. Les données déjà importées restent sur ton téléphone.",
       "revokeHint": "Pour retirer complètement l'accès, supprime aussi AlbA des applications connectées dans ton compte Withings.",
       "error": "Impossible de connecter Withings. Réessaie dans un instant.",
-      "reconnect": "L'accès à Withings a expiré ou a été révoqué. Connecte-le à nouveau."
+      "reconnect": "L'accès à Withings a expiré ou a été révoqué. Connecte-le à nouveau.",
+      "syncNow": "Synchroniser",
+      "syncing": "Synchronisation des données Withings…",
+      "lastSync": "Dernière synchronisation : {{time}}",
+      "syncError": "Impossible de télécharger tes données Withings. Réessaie dans quelques minutes."
     }
   },
   "tabsShort": {

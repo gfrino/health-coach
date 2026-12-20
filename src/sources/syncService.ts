@@ -2,6 +2,7 @@ import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { getDb, healthDataRepository } from '@/db';
+import { syncWithings } from '@/integrations/withings/sync';
 import { syncProfileBody } from '@/profile/body';
 import { autoCheckPrograms } from '@/programs/autoCheck';
 import { runProactiveCheck } from '@/proactive/notifier';
@@ -42,6 +43,20 @@ export const useSyncStore = create<SyncState>(() => ({
 }));
 
 let running: Promise<SyncReport | null> | null = null;
+
+/**
+ * Withings (se collegato): dopo la sorgente di piattaforma, così i doppioni arrivati da Apple
+ * Salute / Health Connect vengono tolti subito. Ha il suo limite di 10 minuti; gli errori
+ * (anche il token revocato) li mostra la scheda Withings in Integrazioni.
+ */
+async function syncWithingsQuietly(): Promise<number> {
+  try {
+    const r = await syncWithings(await getDb());
+    return r?.upserted ?? 0;
+  } catch {
+    return 0;
+  }
+}
 
 /**
  * Se una sincronizzazione non fa progressi per questo tempo la si considera bloccata: si ferma
@@ -93,7 +108,13 @@ export function syncHealthData(
     return running;
   }
   const { settings } = useSettingsStore.getState();
-  if (settings.healthSourceConnectedAt === null) return Promise.resolve(null);
+  if (settings.healthSourceConnectedAt === null) {
+    // Senza Apple Salute / Health Connect può esserci comunque Withings.
+    return syncWithingsQuietly().then(async (n) => {
+      if (n > 0) await syncProfileBody(await getDb()).catch(() => false);
+      return null;
+    });
+  }
   const last = useSyncStore.getState().lastSyncAt;
   const minInterval = opts.minIntervalMs ?? MIN_INTERVAL_MS;
   if (!opts.force && last && Date.now() - last < minInterval) return Promise.resolve(null);
@@ -120,6 +141,7 @@ export function syncHealthData(
   }, controller.signal);
   running = Promise.race([work, stalled])
     .then(async (report) => {
+      report.upserted += await syncWithingsQuietly();
       // Arrivati i dati veri, i dati di esempio (sviluppo) non devono mescolarsi con loro.
       if (report.upserted > 0) await clearDemoData().catch(() => undefined);
       // Allenamenti e passi appena arrivati: spunta subito le azioni dei programmi che corrispondono.

@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { getDb } from '@/db';
 import { getWithingsDevices, type WithingsDevice } from '@/integrations/withings/api';
 import {
   connectWithings,
@@ -10,7 +11,9 @@ import {
   WithingsAuthError,
 } from '@/integrations/withings/auth';
 import { withingsDemoAvailable } from '@/integrations/withings/config';
+import { resetWithingsSync, syncWithings, withingsLastSyncAt } from '@/integrations/withings/sync';
 import { loadTokens } from '@/integrations/withings/tokenStore';
+import { syncProfileBody } from '@/profile/body';
 import { useTheme } from '@/theme';
 
 import { AppText } from './AppText';
@@ -26,6 +29,8 @@ export function WithingsCard() {
   const [connectedAt, setConnectedAt] = useState<number | null>(null);
   const [devices, setDevices] = useState<WithingsDevice[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState<number | null>(null);
 
   const refresh = useCallback(async () => {
     const tokens = await loadTokens();
@@ -34,6 +39,7 @@ export function WithingsCard() {
       setDevices(null);
       return;
     }
+    setLastSync(await withingsLastSyncAt(await getDb()));
     try {
       setDevices(await getWithingsDevices());
     } catch (e) {
@@ -54,11 +60,30 @@ export function WithingsCard() {
     }, [refresh]),
   );
 
+  const syncNow = async () => {
+    setSyncing(true);
+    try {
+      const db = await getDb();
+      const report = await syncWithings(db, { force: true });
+      if (report?.upserted) await syncProfileBody(db).catch(() => false);
+      setLastSync(await withingsLastSyncAt(db));
+    } catch (e) {
+      if (e instanceof WithingsAuthError) await refresh();
+      else Alert.alert('Withings', t('integrations.withings.syncError'));
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const connect = async (demo = false) => {
     setBusy(true);
     try {
       const result = await connectWithings({ demo });
-      if (result === 'connected') await refresh();
+      if (result === 'connected') {
+        await refresh();
+        // Primo import subito (ultimi 90 giorni).
+        void syncNow();
+      }
     } catch {
       Alert.alert('Withings', t('integrations.withings.error'));
     } finally {
@@ -67,18 +92,24 @@ export function WithingsCard() {
   };
 
   const disconnect = () =>
-    Alert.alert(t('integrations.withings.disconnectTitle'), t('integrations.withings.disconnectBody'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('integrations.withings.disconnect'),
-        style: 'destructive',
-        onPress: async () => {
-          await disconnectWithings();
-          setConnectedAt(null);
-          setDevices(null);
+    Alert.alert(
+      t('integrations.withings.disconnectTitle'),
+      t('integrations.withings.disconnectBody'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('integrations.withings.disconnect'),
+          style: 'destructive',
+          onPress: async () => {
+            await disconnectWithings();
+            await resetWithingsSync(await getDb());
+            setConnectedAt(null);
+            setLastSync(null);
+            setDevices(null);
+          },
         },
-      },
-    ]);
+      ],
+    );
 
   const batteryLabel = (battery?: string) => {
     const key = BATTERY_KEYS.find((k) => k === battery);
@@ -137,8 +168,23 @@ export function WithingsCard() {
             })
           )}
           <AppText variant="caption" tone="textMuted">
-            {t('integrations.withings.dataSoon')}
+            {syncing
+              ? t('integrations.withings.syncing')
+              : lastSync
+                ? t('integrations.withings.lastSync', {
+                    time: new Date(lastSync).toLocaleString(i18n.language, {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }),
+                  })
+                : t('integrations.lastSyncNever')}
           </AppText>
+          <Button
+            label={t('integrations.withings.syncNow')}
+            variant="secondary"
+            loading={syncing}
+            onPress={() => void syncNow()}
+          />
           <Button
             label={t('integrations.withings.disconnect')}
             variant="ghost"

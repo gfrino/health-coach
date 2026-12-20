@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "皮膚溫度變化",
         "speed": "速度",
         "power": "功率",
-        "stepsCadence": "步頻"
+        "stepsCadence": "步頻",
+        "fatMass": "脂肪量",
+        "muscleMass": "肌肉量",
+        "pulseWaveVelocity": "脈搏波速度",
+        "vascularAge": "血管年齡",
+        "sleepScore": "睡眠分數（Withings）"
       },
       "more": "更多健康資料（{{count}}）",
       "less": "顯示較少",
@@ -1014,13 +1019,16 @@
         "medium": "電量中",
         "low": "電量低"
       },
-      "dataSoon": "體重、血壓和睡眠的匯入將在下次更新中推出。",
       "disconnect": "中斷連結",
       "disconnectTitle": "要中斷與 Withings 的連結嗎？",
       "disconnectBody": "AlbA 將不再讀取你的 Withings 資料。已匯入的資料會保留在手機上。",
       "revokeHint": "若要完全移除存取權，也請在你的 Withings 帳號中，從已連結的應用程式移除 AlbA。",
       "error": "無法連結 Withings，請稍後再試。",
-      "reconnect": "Withings 的存取權已過期或被撤銷，請重新連結。"
+      "reconnect": "Withings 的存取權已過期或被撤銷，請重新連結。",
+      "syncNow": "立即同步",
+      "syncing": "正在同步 Withings 資料…",
+      "lastSync": "上次同步：{{time}}",
+      "syncError": "無法下載你的 Withings 資料，請幾分鐘後再試。"
     }
   },
   "tabsShort": {

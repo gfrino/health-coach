@@ -50,7 +50,7 @@ beforeEach(() => {
 });
 
 describe('helper OAuth', () => {
-  it('costruisce l\'URL di autorizzazione (con mode=demo opzionale)', () => {
+  it("costruisce l'URL di autorizzazione (con mode=demo opzionale)", () => {
     const url = new URL(
       buildAuthorizeUrl({ clientId: 'cid', redirectUri: 'https://x/cb', state: 's', demo: true }),
     );
@@ -93,7 +93,7 @@ describe('collegamento', () => {
     expect((await loadTokens())?.accessToken).toBe('a1');
   });
 
-  it('rifiuta uno stato diverso e gestisce l\'annullamento', async () => {
+  it("rifiuta uno stato diverso e gestisce l'annullamento", async () => {
     mockOpenAuth.mockResolvedValueOnce({
       type: 'success',
       url: 'healthcoach://withings-auth?code=c1&state=altro',
@@ -142,7 +142,11 @@ describe('token e API', () => {
       .mockReturnValueOnce(
         reply(200, {
           status: 0,
-          body: { devices: [{ type: 'Scale', model: 'Body Scan', battery: 'high', last_session_date: 100 }] },
+          body: {
+            devices: [
+              { type: 'Scale', model: 'Body Scan', battery: 'high', last_session_date: 100 },
+            ],
+          },
         }),
       );
     await expect(getWithingsDevices()).resolves.toEqual([

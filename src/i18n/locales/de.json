@@ -345,7 +345,12 @@
         "skinTemperatureDelta": "Hauttemperatur-Abweichung",
         "speed": "Geschwindigkeit",
         "power": "Leistung",
-        "stepsCadence": "Schrittfrequenz"
+        "stepsCadence": "Schrittfrequenz",
+        "fatMass": "Fettmasse",
+        "muscleMass": "Muskelmasse",
+        "pulseWaveVelocity": "Pulswellengeschwindigkeit",
+        "vascularAge": "Gefäßalter",
+        "sleepScore": "Schlafbewertung (Withings)"
       },
       "more": "Weitere Gesundheitsdaten ({{count}})",
       "less": "Weniger anzeigen",
@@ -1014,13 +1019,16 @@
         "medium": "Akku mittel",
         "low": "Akku niedrig"
       },
-      "dataSoon": "Der Import von Gewicht, Blutdruck und Schlaf kommt mit dem nächsten Update.",
       "disconnect": "Trennen",
       "disconnectTitle": "Withings trennen?",
       "disconnectBody": "AlbA liest keine Withings-Daten mehr. Bereits importierte Daten bleiben auf dem Telefon.",
       "revokeHint": "Um den Zugriff ganz zu entfernen, entferne AlbA auch aus den verbundenen Apps in deinem Withings-Konto.",
       "error": "Withings konnte nicht verbunden werden. Bitte versuche es gleich noch einmal.",
-      "reconnect": "Der Zugriff auf Withings ist abgelaufen oder wurde widerrufen. Bitte verbinde es erneut."
+      "reconnect": "Der Zugriff auf Withings ist abgelaufen oder wurde widerrufen. Bitte verbinde es erneut.",
+      "syncNow": "Jetzt synchronisieren",
+      "syncing": "Daten von Withings werden synchronisiert…",
+      "lastSync": "Letzte Synchronisierung: {{time}}",
+      "syncError": "Die Withings-Daten konnten nicht geladen werden. Bitte versuche es in ein paar Minuten noch einmal."
     }
   },
   "tabsShort": {

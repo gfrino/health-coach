@@ -27,7 +27,10 @@ export interface TokenBody {
   token_type: string;
 }
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ json(): Promise<unknown> }>;
+type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string },
+) => Promise<{ json(): Promise<unknown> }>;
 
 /** Legge la configurazione dalle variabili d'ambiente EAS (secret = tipo "sensitive"). */
 export function readEnv(source: Record<string, string | undefined>): ProxyEnv | null {
