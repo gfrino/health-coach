@@ -1703,5 +1703,15 @@
     "unlockBody": "一次購買即可永久解鎖教練：不是訂閱。在免費試用期間也可以購買。",
     "settingsRow": "解鎖 Alba",
     "settingsRowValue": "購買或恢復購買"
+  },
+  "partners": {
+    "title": "Health Partners",
+    "intro": "我們推薦的健康產品。",
+    "buy": "購買 {{name}}",
+    "buyHint": "在瀏覽器中開啟合作夥伴網站",
+    "note": "合作夥伴連結：透過此處購買即可支持 AlbA。營養補充品不能取代均衡飲食或醫師建議。",
+    "im8": {
+      "description": "IM8 是由 David Beckham 共同創辦、並與 Mayo Clinic 及 NASA 專家合作開發的每日粉狀營養補充品。Daily Ultimate Essentials 將 90 多種成分（維生素、礦物質、益生菌、適應原）整合成一杯飲品，幫助支持活力、消化、睡眠與專注力。"
+    }
   }
 }

@@ -1703,5 +1703,15 @@
     "unlockBody": "Sblocca il coach per sempre con un unico acquisto: niente abbonamento. Puoi farlo anche durante la prova gratuita.",
     "settingsRow": "Sblocca Alba",
     "settingsRowValue": "Acquista o ripristina l'acquisto"
+  },
+  "partners": {
+    "title": "Health Partners",
+    "intro": "Prodotti per la salute che consigliamo.",
+    "buy": "Acquista {{name}}",
+    "buyHint": "Apre il sito del partner nel browser",
+    "note": "Link partner: acquistando da qui sostieni AlbA. Gli integratori non sostituiscono un'alimentazione varia né il parere del medico.",
+    "im8": {
+      "description": "IM8 è un integratore quotidiano in polvere co-fondato da David Beckham e sviluppato con esperti della Mayo Clinic e della NASA. Daily Ultimate Essentials riunisce in un'unica bevanda oltre 90 ingredienti (vitamine, minerali, probiotici, adattogeni) per sostenere energia, digestione, sonno e concentrazione."
+    }
   }
 }
