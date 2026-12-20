@@ -4,7 +4,18 @@
     "slug": "alba-backend",
     "owner": "ticinoweb",
     "scheme": "albabackend",
-    "web": { "output": "server", "bundler": "metro" },
-    "plugins": ["expo-router"]
+    "web": {
+      "output": "server",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "f4c0bf6d-366f-4645-b8e8-5e36343b7d2f"
+      }
+    }
   }
 }
