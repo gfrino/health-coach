@@ -7,25 +7,73 @@ import { getDb, labReportRepository } from '@/db';
 import { base64ToBytes } from '@/lib/base64';
 import { localIsoDate } from '@/lib/dates';
 
-import { ACCEPTED_MIME, guessMime, titleFromFileName, type IncomingFile } from './fileMeta';
+import {
+  ACCEPTED_MIME,
+  guessMime,
+  sniffMime,
+  titleFromFileName,
+  type IncomingFile,
+} from './fileMeta';
 
 export type { IncomingFile };
+
+/** Percorso assoluto senza schema (alcune app lo passano così) → URI file://. */
+function toFileUri(uri: string): string {
+  return uri.startsWith('/') ? `file://${uri}` : uri;
+}
+
+/** Immagine in un formato non accettato (GIF, TIFF, BMP…) → JPEG. */
+async function convertToJpeg(uri: string): Promise<Uint8Array> {
+  let mod: typeof import('expo-image-manipulator');
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- caricato solo quando serve
+    mod = require('expo-image-manipulator') as typeof import('expo-image-manipulator');
+  } catch {
+    throw new Error('unsupported_type');
+  }
+  try {
+    const image = await mod.ImageManipulator.manipulate(uri).renderAsync();
+    const out = await image.saveAsync({ format: mod.SaveFormat.JPEG, compress: 0.85 });
+    return new Uint8Array(await new File(out.uri).arrayBuffer());
+  } catch {
+    throw new Error('unsupported_type');
+  }
+}
+
+/**
+ * Tipo del file: i primi byte vincono sul tipo dichiarato (le app che condividono a volte dichiarano
+ * un tipo generico o sbagliato, es. lo screenshot dall'editor di iOS); altrimenti mime o estensione.
+ */
+export function resolveMime(f: IncomingFile, data: Uint8Array): string | null {
+  return sniffMime(data) ?? guessMime(f);
+}
 
 /** Legge i file e li salva nel DB cifrato. Restituisce gli id dei referti creati. */
 export async function importFiles(files: IncomingFile[], fallbackTitle: string): Promise<string[]> {
   const db = await getDb();
   const ids: string[] = [];
   for (const f of files) {
-    const mime = guessMime(f);
+    const uri = toFileUri(f.uri);
+    const file = new File(uri);
+    let data: Uint8Array = new Uint8Array(await file.arrayBuffer());
+    let mime = resolveMime(f, data);
+    let fileName = f.fileName;
+    const declaredImage = f.mimeType?.toLowerCase().startsWith('image/') ?? false;
+    if (
+      (mime?.startsWith('image/') || (!mime && declaredImage)) &&
+      !ACCEPTED_MIME.includes(mime ?? '')
+    ) {
+      data = await convertToJpeg(uri);
+      mime = 'image/jpeg';
+      fileName = fileName ? fileName.replace(/\.[a-z0-9]+$/i, '') + '.jpg' : null;
+    }
     if (!mime || !ACCEPTED_MIME.includes(mime)) throw new Error('unsupported_type');
-    const file = new File(f.uri);
-    const data = new Uint8Array(await file.arrayBuffer());
     ids.push(
       await labReportRepository.createReport(db, {
-        title: titleFromFileName(f.fileName) || fallbackTitle,
+        title: titleFromFileName(fileName) || fallbackTitle,
         reportDate: localIsoDate(new Date()),
         mimeType: mime,
-        fileName: f.fileName,
+        fileName,
         data,
       }),
     );

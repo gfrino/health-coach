@@ -64,12 +64,38 @@ export function guessMime(f: IncomingFile): string | null {
   return FILE_TYPES.find((t) => t.ext.includes(ext))?.mime ?? null;
 }
 
+/**
+ * Tipo riconosciuto dai primi byte del file. Serve quando l'app che condivide dichiara un tipo
+ * generico o sbagliato (es. screenshot condiviso dall'editor di iOS). Restituisce anche formati
+ * immagine non accettati così come sono (GIF, TIFF, BMP), che vengono convertiti in JPEG.
+ */
+export function sniffMime(bytes: Uint8Array): string | null {
+  const b = (i: number) => bytes[i] ?? -1;
+  const ascii = (from: number, to: number) =>
+    String.fromCharCode(...Array.from(bytes.subarray(from, to)));
+  if (ascii(0, 5) === '%PDF-') return 'application/pdf';
+  if (b(0) === 0x89 && ascii(1, 4) === 'PNG') return 'image/png';
+  if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return 'image/jpeg';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  if (ascii(4, 8) === 'ftyp') {
+    const brand = ascii(8, 12);
+    if (['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx'].includes(brand)) return 'image/heic';
+    if (['mif1', 'msf1', 'heif'].includes(brand)) return 'image/heif';
+  }
+  if (ascii(0, 4) === 'GIF8') return 'image/gif';
+  if (ascii(0, 4) === 'II*\0' || ascii(0, 4) === 'MM\0*') return 'image/tiff';
+  if (ascii(0, 2) === 'BM') return 'image/bmp';
+  return null;
+}
+
 /** Titolo dal nome del file, se significativo (non "IMG_1234"). */
 export function titleFromFileName(fileName: string | null): string {
   const base = fileName
     ?.replace(/\.[a-z0-9]+$/i, '')
+    // nomi generati (es. "screenshot_<uuid>.png" dalla condivisione iOS)
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '')
     .replace(/[_-]+/g, ' ')
     .trim();
-  if (!base || /^(img|image|photo|scan|document|file)\s?\d*$/i.test(base)) return '';
+  if (!base || /^(img|image|photo|scan|screenshot|document|file)\s?\d*$/i.test(base)) return '';
   return base;
 }
