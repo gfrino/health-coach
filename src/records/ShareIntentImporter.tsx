@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useSettingsStore } from '@/store/settingsStore';
 
+import { importErrorMessage } from './importErrors';
 import { importFiles } from './importReport';
 
 /**
@@ -45,7 +46,7 @@ export function ShareIntentImporter() {
           );
         Alert.alert(t('records.sharedTitle'), t('records.sharedBody', { count: ids.length }));
       })
-      .catch(() => Alert.alert(t('records.importFailed'), t('records.unsupported')))
+      .catch((e: unknown) => Alert.alert(t('records.importFailed'), importErrorMessage(t, e)))
       .finally(() => {
         busy.current = false;
         resetShareIntent();
