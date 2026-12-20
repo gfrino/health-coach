@@ -910,6 +910,7 @@
     "healthTitle": "Phone health data",
     "comingSoonTitle": "Coming soon",
     "comingSoonIntro": "Direct connections with services and devices. Tap \"Notify me\" to know when they arrive.",
+    "connectedServicesTitle": "Connected services",
     "categories": {
       "scales": "Scales and blood pressure",
       "wearables": "Rings and bands",
@@ -998,7 +999,29 @@
         "data": "Use your ChatGPT subscription (including Team/Business) instead of an API key. Awaiting OpenAI approval."
       }
     },
-    "lastSync": "Last sync: {{when}}"
+    "lastSync": "Last sync: {{when}}",
+    "withings": {
+      "notConnected": "Not connected",
+      "connectedSince": "Connected since {{date}}",
+      "connect": "Connect Withings",
+      "connectDemo": "Try with the Withings demo account",
+      "privacyNote": "You sign in on Withings' official page: AlbA never sees your password. Data goes straight to your phone.",
+      "devicesTitle": "Devices",
+      "loadingDevices": "Loading devices…",
+      "noDevices": "No devices found in the account.",
+      "battery": {
+        "high": "battery high",
+        "medium": "battery medium",
+        "low": "battery low"
+      },
+      "dataSoon": "Importing weight, blood pressure and sleep comes with the next update.",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect Withings?",
+      "disconnectBody": "AlbA will stop reading your Withings data. Data already imported stays on your phone.",
+      "revokeHint": "To remove access completely, also remove AlbA from the connected apps in your Withings account.",
+      "error": "Couldn't connect Withings. Please try again shortly.",
+      "reconnect": "Your Withings access expired or was revoked. Please connect it again."
+    }
   },
   "tabsShort": {
     "coach": "Coach",

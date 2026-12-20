@@ -84,6 +84,7 @@ Solo nei casi seguenti, e sempre direttamente dal tuo telefono al servizio che h
 4. **Condivisione ed esportazione** che avvii tu (es. aprire un documento in un'altra app, o inviare il tuo riepilogo di salute a un'altra app come ChatGPT con «Condividi riepilogo»). L'app che scegli tratta poi i dati secondo la propria informativa.
 
 5. **Acquisto**: il pagamento è gestito interamente da Apple (App Store) o Google (Google Play); non riceviamo dati di pagamento. L'app chiede allo store solo se l'acquisto esiste.
+6. **Withings**, solo se lo colleghi: accedi sulla pagina ufficiale di Withings (AlbA non vede la tua password) e il telefono scarica i tuoi dati (es. peso, composizione corporea, pressione, sonno) direttamente da Withings. Withings richiede un codice segreto dell'app per rilasciare e rinnovare l'accesso: per questo solo il **codice di accesso** (non i dati di salute) passa una volta ogni poche ore da un nostro servizio tecnico ospitato da Expo (EAS Hosting), che non lo conserva. Puoi scollegare Withings in ogni momento in Integrazioni.
 
 ## Autorizzazioni
 Salute, microfono, riconoscimento vocale, fotocamera e foto sono chiesti solo quando servono e puoi revocarli in ogni momento nelle impostazioni del telefono.

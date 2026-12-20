@@ -910,6 +910,7 @@
     "healthTitle": "Gesundheitsdaten des Telefons",
     "comingSoonTitle": "Demnächst verfügbar",
     "comingSoonIntro": "Direkte Verbindungen mit Diensten und Geräten. Tippe auf „Benachrichtigen“, um zu erfahren, wann sie kommen.",
+    "connectedServicesTitle": "Verbundene Dienste",
     "categories": {
       "scales": "Waagen und Blutdruck",
       "wearables": "Ringe und Armbänder",
@@ -998,7 +999,29 @@
         "data": "Nutze dein ChatGPT-Abo (auch Team/Business) statt eines Zugangscodes. Wartet auf die Freigabe durch OpenAI."
       }
     },
-    "lastSync": "Letzte Synchronisierung: {{when}}"
+    "lastSync": "Letzte Synchronisierung: {{when}}",
+    "withings": {
+      "notConnected": "Nicht verbunden",
+      "connectedSince": "Verbunden seit {{date}}",
+      "connect": "Withings verbinden",
+      "connectDemo": "Mit dem Withings-Demokonto testen",
+      "privacyNote": "Du meldest dich auf der offiziellen Withings-Seite an: AlbA sieht dein Passwort nie. Die Daten kommen direkt aufs Telefon.",
+      "devicesTitle": "Geräte",
+      "loadingDevices": "Geräte werden geladen…",
+      "noDevices": "Keine Geräte im Konto gefunden.",
+      "battery": {
+        "high": "Akku hoch",
+        "medium": "Akku mittel",
+        "low": "Akku niedrig"
+      },
+      "dataSoon": "Der Import von Gewicht, Blutdruck und Schlaf kommt mit dem nächsten Update.",
+      "disconnect": "Trennen",
+      "disconnectTitle": "Withings trennen?",
+      "disconnectBody": "AlbA liest keine Withings-Daten mehr. Bereits importierte Daten bleiben auf dem Telefon.",
+      "revokeHint": "Um den Zugriff ganz zu entfernen, entferne AlbA auch aus den verbundenen Apps in deinem Withings-Konto.",
+      "error": "Withings konnte nicht verbunden werden. Bitte versuche es gleich noch einmal.",
+      "reconnect": "Der Zugriff auf Withings ist abgelaufen oder wurde widerrufen. Bitte verbinde es erneut."
+    }
   },
   "tabsShort": {
     "coach": "Coach",

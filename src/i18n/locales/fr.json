@@ -910,6 +910,7 @@
     "healthTitle": "Données santé du téléphone",
     "comingSoonTitle": "Bientôt disponibles",
     "comingSoonIntro": "Connexions directes avec des services et des appareils. Touchez « Me prévenir » pour savoir quand ils arrivent.",
+    "connectedServicesTitle": "Services connectés",
     "categories": {
       "scales": "Balances et tension",
       "wearables": "Bagues et bracelets",
@@ -998,7 +999,29 @@
         "data": "Utilisez votre abonnement ChatGPT (y compris Team/Business) au lieu d'une clé API. En attente de l'approbation d'OpenAI."
       }
     },
-    "lastSync": "Dernière synchronisation : {{when}}"
+    "lastSync": "Dernière synchronisation : {{when}}",
+    "withings": {
+      "notConnected": "Non connecté",
+      "connectedSince": "Connecté depuis le {{date}}",
+      "connect": "Connecter Withings",
+      "connectDemo": "Essayer avec le compte démo Withings",
+      "privacyNote": "Tu te connectes sur la page officielle de Withings : AlbA ne voit jamais ton mot de passe. Les données arrivent directement sur ton téléphone.",
+      "devicesTitle": "Appareils",
+      "loadingDevices": "Chargement des appareils…",
+      "noDevices": "Aucun appareil trouvé dans le compte.",
+      "battery": {
+        "high": "batterie haute",
+        "medium": "batterie moyenne",
+        "low": "batterie faible"
+      },
+      "dataSoon": "L'import du poids, de la tension et du sommeil arrive avec la prochaine mise à jour.",
+      "disconnect": "Déconnecter",
+      "disconnectTitle": "Déconnecter Withings ?",
+      "disconnectBody": "AlbA ne lira plus tes données Withings. Les données déjà importées restent sur ton téléphone.",
+      "revokeHint": "Pour retirer complètement l'accès, supprime aussi AlbA des applications connectées dans ton compte Withings.",
+      "error": "Impossible de connecter Withings. Réessaie dans un instant.",
+      "reconnect": "L'accès à Withings a expiré ou a été révoqué. Connecte-le à nouveau."
+    }
   },
   "tabsShort": {
     "coach": "Coach",

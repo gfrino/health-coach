@@ -6,4 +6,6 @@ export const featureFlags = {
   billingEnabled: true,
   /** Push remote per annunci non sanitari (richiede backend configurato). */
   remotePushAnnouncements: false,
+  /** Integrazione Withings visibile anche in produzione (finché è false: solo dev/preview). */
+  withings: false,
 } as const;

@@ -910,6 +910,7 @@
     "healthTitle": "手機健康資料",
     "comingSoonTitle": "即將推出",
     "comingSoonIntro": "與服務和裝置的直接連接。點一下「通知我」，推出時就會通知你。",
+    "connectedServicesTitle": "已連結的服務",
     "categories": {
       "scales": "體重計與血壓計",
       "wearables": "戒指與手環",
@@ -998,7 +999,29 @@
         "data": "使用你的 ChatGPT 訂閱（包括 Team/Business）取代 API 金鑰。等待 OpenAI 核准中。"
       }
     },
-    "lastSync": "上次同步：{{when}}"
+    "lastSync": "上次同步：{{when}}",
+    "withings": {
+      "notConnected": "尚未連結",
+      "connectedSince": "自 {{date}} 起已連結",
+      "connect": "連結 Withings",
+      "connectDemo": "使用 Withings 示範帳號試用",
+      "privacyNote": "你會在 Withings 官方頁面登入：AlbA 永遠看不到你的密碼。資料會直接傳到你的手機。",
+      "devicesTitle": "裝置",
+      "loadingDevices": "正在載入裝置…",
+      "noDevices": "帳號中找不到任何裝置。",
+      "battery": {
+        "high": "電量高",
+        "medium": "電量中",
+        "low": "電量低"
+      },
+      "dataSoon": "體重、血壓和睡眠的匯入將在下次更新中推出。",
+      "disconnect": "中斷連結",
+      "disconnectTitle": "要中斷與 Withings 的連結嗎？",
+      "disconnectBody": "AlbA 將不再讀取你的 Withings 資料。已匯入的資料會保留在手機上。",
+      "revokeHint": "若要完全移除存取權，也請在你的 Withings 帳號中，從已連結的應用程式移除 AlbA。",
+      "error": "無法連結 Withings，請稍後再試。",
+      "reconnect": "Withings 的存取權已過期或被撤銷，請重新連結。"
+    }
   },
   "tabsShort": {
     "coach": "教練",

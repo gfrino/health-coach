@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "alba-backend",
+    "slug": "alba-backend",
+    "owner": "ticinoweb",
+    "scheme": "albabackend",
+    "web": { "output": "server", "bundler": "metro" },
+    "plugins": ["expo-router"]
+  }
+}

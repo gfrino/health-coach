@@ -910,6 +910,7 @@
     "healthTitle": "Salute del telefono",
     "comingSoonTitle": "Presto disponibili",
     "comingSoonIntro": "Collegamenti diretti con servizi e dispositivi. Tocca \"Avvisami\" per sapere quando arrivano.",
+    "connectedServicesTitle": "Servizi collegati",
     "categories": {
       "scales": "Bilance e pressione",
       "wearables": "Anelli e bracciali",
@@ -998,7 +999,29 @@
         "data": "Usa il tuo abbonamento ChatGPT (anche Team/Business) al posto di una chiave API. In attesa dell'approvazione di OpenAI."
       }
     },
-    "lastSync": "Ultima sincronizzazione: {{when}}"
+    "lastSync": "Ultima sincronizzazione: {{when}}",
+    "withings": {
+      "notConnected": "Non collegato",
+      "connectedSince": "Collegato dal {{date}}",
+      "connect": "Collega Withings",
+      "connectDemo": "Prova con l'account demo di Withings",
+      "privacyNote": "Accedi sulla pagina ufficiale di Withings: AlbA non vede mai la tua password. I dati arrivano direttamente sul telefono.",
+      "devicesTitle": "Dispositivi",
+      "loadingDevices": "Carico i dispositivi…",
+      "noDevices": "Nessun dispositivo trovato nell'account.",
+      "battery": {
+        "high": "batteria alta",
+        "medium": "batteria media",
+        "low": "batteria bassa"
+      },
+      "dataSoon": "L'importazione di peso, pressione e sonno arriva con il prossimo aggiornamento.",
+      "disconnect": "Scollega",
+      "disconnectTitle": "Scollegare Withings?",
+      "disconnectBody": "AlbA smetterà di leggere i dati di Withings. I dati già importati restano sul telefono.",
+      "revokeHint": "Per togliere del tutto l'accesso, rimuovi AlbA anche dalle app collegate nel tuo account Withings.",
+      "error": "Non sono riuscito a collegare Withings. Riprova tra poco.",
+      "reconnect": "L'accesso a Withings è scaduto o è stato revocato. Collegalo di nuovo."
+    }
   },
   "tabsShort": {
     "coach": "Coach",
