@@ -81,7 +81,7 @@ export function WithingsCard() {
       const result = await connectWithings({ demo });
       if (result === 'connected') {
         await refresh();
-        // Primo import subito (ultimi 90 giorni).
+        // Primo import subito (tutto lo storico delle misure, ultimo anno di sonno).
         void syncNow();
       }
     } catch {

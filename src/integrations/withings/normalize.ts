@@ -42,6 +42,10 @@ export interface WithingsMeasureGroup {
   measures: { value: number; type: number; unit: number }[];
 }
 
+/** "Body Cardio" → "Withings Body Cardio" (nelle card si capisce subito da dove viene). */
+export const withingsDeviceName = (model: string) =>
+  /^withings\b/i.test(model) ? model : `Withings ${model}`;
+
 const round = (v: number) => Math.round(v * 1000) / 1000;
 
 export function normalizeMeasureGroups(

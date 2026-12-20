@@ -55,9 +55,7 @@ describe('helper OAuth', () => {
       buildAuthorizeUrl({ clientId: 'cid', redirectUri: 'https://x/cb', state: 's', demo: true }),
     );
     expect(url.origin + url.pathname).toBe('https://account.withings.com/oauth2_user/authorize2');
-    expect(url.searchParams.get('scope')).toBe(
-      'user.info,user.metrics,user.activity,user.sleepevents',
-    );
+    expect(url.searchParams.get('scope')).toBe('user.info,user.metrics,user.activity');
     expect(url.searchParams.get('redirect_uri')).toBe('https://x/cb');
     expect(url.searchParams.get('mode')).toBe('demo');
   });

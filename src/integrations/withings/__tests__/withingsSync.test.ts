@@ -91,9 +91,10 @@ describe('sincronizzazione Withings', () => {
     expect(await repo.latestMetric(db, 'sleepScore')).toMatchObject({ value: 73 });
     const nights = await repo.nightsBetween(db, 0, NOW + 1);
     expect(nights[0]?.asleepMin).toBe(429);
-    // Primo import: startdate, poi lastupdate dall'updatetime salvato.
+    // Primo import: tutto lo storico (né startdate né lastupdate), poi lastupdate salvato.
     expect(mockRequest.mock.calls[0][1]).toMatchObject({ action: 'getmeas' });
-    expect(mockRequest.mock.calls[0][1].startdate).toBeDefined();
+    expect(mockRequest.mock.calls[0][1].startdate).toBeUndefined();
+    expect(mockRequest.mock.calls[0][1].lastupdate).toBeUndefined();
 
     mockRequest.mockClear();
     expect(await syncWithings(db, { now: NOW + 60_000 })).toBeNull();

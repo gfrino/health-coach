@@ -22,8 +22,11 @@ export const WITHINGS_APP_RETURN_URL = 'healthcoach://withings-auth';
 export const WITHINGS_AUTHORIZE_URL = 'https://account.withings.com/oauth2_user/authorize2';
 export const WITHINGS_API_URL = 'https://wbsapi.withings.net';
 
-/** Permessi chiesti all'utente: profilo/dispositivi, misure, attività, sonno. */
-export const WITHINGS_SCOPES = ['user.info', 'user.metrics', 'user.activity', 'user.sleepevents'];
+/**
+ * Permessi chiesti all'utente: profilo/dispositivi, misure, attività (include il sonno).
+ * Niente user.sleepevents: sono notifiche di andata a letto/risveglio che AlbA non usa.
+ */
+export const WITHINGS_SCOPES = ['user.info', 'user.metrics', 'user.activity'];
 
 /**
  * Visibile solo se configurata e, finché non è pronta, solo nelle build di sviluppo/anteprima

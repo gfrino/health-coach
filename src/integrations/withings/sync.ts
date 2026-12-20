@@ -20,9 +20,10 @@ import {
  * Withings chiede di non interrogare più di una volta ogni 10 minuti per utente.
  */
 export const WITHINGS_MIN_INTERVAL_MS = 10 * 60_000;
-const INITIAL_DAYS = 90;
+/** Prima importazione: tutto lo storico delle misure (leggero: migliaia di righe in pochi secondi). */
+const SLEEP_INITIAL_DAYS = 365;
 const DAY_MS = 86_400_000;
-const MAX_PAGES = 20;
+const MAX_PAGES = 50;
 
 const SLEEP_FIELDS = [
   'total_sleep_time',
@@ -51,8 +52,8 @@ async function syncMeasures(db: Db, now: number): Promise<number> {
     action: 'getmeas',
     meastypes: WITHINGS_MEASTYPES,
   };
+  // Senza lastupdate né date Withings restituisce tutto lo storico.
   if (lastUpdate) base.lastupdate = lastUpdate;
-  else base.startdate = Math.floor((now - INITIAL_DAYS * DAY_MS) / 1000);
 
   let written = 0;
   let offset: number | undefined;
@@ -83,7 +84,9 @@ async function syncMeasures(db: Db, now: number): Promise<number> {
 async function syncSleep(db: Db, now: number): Promise<number> {
   const state = await healthDataRepository.getSyncState(db, SOURCE_WITHINGS, 'sleep');
   // Le ultime notti si rileggono sempre: Withings le completa dopo il risveglio.
-  const from = state?.lastSyncedAt ? state.lastSyncedAt - 3 * DAY_MS : now - INITIAL_DAYS * DAY_MS;
+  const from = state?.lastSyncedAt
+    ? state.lastSyncedAt - 3 * DAY_MS
+    : now - SLEEP_INITIAL_DAYS * DAY_MS;
   let written = 0;
   let offset: number | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
