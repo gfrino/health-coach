@@ -1,3 +1,4 @@
+import { stripModelArtifacts } from '@/ai/cleanText';
 import { create } from 'zustand';
 
 import { toAIError } from '@/ai/errors';
@@ -349,7 +350,8 @@ export async function extractReport(
     );
     // Righe; se un modello risponde comunque in JSON, si legge anche quello.
     let parsed =
-      parseDeviceExtraction(result.text) ?? (device ? null : parseExtraction(result.text));
+      parseDeviceExtraction(stripModelArtifacts(result.text)) ??
+      (device ? null : parseExtraction(stripModelArtifacts(result.text)));
     // Con l'AI del telefono si scartano i numeri che nel documento non ci sono.
     if (parsed && device && content.texts.length) {
       const source = content.texts.map((d) => d.text).join('\n');

@@ -8,6 +8,8 @@
  * mirata. Se l'AI non risponde in tempo resta il testo fisso.
  */
 
+import { stripModelArtifacts } from '@/ai/cleanText';
+
 export const SMART_TOPICS = [
   'sleep',
   'recovery',
@@ -85,12 +87,12 @@ ${recentLines}
 
 Reply ONLY with JSON, no other text:
 {"topic":"${SMART_TOPICS.join('|')}","title":"max ${LIMITS.title} characters","body":"max ${LIMITS.body} characters, one or two sentences, self-contained, no markdown","ask":"the question I would ask you when I tap it, first person, max ${LIMITS.ask} characters"}
-Write title, body and ask in my language.`;
+Write title, body and ask in my language, as plain text: no Markdown, no ::: blocks, directives, tags or citation markers.`;
 }
 
 const clean = (s: unknown, max: number): string => {
   if (typeof s !== 'string') return '';
-  const t = s
+  const t = stripModelArtifacts(s)
     .replace(/[*_`#>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -101,7 +103,7 @@ const clean = (s: unknown, max: number): string => {
 };
 
 function parseJson(text: string): Record<string, unknown> | null {
-  const match = text.match(/\{[\s\S]*\}/);
+  const match = stripModelArtifacts(text).match(/\{[\s\S]*\}/);
   if (!match) return null;
   try {
     return JSON.parse(match[0]) as Record<string, unknown>;
