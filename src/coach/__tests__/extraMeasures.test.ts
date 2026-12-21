@@ -88,4 +88,37 @@ describe('grasso corporeo', () => {
     expect(s).toContain('No health app records visceral fat');
     expect(extraMeasuresSection([], null)).toBeNull();
   });
+
+  it("misure Withings rare: ultimo valore dell'anno anche oltre i 30 giorni", async () => {
+    const db = createTestDb();
+    await migrate(db);
+    const old = new Date(2026, 4, 10, 9).getTime();
+    await repo.upsertMetrics(db, [
+      {
+        type: 'vascularAge',
+        value: 44,
+        unit: 'years',
+        startAt: old,
+        endAt: old,
+        source: 'withings',
+        sourceId: 'va',
+      },
+      {
+        type: 'visceralFat',
+        value: 7.5,
+        unit: 'index',
+        startAt: old,
+        endAt: old,
+        source: 'withings',
+        sourceId: 'vf',
+      },
+      m('bodyFat', 28, 18, '%'),
+    ] as never);
+    const extras = await loadExtraMeasures(db, new Date(2026, 8, 30, 12));
+    const byType = Object.fromEntries(extras.map((e) => [e.type, e]));
+    expect(byType.vascularAge).toMatchObject({ latest: 44, latestDay: '2026-05-10' });
+    const text = extraMeasuresSection(extras, null)!;
+    expect(text).toContain('Visceral fat index (Withings scale): 7.5 index (2026-05-10)');
+    expect(text).not.toContain('No health app records visceral fat');
+  });
 });
