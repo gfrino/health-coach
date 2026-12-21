@@ -1,3 +1,4 @@
+import { stripModelArtifacts } from '@/ai/cleanText';
 import type { AppSettings } from '@/config/settingsSchema';
 import { conversationRepository, getDb, memoryRepository } from '@/db';
 import { deviceLanguageCodes, resolveLanguage } from '@/i18n';
@@ -80,7 +81,7 @@ export async function summarizePendingConversations(settings: AppSettings): Prom
           [{ role: 'user', content: `${summaryInstruction(language)}\n\n---\n${transcript}` }],
           { apiKey, model },
         );
-        const parsed = parseSummary(res.text);
+        const parsed = parseSummary(stripModelArtifacts(res.text));
         if (!parsed.summary && !parsed.facts.length) continue;
         if (parsed.summary)
           await memoryRepository.saveSummary(db, c.id, parsed.summary, c.lastMessageId);

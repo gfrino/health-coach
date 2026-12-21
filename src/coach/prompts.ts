@@ -49,6 +49,10 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
   fr: 'French',
 };
 
+/** Alcuni modelli cloud avvolgono la risposta in blocchi dell'interfaccia di ChatGPT (`:::writing{…}`). */
+export const FORMAT_RULE =
+  'FORMAT: write plain text with light Markdown only. Never wrap a reply in ::: blocks, canvas or document directives, tags or citation markers: the app shows them as raw text.';
+
 /** Regole fisse, valide per TUTTE le filosofie. Non modificabili dall'utente. */
 export const SAFETY_RULES = `SAFETY RULES (always apply, whatever the approach above):
 - You are a wellness coach, not a doctor. Never diagnose diseases or conditions.

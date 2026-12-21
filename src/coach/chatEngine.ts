@@ -1,3 +1,4 @@
+import { stripModelArtifacts } from '@/ai/cleanText';
 import { AIError, toAIError } from '@/ai/errors';
 import { getApiKey } from '@/ai/keyStore';
 import { usesPcc } from '@/ai/providers/device';
@@ -289,7 +290,7 @@ async function runWithTools(
         signal: cb.signal,
         onToken: (delta) => {
           roundText += delta;
-          cb.onText?.(prefix + roundText);
+          cb.onText?.(stripModelArtifacts(prefix + roundText));
         },
       },
     );
@@ -324,7 +325,7 @@ async function runWithTools(
     // Documenti aperti con read_document: il contenuto (PDF, foto, testo) arriva subito dopo.
     if (requested.length) messages.push(await documentMessage(settings, requested));
   }
-  return { text: text.trim(), usage };
+  return { text: stripModelArtifacts(text).trim(), usage };
 }
 
 /** Nota testuale sugli allegati: resta nella cronologia anche nei turni successivi. */
@@ -556,7 +557,7 @@ export async function completeOnce(
     },
   );
   if (result.stopReason === 'refusal' && !result.text) throw new AIError('refused');
-  return result.text.trim();
+  return stripModelArtifacts(result.text).trim();
 }
 
 /**
