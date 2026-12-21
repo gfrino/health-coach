@@ -22,8 +22,32 @@ export const WITHINGS_MEASURES: Readonly<Record<number, { type: MetricType; unit
   88: { type: 'boneMass', unit: 'kg' },
   91: { type: 'pulseWaveVelocity', unit: 'm/s' },
   123: { type: 'vo2max', unit: 'ml/kg/min' },
+  // 155 è il codice ufficiale (openapi); 140 compare in una vecchia pagina della guida.
   140: { type: 'vascularAge', unit: 'years' },
+  155: { type: 'vascularAge', unit: 'years' },
+  167: { type: 'nerveHealthScore', unit: 'score' },
+  168: { type: 'extracellularWater', unit: 'kg' },
+  169: { type: 'intracellularWater', unit: 'kg' },
+  170: { type: 'visceralFat', unit: 'index' },
+  226: { type: 'basalMetabolicRate', unit: 'kcal' },
+  227: { type: 'metabolicAge', unit: 'years' },
+  229: { type: 'electrochemicalSkinConductance', unit: 'µS' },
+  // U-Scan (urine)
+  147: { type: 'urinePh', unit: 'pH' },
+  148: { type: 'urineSpecificGravity', unit: 'SG' },
+  151: { type: 'urineNitrites', unit: 'µmol/L' },
+  204: { type: 'urineKetones', unit: 'mmol/L' },
+  205: { type: 'urineVitaminC', unit: 'mmol/L' },
+  248: { type: 'urineCalcium', unit: 'mmol/L' },
+  249: { type: 'urineCreatinine', unit: 'mmol/L' },
+  251: { type: 'urineCalciumCreatinineRatio', unit: 'ratio' },
 };
+
+/**
+ * Versione dell'elenco qui sopra: quando cambia, la prossima sincronizzazione rilegge tutto lo
+ * storico (lastupdate restituisce solo le misure cambiate, non i tipi aggiunti dopo).
+ */
+export const WITHINGS_MEASURES_VERSION = 2;
 
 export const WITHINGS_MEASTYPES = Object.keys(WITHINGS_MEASURES).join(',');
 

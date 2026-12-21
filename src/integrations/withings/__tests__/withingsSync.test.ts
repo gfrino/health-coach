@@ -73,6 +73,27 @@ describe('normalizzazione Withings', () => {
     expect(rows[0]!.source).toBe('withings');
   });
 
+  it('età vascolare (155), grasso viscerale, Nerve Health Score e U-Scan', () => {
+    const rows = normalizeMeasureGroups([
+      {
+        grpid: 9,
+        date: T,
+        measures: [
+          { value: 45, type: 155, unit: 0 },
+          { value: 85, type: 170, unit: -1 },
+          { value: 72, type: 167, unit: 0 },
+          { value: 65, type: 147, unit: -1 },
+        ],
+      },
+    ]);
+    expect(rows.map((r) => [r.type, r.value])).toEqual([
+      ['vascularAge', 45],
+      ['visceralFat', 8.5],
+      ['nerveHealthScore', 72],
+      ['urinePh', 6.5],
+    ]);
+  });
+
   it('una notte dal riepilogo del sonno', () => {
     const [s] = normalizeSleepSummaries(sleep.series);
     expect(s).toMatchObject({ asleepS: 25740, inBedS: 27000, stages: [], source: 'withings' });
@@ -102,6 +123,21 @@ describe('sincronizzazione Withings', () => {
 
     await syncWithings(db, { now: NOW + 11 * 60_000 });
     expect(mockRequest.mock.calls[0][1]).toMatchObject({ lastupdate: T + 100 });
+  });
+
+  it('con un anchor di una versione vecchia rilegge tutto lo storico (nuovi tipi di misura)', async () => {
+    const db = await setup();
+    await repo.setSyncState(db, 'withings', 'measures', {
+      anchor: String(T),
+      lastSyncedAt: NOW - 3600_000,
+      lastError: null,
+    });
+    mockRequest.mockImplementation(async (path: string) =>
+      path === '/measure' ? measures : sleep,
+    );
+    await syncWithings(db, { now: NOW });
+    expect(mockRequest.mock.calls[0][1].lastupdate).toBeUndefined();
+    expect(mockRequest.mock.calls[0][1].meastypes).toContain('170');
   });
 
   it('non fa nulla se Withings non è collegato', async () => {

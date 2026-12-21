@@ -7,6 +7,7 @@ import {
   normalizeMeasureGroups,
   normalizeSleepSummaries,
   sleepScoreMetrics,
+  WITHINGS_MEASURES_VERSION,
   SOURCE_WITHINGS,
   WITHINGS_MEASTYPES,
   WITHINGS_METRIC_TYPES,
@@ -47,7 +48,11 @@ const ymd = (ms: number) => {
 
 async function syncMeasures(db: Db, now: number): Promise<number> {
   const state = await healthDataRepository.getSyncState(db, SOURCE_WITHINGS, 'measures');
-  const lastUpdate = state?.anchor ? Number(state.anchor) : null;
+  // Anchor "v2:<updatetime>": con una versione diversa (nuovi tipi di misura) si rilegge tutto.
+  const prefix = `v${WITHINGS_MEASURES_VERSION}:`;
+  const lastUpdate = state?.anchor?.startsWith(prefix)
+    ? Number(state.anchor.slice(prefix.length))
+    : null;
   const base: Record<string, string | number> = {
     action: 'getmeas',
     meastypes: WITHINGS_MEASTYPES,
@@ -74,7 +79,7 @@ async function syncMeasures(db: Db, now: number): Promise<number> {
     offset = body.offset;
   }
   await healthDataRepository.setSyncState(db, SOURCE_WITHINGS, 'measures', {
-    anchor: String(updatetime ?? Math.floor(now / 1000)),
+    anchor: `${prefix}${updatetime ?? Math.floor(now / 1000)}`,
     lastSyncedAt: now,
     lastError: null,
   });

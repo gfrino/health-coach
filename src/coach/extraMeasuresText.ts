@@ -87,10 +87,13 @@ export function extraMeasuresSection(
       `- Menstrual cycle: last period started ${cycle.lastStart}${cycle.avgLength ? `, average cycle ${cycle.avgLength} days` : ''}`,
     );
   }
-  // Il grasso viscerale non esiste in Apple Salute / Health Connect: il coach usa la % totale.
-  if ((extras ?? []).some((m) => m.type === 'bodyFat'))
+  // Il grasso viscerale non esiste in Apple Salute / Health Connect (solo con Withings collegato).
+  if (
+    (extras ?? []).some((m) => m.type === 'bodyFat') &&
+    !(extras ?? []).some((m) => m.type === 'visceralFat')
+  )
     lines.push(
       '- (No health app records visceral fat: if asked, say so and answer with the body fat percentage above.)',
     );
-  return lines.length ? `OTHER MEASUREMENTS (last 30 days)\n${lines.join('\n')}` : null;
+  return lines.length ? `OTHER MEASUREMENTS (last 30 days; rare Withings measurements: latest of the past year, with its date)\n${lines.join('\n')}` : null;
 }
