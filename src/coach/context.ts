@@ -15,6 +15,7 @@ import {
   MEMORY_RULE,
   JOURNAL_RULE,
   MEDICAL_PROMPTS,
+  FORMAT_RULE,
   SAFETY_RULES,
   TONE_PROMPTS,
   LANGUAGE_NAMES,
@@ -548,6 +549,8 @@ export function composeSystemPrompt(full: CoachContextInput): string {
     ANSWER_GUIDE,
     // Il modello sul telefono ha il prompt al limite: la regola completa solo nel cloud.
     input.compact ? null : EVIDENCE_RULE,
+    // Il modello sul telefono non scrive direttive: la regola serve ai modelli cloud.
+    input.compact ? null : FORMAT_RULE,
     // Il modello sul telefono non ha tool: niente regole sul diario.
     input.compact ? null : JOURNAL_RULE,
     input.compact ? null : PROGRAM_RULE,
