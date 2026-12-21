@@ -1,3 +1,4 @@
+import { stripModelArtifacts } from '@/ai/cleanText';
 import type { ImagePart } from '@/ai/types';
 import { LANGUAGE_NAMES } from '@/coach/prompts';
 import type { AppSettings } from '@/config/settingsSchema';
@@ -151,5 +152,5 @@ export async function estimateFood(
     console.warn(
       `[cibo] stima ${provider.id} per ${JSON.stringify(text)}: ${JSON.stringify(res.text)}`,
     );
-  return parseFoodEstimate(res.text, trackers);
+  return parseFoodEstimate(stripModelArtifacts(res.text), trackers);
 }

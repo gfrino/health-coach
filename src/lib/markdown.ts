@@ -4,6 +4,8 @@
  * inline **grassetto**, *corsivo*, `codice`, [link](url).
  */
 
+import { stripModelArtifacts } from '@/ai/cleanText';
+
 export type Inline =
   | { type: 'text'; text: string }
   | { type: 'bold'; children: Inline[] }
@@ -23,7 +25,7 @@ const ORDERED = /^\s*\d+[.)]\s+(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*)$/;
 
 export function parseMarkdown(src: string): Block[] {
-  const lines = src.replace(/\r\n?/g, '\n').split('\n');
+  const lines = stripModelArtifacts(src).replace(/\r\n?/g, '\n').split('\n');
   const blocks: Block[] = [];
   let para: string[] = [];
 

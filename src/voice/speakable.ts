@@ -1,6 +1,8 @@
+import { stripModelArtifacts } from '@/ai/cleanText';
+
 /** Testo leggibile ad alta voce: via il Markdown (asterischi, titoli, link…). */
 export function toSpeakable(markdown: string): string {
-  return markdown
+  return stripModelArtifacts(markdown)
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]*)`/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')

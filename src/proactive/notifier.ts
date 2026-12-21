@@ -165,7 +165,7 @@ export function morningInstruction(recent: { id: string; text: string }[]): stri
 3. Give 2–3 actions for TODAY, each explicitly tied to one of those things ("since your goal is…", "you wrote yesterday that…", "your LDL is…", "for your program…"). No generic sleep-hygiene or wellness tips that would fit anyone.
 4. If it fits, end with one short question to learn something that would help you coach me better.
 Max 140 words, warm and direct, in my language.
-The FIRST sentence must be a self-contained summary under 110 characters, without markdown: it is shown in the notification.${past}`;
+The FIRST sentence must be a self-contained summary under 110 characters, plain text without markdown: it is shown in the notification. Reply with the text only: never wrap it in ::: blocks, canvas or document directives, tags or citation markers.${past}`;
 }
 
 const ANALYSIS_TIMEOUT_MS = 25_000;
