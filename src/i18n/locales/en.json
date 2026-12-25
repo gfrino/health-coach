@@ -755,6 +755,8 @@
       }
     },
     "nutrition": "Nutrition approach",
+    "nutritionHint": "You can choose more than one, as long as they don't contradict each other.",
+    "nutritionReplaced": "{{added}} replaced {{replaced}}: they contradict each other.",
     "nutritionOptions": {
       "none": "No preference",
       "mediterranean": "Mediterranean",

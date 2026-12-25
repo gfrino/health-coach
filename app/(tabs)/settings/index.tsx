@@ -38,7 +38,7 @@ export default function SettingsScreen() {
             first
             icon="coach"
             label={t('coachSetup.title')}
-            value={`${settings.coach.name} · ${t(`coachSetup.medicalOptions.${settings.coach.medicalApproach}.label`)}`}
+            value={`${settings.coach.name} · ${t(`coachSetup.toneOptions.${settings.coach.tone}.label`)}`}
             onPress={() => router.push('/settings/coach')}
           />
           <NavRow

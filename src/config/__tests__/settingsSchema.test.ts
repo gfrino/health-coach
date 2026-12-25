@@ -1,4 +1,9 @@
-import { defaultUnitsForRegion, getDefaultSettings, settingsSchema } from '../settingsSchema';
+import {
+  coachConfigSchema,
+  defaultUnitsForRegion,
+  getDefaultSettings,
+  settingsSchema,
+} from '../settingsSchema';
 
 describe('settingsSchema', () => {
   it('i default sono validi', () => {
@@ -20,5 +25,17 @@ describe('settingsSchema', () => {
     });
     expect(defaultUnitsForRegion('IT').glucose).toBe('mg/dL');
     expect(defaultUnitsForRegion(null).weight).toBe('kg');
+  });
+
+  it('la dieta singola salvata prima della 1.67 resta scelta', () => {
+    const old = { medicalApproach: 'naturopathy', tone: 'direct', name: 'Alba' };
+    expect(coachConfigSchema.parse({ ...old, nutritionApproach: 'carnivore' })).toEqual({
+      ...old,
+      nutritionApproaches: ['carnivore'],
+    });
+    expect(coachConfigSchema.parse({ ...old, nutritionApproach: 'none' })).toEqual({
+      ...old,
+      nutritionApproaches: [],
+    });
   });
 });

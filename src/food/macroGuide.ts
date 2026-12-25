@@ -1,7 +1,8 @@
-import type { NutritionApproach } from '@/coach/diets';
+import type { Diet } from '@/config/settingsSchema';
 
 /**
- * Riferimenti per i riquadri dei macronutrienti secondo la dieta scelta nelle impostazioni del coach.
+ * Riferimenti per i riquadri dei macronutrienti secondo le diete scelte in Il mio profilo.
+ * Con più diete vale la più stretta per ogni riquadro, che il testo cita per nome.
  * - Senza dieta particolare (e diete senza numeri propri): EFSA, carboidrati 45–60% e grassi 20–35%
  *   dell'energia; zuccheri totali fino a 90 g (assunzione di riferimento UE).
  * - Mediterranea: grassi fino a circa il 40% (soprattutto olio extravergine, come in PREDIMED).
@@ -24,6 +25,8 @@ export interface MacroGuide {
     basis: 'efsa' | 'lowCarb' | 'keto' | 'carnivore';
   };
   sugar: { max: number; basis: 'eu' | 'who5' };
+  /** Dieta da cui viene ogni riferimento (null = nessuna, valori generali). */
+  from: { carbs: Diet | null; sugar: Diet | null };
   fat: {
     /** Tetto in grammi, null se i grassi si mangiano fino a sazietà. */
     max: number | null;
@@ -33,28 +36,26 @@ export interface MacroGuide {
   };
 }
 
-const KETO: readonly NutritionApproach[] = ['keto', 'healthyKeto'];
-const LOW_SUGAR: readonly NutritionApproach[] = [
-  'keto',
-  'healthyKeto',
-  'carnivore',
-  'lowCarb',
-  'paleo',
-];
+/** Diete con numeri propri per carboidrati e grassi, dalla più stretta. */
+const BY_CARBS: readonly Diet[] = ['carnivore', 'healthyKeto', 'keto', 'lowCarb', 'mediterranean'];
+const LOW_SUGAR: readonly Diet[] = ['carnivore', 'healthyKeto', 'keto', 'lowCarb', 'paleo'];
 
 export function macroGuide(
-  approach: NutritionApproach,
+  diets: readonly Diet[],
   kcal: number | null,
   proteinGrams: number | null,
 ): MacroGuide {
   const energy = kcal && kcal >= 800 ? kcal : 2000;
   const protein = proteinGrams ?? Math.round((energy * 0.2) / 4);
   const fuel = (carbs: number) => Math.max(0, Math.round((energy - protein * 4 - carbs * 4) / 9));
-  const sugar: MacroGuide['sugar'] = LOW_SUGAR.includes(approach)
+  const approach = BY_CARBS.find((d) => diets.includes(d)) ?? null;
+  const lowSugar = LOW_SUGAR.find((d) => diets.includes(d)) ?? null;
+  const from = { carbs: approach, sugar: lowSugar };
+  const sugar: MacroGuide['sugar'] = lowSugar
     ? { max: Math.round((energy * 0.05) / 4), basis: 'who5' }
     : { max: 90, basis: 'eu' };
 
-  if (KETO.includes(approach) || approach === 'carnivore') {
+  if (approach === 'keto' || approach === 'healthyKeto' || approach === 'carnivore') {
     const max = approach === 'carnivore' ? 20 : 50;
     return {
       carbs: {
@@ -65,6 +66,7 @@ export function macroGuide(
         basis: approach === 'carnivore' ? 'carnivore' : 'keto',
       },
       sugar,
+      from,
       fat: { max: null, target: fuel(max), basis: 'fuel' },
     };
   }
@@ -72,6 +74,7 @@ export function macroGuide(
     return {
       carbs: { net: false, min: 50, max: 130, strict: false, basis: 'lowCarb' },
       sugar,
+      from,
       fat: { max: null, target: fuel(90), basis: 'fuel' },
     };
   }
@@ -86,12 +89,14 @@ export function macroGuide(
     return {
       carbs: efsaCarbs,
       sugar,
+      from,
       fat: { max: Math.round((energy * 0.4) / 9), target: null, basis: 'mediterranean' },
     };
   }
   return {
     carbs: efsaCarbs,
     sugar,
+    from,
     fat: { max: Math.round((energy * 0.35) / 9), target: null, basis: 'efsa' },
   };
 }
