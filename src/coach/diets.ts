@@ -1,4 +1,4 @@
-import type { NUTRITION_APPROACHES } from '@/config/settingsSchema';
+import type { Diet, NUTRITION_APPROACHES } from '@/config/settingsSchema';
 
 /**
  * Schede sintetiche di ogni approccio alimentare, passate al modello nel system prompt:
@@ -304,18 +304,48 @@ export const DIET_GUIDES: Record<NutritionApproach, DietGuide> = {
   },
 };
 
-/** Scheda per il system prompt. */
-export function dietGuideText(approach: NutritionApproach, compact = false): string {
-  const g = DIET_GUIDES[approach];
-  if (compact) return `Nutrition: ${g.summary}`;
-  const list = (title: string, xs: string[]) => (xs.length ? `${title}: ${xs.join('; ')}.` : null);
+/** Versione minima per il prompt compatto quando le diete sono più d'una (poco spazio). */
+const SHORT_RULES: Record<Diet, string> = {
+  mediterranean: 'Mediterranean (plants, olive oil, fish)',
+  keto: 'keto (max 50 g net carbs)',
+  healthyKeto: 'Healthy Keto (max 50 g net carbs, many vegetables)',
+  lowCarb: 'low-carb (50–130 g/day)',
+  vegetarian: 'vegetarian (no meat or fish)',
+  vegan: 'vegan (no animal foods; B12)',
+  paleo: 'paleo (no grains, legumes, dairy)',
+  intermittentFasting: 'intermittent fasting',
+  lowFodmap: 'low-FODMAP (no onion, garlic, wheat)',
+  carnivore: 'carnivore (animal foods only)',
+  lectinFree: 'lectin-free (no grains, nightshades, squash; legumes pressure-cooked)',
+};
+
+function guideLines(g: DietGuide): string[] {
+  const list = (title: string, xs: string[]) => (xs.length ? [`${title}: ${xs.join('; ')}.`] : []);
   return [
-    `Nutrition framework chosen by the user: ${g.name}. Base all food advice (meals, recipes, shopping, snacks) on it and never suggest foods it excludes, unless health or safety requires it.`,
     ...g.principles.map((p) => `- ${p}`),
-    list('Prefer', g.prefer),
-    list('Avoid or limit', g.limit),
+    ...list('Prefer', g.prefer),
+    ...list('Avoid or limit', g.limit),
     ...g.watch.map((w) => `- Watch: ${w}`),
-  ]
-    .filter(Boolean)
-    .join('\n');
+  ];
+}
+
+/** Scheda per il system prompt: nessuna dieta, una sola o più diete da seguire insieme. */
+export function dietGuideText(diets: readonly Diet[], compact = false): string {
+  if (diets.length <= 1) {
+    const g = DIET_GUIDES[diets[0] ?? 'none'];
+    if (compact) return `Nutrition: ${g.summary}`;
+    return [
+      `Nutrition framework chosen by the user: ${g.name}. Base all food advice (meals, recipes, shopping, snacks) on it and never suggest foods it excludes, unless health or safety requires it.`,
+      ...guideLines(g),
+    ].join('\n');
+  }
+  if (compact)
+    return `Nutrition, combined: ${diets.map((d) => SHORT_RULES[d]).join(' + ')}. Suggest only what ALL allow.`;
+  return [
+    `Nutrition frameworks chosen by the user, followed TOGETHER: ${diets.map((d) => DIET_GUIDES[d].name).join(' + ')}. Base all food advice (meals, recipes, shopping, snacks) on the combination, unless health or safety requires otherwise:`,
+    '- Suggest a food only if ALL of them allow it: when one prefers a food that another excludes or limits, the exclusion wins.',
+    '- When they give different limits (e.g. carbs), use the strictest one.',
+    '- The more diets are combined, the fewer foods are left: watch for nutrient gaps and say so when it matters.',
+    ...diets.flatMap((d) => [`${DIET_GUIDES[d].name}:`, ...guideLines(DIET_GUIDES[d])]),
+  ].join('\n');
 }

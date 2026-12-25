@@ -11,12 +11,12 @@ import { useSettingsStore } from '@/store/settingsStore';
 
 export default function CoachSettingsScreen() {
   const { t } = useTranslation();
-  const initial = useSettingsStore((s) => s.settings.coach);
+  const saved = useSettingsStore((s) => s.settings.coach);
   const update = useSettingsStore((s) => s.update);
-  const [coach, setCoach] = useState(initial);
+  const [coach, setCoach] = useState(saved);
 
   const save = async () => {
-    const parsed = coachConfigSchema.safeParse(coach);
+    const parsed = coachConfigSchema.safeParse({ ...saved, name: coach.name, tone: coach.tone });
     if (!parsed.success) return Alert.alert(t('coachSetup.nameRequired'));
     await update({ coach: parsed.data });
     router.back();

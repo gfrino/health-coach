@@ -2,12 +2,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ChipGroup, TextField } from '@/components';
-import {
-  COACH_TONES,
-  MEDICAL_APPROACHES,
-  NUTRITION_APPROACHES,
-  type CoachConfig,
-} from '@/config/settingsSchema';
+import { COACH_TONES, type CoachConfig } from '@/config/settingsSchema';
 import { useTheme } from '@/theme';
 
 interface Props {
@@ -15,6 +10,7 @@ interface Props {
   onChange: (value: CoachConfig) => void;
 }
 
+/** Nome e tono del coach. Approccio medico e diete sono in ApproachForm (Il mio profilo). */
 export function CoachForm({ value, onChange }: Props) {
   const { t } = useTranslation();
   const { spacing } = useTheme();
@@ -28,25 +24,6 @@ export function CoachForm({ value, onChange }: Props) {
         onChangeText={(name) => set({ name })}
         maxLength={40}
         hint={t('coachSetup.nameHint')}
-      />
-      <ChipGroup
-        label={t('coachSetup.medical')}
-        value={value.medicalApproach}
-        onChange={(medicalApproach) => set({ medicalApproach })}
-        options={MEDICAL_APPROACHES.map((v) => ({
-          value: v,
-          label: t(`coachSetup.medicalOptions.${v}.label`),
-          description: t(`coachSetup.medicalOptions.${v}.description`),
-        }))}
-      />
-      <ChipGroup
-        label={t('coachSetup.nutrition')}
-        value={value.nutritionApproach}
-        onChange={(nutritionApproach) => set({ nutritionApproach })}
-        options={NUTRITION_APPROACHES.map((v) => ({
-          value: v,
-          label: t(`coachSetup.nutritionOptions.${v}`),
-        }))}
       />
       <ChipGroup
         label={t('coachSetup.tone')}

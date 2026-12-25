@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { coachConfigSchema } from '@/config/settingsSchema';
+import { ApproachForm } from '@/forms/ApproachForm';
 import { CoachForm } from '@/forms/CoachForm';
 import { OnboardingStep } from '@/onboarding/OnboardingStep';
 import { goToStep } from '@/onboarding/steps';
@@ -32,6 +33,7 @@ export default function CoachStep() {
       primary={{ label: t('common.continue'), onPress: next }}
     >
       <CoachForm value={coach} onChange={setCoach} />
+      <ApproachForm value={coach} onChange={(approach) => setCoach({ ...coach, ...approach })} />
     </OnboardingStep>
   );
 }
