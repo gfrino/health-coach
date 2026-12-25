@@ -32,7 +32,7 @@ These rules apply to anyone working on the project, human or AI. Also read `AGEN
 - **i18n:** every UI string goes in `src/i18n/locales/{it,en,de,fr}.json`, with all four languages at parity (a test enforces this). No hard-coded UI text.
 - DB schema changes go in a new migration (`src/db/migrations/00N_*.ts`). Never modify a released migration.
 - AI providers implement the common `AIProvider` contract (`src/ai/types.ts`). The OpenAI adapter uses the Responses API (`/v1/responses`).
-- New diet options need a full guide in `src/coach/diets.ts` plus labels in all four languages.
+- New diet options need a full guide and a short rule in `src/coach/diets.ts`, their conflicts with the other diets in `src/coach/dietCombos.ts` (users can combine compatible diets), plus labels in every language.
 
 ## Local development
 

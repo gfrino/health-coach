@@ -4,11 +4,13 @@ import { Alert, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, Button, Screen } from '@/components';
+import { ApproachForm, type Approach } from '@/forms/ApproachForm';
 import { HealthListsEditor } from '@/forms/HealthListsEditor';
 import { useProfileForm } from '@/forms/ProfileForm';
 import { haptic } from '@/lib/haptics';
 import { pickProfilePhoto, removeProfilePhoto, useProfilePhoto } from '@/profile/photo';
 import { ProfileAvatar } from '@/profile/ProfileAvatar';
+import { useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme';
 
 /** Il mio profilo: prima voce del menu laterale, con la foto e gli stessi dati dell'onboarding. */
@@ -17,6 +19,10 @@ export default function ProfileScreen() {
   const { spacing } = useTheme();
   const form = useProfileForm();
   const hasPhoto = useProfilePhoto((s) => s.uri !== null);
+  const coach = useSettingsStore((s) => s.settings.coach);
+  const update = useSettingsStore((s) => s.update);
+  // Scelte non ancora salvate (null = come nelle impostazioni).
+  const [approach, setApproach] = useState<Approach | null>(null);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     if (!saved) return;
@@ -66,7 +72,13 @@ export default function ProfileScreen() {
               label={saved ? t('profileSettings.saved') : t('common.save')}
               icon={saved ? 'check' : undefined}
               onPress={async () => {
-                await form.save();
+                try {
+                  await form.save();
+                  if (approach) await update({ coach: { ...coach, ...approach } });
+                } catch {
+                  return Alert.alert(t('profileSettings.title'), t('errors.generic'));
+                }
+                setApproach(null);
                 haptic.success();
                 setSaved(true);
               }}
@@ -96,6 +108,7 @@ export default function ProfileScreen() {
             {form.fields}
             <AppText variant="title">{t('profileSettings.healthTitle')}</AppText>
             <HealthListsEditor />
+            <ApproachForm value={approach ?? coach} onChange={setApproach} />
           </>
         ) : null}
       </Screen>

@@ -777,6 +777,8 @@
       }
     },
     "nutrition": "飲食取向",
+    "nutritionHint": "可以選擇多種，只要彼此不衝突。",
+    "nutritionReplaced": "已用「{{added}}」取代「{{replaced}}」：兩者互相衝突。",
     "nutritionOptions": {
       "none": "無偏好",
       "mediterranean": "地中海飲食",

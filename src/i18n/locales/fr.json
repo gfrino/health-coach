@@ -777,6 +777,8 @@
       }
     },
     "nutrition": "Approche nutritionnelle",
+    "nutritionHint": "Vous pouvez en choisir plusieurs, si elles ne se contredisent pas.",
+    "nutritionReplaced": "{{added}} a remplacé {{replaced}} : elles se contredisent.",
     "nutritionOptions": {
       "none": "Aucune préférence",
       "mediterranean": "Méditerranéenne",
