@@ -456,7 +456,7 @@ export function composeSystemPrompt(full: CoachContextInput): string {
   const { coach, language } = input;
   const sections: (string | null)[] = [
     coachIdentity(coach, language),
-    `APPROACH\n${MEDICAL_PROMPTS[coach.medicalApproach]}\n${dietGuideText(coach.nutritionApproach, input.compact)}\n${TONE_PROMPTS[coach.tone]}`,
+    `APPROACH\n${MEDICAL_PROMPTS[coach.medicalApproach]}\n${dietGuideText(coach.nutritionApproaches, input.compact)}\n${TONE_PROMPTS[coach.tone]}`,
     SAFETY_RULES,
     profileSection(input.profile, input.now),
     goalSection(input.profile),

@@ -249,10 +249,10 @@ export default function FoodScreen() {
 
   const proteinLeft = protein ? protein.grams - totals.protein : null;
   const refProfile: RefProfile = { ...person, kcal: target };
-  // Riferimenti secondo la dieta scelta per il coach (keto: carboidrati netti, grassi come energia…).
-  const diet = settings.coach.nutritionApproach;
-  const dietName = t(`coachSetup.nutritionOptions.${diet}`);
-  const guide = macroGuide(diet, target, protein?.grams ?? null);
+  // Riferimenti secondo le diete scelte nel profilo (keto: carboidrati netti, grassi come energia…).
+  const guide = macroGuide(settings.coach.nutritionApproaches, target, protein?.grams ?? null);
+  const carbsDiet = t(`coachSetup.nutritionOptions.${guide.from.carbs ?? 'none'}`);
+  const sugarDiet = t(`coachSetup.nutritionOptions.${guide.from.sugar ?? 'none'}`);
   const carbsShown = guide.carbs.net ? Math.max(0, totals.carbs - totals.fiber) : totals.carbs;
   const carbsOver = carbsShown > guide.carbs.max;
   const sugarMax = guide.sugar.max;
@@ -283,14 +283,14 @@ export default function FoodScreen() {
         pct: energyPct(totals.carbs, 4),
         min: g(guide.carbs.min ?? 0),
         max: g(guide.carbs.max),
-        diet: dietName,
+        diet: carbsDiet,
       }),
     ],
     sugar: [
       t(`food.macroInfo.sugarBasis.${guide.sugar.basis}`, {
         sugar: g(totals.sugar),
         max: g(sugarMax),
-        diet: dietName,
+        diet: sugarDiet,
       }),
       ...(guide.sugar.basis === 'eu'
         ? [t('food.macroInfo.freeSugar', { free: g(freeSugarMax) })]
@@ -301,11 +301,11 @@ export default function FoodScreen() {
         grams: g(totals.fat),
         pct: energyPct(totals.fat, 9),
         max: g(fatRef),
-        diet: dietName,
+        diet: carbsDiet,
       }),
       t('food.macroInfo.saturated', { sat: g(totals.saturatedFat), max: g(satMax) }),
       ...(guide.fat.basis === 'fuel'
-        ? [t('food.macroInfo.saturatedLowCarb', { diet: dietName })]
+        ? [t('food.macroInfo.saturatedLowCarb', { diet: carbsDiet })]
         : []),
     ],
   };

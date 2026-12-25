@@ -40,6 +40,9 @@ export const NUTRITION_APPROACHES = [
   'carnivore',
   'lectinFree',
 ] as const;
+/** Una dieta vera e propria: "none" è solo la voce "Nessuna preferenza" dell'elenco. */
+export type Diet = Exclude<(typeof NUTRITION_APPROACHES)[number], 'none'>;
+export const DIETS = NUTRITION_APPROACHES.filter((d): d is Diet => d !== 'none');
 export const COACH_TONES = ['empathetic', 'direct', 'motivational', 'scientific'] as const;
 
 export const aiConfigSchema = z.object({
@@ -50,12 +53,24 @@ export const aiConfigSchema = z.object({
 });
 export type AIConfig = z.infer<typeof aiConfigSchema>;
 
-export const coachConfigSchema = z.object({
-  medicalApproach: z.enum(MEDICAL_APPROACHES),
-  nutritionApproach: z.enum(NUTRITION_APPROACHES),
-  tone: z.enum(COACH_TONES),
-  name: z.string().trim().min(1).max(40),
-});
+/** Fino alla 1.66 la dieta era una sola (`nutritionApproach`): chi l'aveva scelta la ritrova. */
+function migrateSingleDiet(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  if ('nutritionApproaches' in raw || !('nutritionApproach' in raw)) return raw;
+  const { nutritionApproach, ...rest } = raw;
+  return { ...rest, nutritionApproaches: nutritionApproach === 'none' ? [] : [nutritionApproach] };
+}
+
+export const coachConfigSchema = z.preprocess(
+  migrateSingleDiet,
+  z.object({
+    medicalApproach: z.enum(MEDICAL_APPROACHES),
+    /** Diete scelte, compatibili tra loro (vedi src/coach/dietCombos). Vuoto = nessuna preferenza. */
+    nutritionApproaches: z.array(z.enum(DIETS)),
+    tone: z.enum(COACH_TONES),
+    name: z.string().trim().min(1).max(40),
+  }),
+);
 export type CoachConfig = z.infer<typeof coachConfigSchema>;
 
 const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -156,7 +171,7 @@ export function getDefaultSettings(region?: string | null): AppSettings {
     ai: { provider: null, model: null },
     coach: {
       medicalApproach: 'conventional',
-      nutritionApproach: 'none',
+      nutritionApproaches: [],
       tone: 'empathetic',
       name: 'Coach',
     },

@@ -673,6 +673,8 @@
       }
     },
     "nutrition": "Ernährungsansatz",
+    "nutritionHint": "Du kannst mehrere wählen, solange sie sich nicht widersprechen.",
+    "nutritionReplaced": "{{added}} ersetzt {{replaced}}: Sie widersprechen sich.",
     "nutritionOptions": {
       "none": "Keine Präferenz",
       "mediterranean": "Mediterran",
