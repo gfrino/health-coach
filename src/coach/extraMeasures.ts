@@ -1,7 +1,7 @@
 import { healthQueries, type Db } from '@/db';
 import { isPartialToday, windowAverage, windowStartMs } from '@/health/dailyStats';
 import { DAY_MS, localIsoDate } from '@/lib/dates';
-import { EXTRA_METRIC_UNITS, type ExtraMetricType } from '@/sources/hkExtra';
+import { EXTRA_METRIC_UNITS, WITHINGS_ONLY_LABELS, type ExtraMetricType } from '@/sources/hkExtra';
 import { CUMULATIVE_METRICS, METRIC_UNITS } from '@/sources/model';
 
 import { EXTRA_MEASURES, type CycleInfo, type ExtraMeasure } from './extraMeasuresText';
@@ -41,7 +41,53 @@ export async function loadExtraMeasures(db: Db, now: Date): Promise<ExtraMeasure
       avg30: r1(windowAverage(type, days, today, 30).avg),
     });
   }
-  return [...out, ...(await loadOtherHealthMeasures(db, from30, to, today))];
+  const others = await loadOtherHealthMeasures(db, from30, to, today);
+  return [...out, ...others, ...(await loadSparseWithings(db, from30, to, others))];
+}
+
+/** Misure Withings rare (età vascolare, grasso viscerale, U-Scan…): l'ultimo valore dell'anno. */
+const SPARSE_DAYS = 365;
+
+async function loadSparseWithings(
+  db: Db,
+  from30: number,
+  to: number,
+  already: ExtraMeasure[],
+): Promise<ExtraMeasure[]> {
+  const have = new Set(already.map((m) => m.type));
+  const types = (Object.keys(WITHINGS_ONLY_LABELS) as ExtraMetricType[]).filter(
+    (t) => !have.has(t),
+  );
+  if (!types.length) return [];
+  const rows = await db.getAllAsync<{
+    type: ExtraMetricType;
+    value: number;
+    unit: string | null;
+    day: string;
+  }>(
+    `SELECT m.type, m.value, m.unit, date(m.start_at / 1000, 'unixepoch', 'localtime') AS day
+     FROM metrics m
+     JOIN (SELECT type, MAX(start_at) AS last FROM metrics
+           WHERE type IN (${types.map(() => '?').join(',')}) AND start_at >= ? AND start_at < ?
+           GROUP BY type) l ON l.type = m.type AND l.last = m.start_at`,
+    [...types, from30 - SPARSE_DAYS * DAY_MS, from30],
+  );
+  const seen = new Set<string>();
+  const out: ExtraMeasure[] = [];
+  for (const r of rows) {
+    if (seen.has(r.type)) continue;
+    seen.add(r.type);
+    out.push({
+      type: r.type,
+      unit: r.unit ?? EXTRA_METRIC_UNITS[r.type],
+      daily: false,
+      latest: r1(r.value)!,
+      latestDay: r.day,
+      avg7: null,
+      avg30: null,
+    });
+  }
+  return out;
 }
 
 const OTHER_TYPES = Object.keys(EXTRA_METRIC_UNITS) as ExtraMetricType[];

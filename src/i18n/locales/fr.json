@@ -345,7 +345,27 @@
         "skinTemperatureDelta": "Variation de température cutanée",
         "speed": "Vitesse",
         "power": "Puissance",
-        "stepsCadence": "Cadence des pas"
+        "stepsCadence": "Cadence des pas",
+        "fatMass": "Masse grasse",
+        "muscleMass": "Masse musculaire",
+        "pulseWaveVelocity": "Vitesse de l'onde de pouls",
+        "vascularAge": "Âge vasculaire",
+        "sleepScore": "Score de sommeil (Withings)",
+        "nerveHealthScore": "Nerve Health Score",
+        "extracellularWater": "Eau extracellulaire",
+        "intracellularWater": "Eau intracellulaire",
+        "visceralFat": "Graisse viscérale",
+        "basalMetabolicRate": "Métabolisme de base",
+        "metabolicAge": "Âge métabolique",
+        "electrochemicalSkinConductance": "Conductance cutanée",
+        "urinePh": "pH urinaire",
+        "urineSpecificGravity": "Densité urinaire",
+        "urineNitrites": "Nitrites urinaires",
+        "urineKetones": "Cétones urinaires",
+        "urineVitaminC": "Vitamine C urinaire",
+        "urineCalcium": "Calcium urinaire",
+        "urineCreatinine": "Créatinine urinaire",
+        "urineCalciumCreatinineRatio": "Rapport calcium/créatinine"
       },
       "more": "Autres données de santé ({{count}})",
       "less": "Afficher moins",
@@ -486,7 +506,9 @@
       "encrypted": "Chiffrée (SQLCipher {{version}})",
       "notEncrypted": "NON chiffrée",
       "schema": "Schéma v{{version}}",
-      "disclaimer": "Avertissement médical"
+      "disclaimer": "Avertissement médical",
+      "betaOn": "Fonctions bêta activées sur ce téléphone.",
+      "betaOff": "Fonctions bêta désactivées."
     },
     "aiTitle": "Fournisseur d'IA",
     "aiIntro": "Vous pouvez changer à tout moment, sans frais supplémentaires. Avec l'IA du téléphone, vos données ne passent jamais par nos serveurs.",
@@ -912,6 +934,7 @@
     "healthTitle": "Données santé du téléphone",
     "comingSoonTitle": "Bientôt disponibles",
     "comingSoonIntro": "Connexions directes avec des services et des appareils. Touchez « Me prévenir » pour savoir quand ils arrivent.",
+    "connectedServicesTitle": "Services connectés",
     "categories": {
       "scales": "Balances et tension",
       "wearables": "Bagues et bracelets",
@@ -1000,7 +1023,32 @@
         "data": "Utilisez votre abonnement ChatGPT (y compris Team/Business) au lieu d'une clé API. En attente de l'approbation d'OpenAI."
       }
     },
-    "lastSync": "Dernière synchronisation : {{when}}"
+    "lastSync": "Dernière synchronisation : {{when}}",
+    "withings": {
+      "notConnected": "Non connecté",
+      "connectedSince": "Connecté depuis le {{date}}",
+      "connect": "Connecter Withings",
+      "connectDemo": "Essayer avec le compte démo Withings",
+      "privacyNote": "Tu te connectes sur la page officielle de Withings : AlbA ne voit jamais ton mot de passe. Les données arrivent directement sur ton téléphone.",
+      "devicesTitle": "Appareils",
+      "loadingDevices": "Chargement des appareils…",
+      "noDevices": "Aucun appareil trouvé dans le compte.",
+      "battery": {
+        "high": "batterie haute",
+        "medium": "batterie moyenne",
+        "low": "batterie faible"
+      },
+      "disconnect": "Déconnecter",
+      "disconnectTitle": "Déconnecter Withings ?",
+      "disconnectBody": "AlbA ne lira plus tes données Withings. Les données déjà importées restent sur ton téléphone.",
+      "revokeHint": "Pour retirer complètement l'accès, supprime aussi AlbA des applications connectées dans ton compte Withings.",
+      "error": "Impossible de connecter Withings. Réessaie dans un instant.",
+      "reconnect": "L'accès à Withings a expiré ou a été révoqué. Connecte-le à nouveau.",
+      "syncNow": "Synchroniser",
+      "syncing": "Synchronisation des données Withings…",
+      "lastSync": "Dernière synchronisation : {{time}}",
+      "syncError": "Impossible de télécharger tes données Withings. Réessaie dans quelques minutes."
+    }
   },
   "tabsShort": {
     "coach": "Coach",

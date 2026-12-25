@@ -80,6 +80,7 @@ Only in the following cases, and always directly from your phone to the service 
 4. **Sharing and exporting** that you start (e.g. opening a document in another app, or sending your health summary to another app such as ChatGPT with "Share summary"). The app you choose then processes the data under its own privacy policy.
 
 5. **Purchase**: the payment is handled entirely by Apple (App Store) or Google (Google Play); we receive no payment data. The app only asks the store whether the purchase exists.
+6. **Withings**, only if you connect it: you sign in on Withings' official page (AlbA never sees your password) and your phone downloads your data (e.g. weight, body composition, blood pressure, sleep) directly from Withings. Withings requires an app secret to grant and renew access, so only the **access token** (never your health data) passes every few hours through a technical service of ours hosted by Expo (EAS Hosting), which does not store it. You can disconnect Withings at any time in Integrations.
 
 ## Permissions
 Health, microphone, speech recognition, camera and photos are requested only when needed, and you can revoke them at any time in your phone's settings.

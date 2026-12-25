@@ -7,6 +7,7 @@ import {
   EXTRA_LABELS,
   EXTRA_METRIC_UNITS,
   HC_ONLY_LABELS,
+  WITHINGS_ONLY_LABELS,
   HK_EXTRA_CATEGORIES,
   HK_EXTRA_QUANTITIES,
 } from '../hkExtra';
@@ -33,6 +34,7 @@ describe('resto di Apple Salute', () => {
       ...HK_EXTRA_CATEGORIES.map((x) => x.type),
       'stateOfMind',
       ...Object.keys(HC_ONLY_LABELS),
+      ...Object.keys(WITHINGS_ONLY_LABELS),
     ];
     const ids = [...HK_EXTRA_QUANTITIES, ...HK_EXTRA_CATEGORIES].map((x) => x.hk);
     expect(new Set(ids).size).toBe(ids.length);

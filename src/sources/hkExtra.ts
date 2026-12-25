@@ -192,6 +192,27 @@ export const EXTRA_METRIC_UNITS = {
   speed: 'm/s',
   power: 'W',
   stepsCadence: 'count/min',
+  // Solo Withings (integrazione diretta)
+  fatMass: 'kg',
+  muscleMass: 'kg',
+  pulseWaveVelocity: 'm/s',
+  vascularAge: 'years',
+  sleepScore: 'score',
+  nerveHealthScore: 'score',
+  extracellularWater: 'kg',
+  intracellularWater: 'kg',
+  visceralFat: 'index',
+  basalMetabolicRate: 'kcal',
+  metabolicAge: 'years',
+  electrochemicalSkinConductance: 'µS',
+  urinePh: 'pH',
+  urineSpecificGravity: 'SG',
+  urineNitrites: 'µmol/L',
+  urineKetones: 'mmol/L',
+  urineVitaminC: 'mmol/L',
+  urineCalcium: 'mmol/L',
+  urineCreatinine: 'mmol/L',
+  urineCalciumCreatinineRatio: 'ratio',
 } as const;
 
 export type ExtraMetricType = keyof typeof EXTRA_METRIC_UNITS;
@@ -707,6 +728,30 @@ export const HC_ONLY_LABELS: Readonly<Partial<Record<ExtraMetricType, string>>> 
   stepsCadence: 'Steps cadence',
 };
 
+/** Metriche che arrivano solo dall'integrazione diretta con Withings, con il nome per il coach. */
+export const WITHINGS_ONLY_LABELS: Readonly<Partial<Record<ExtraMetricType, string>>> = {
+  fatMass: 'Fat mass',
+  muscleMass: 'Muscle mass',
+  pulseWaveVelocity: 'Pulse wave velocity (arterial stiffness, Withings)',
+  vascularAge: 'Vascular age (Withings estimate)',
+  sleepScore: 'Sleep score (Withings, 0-100)',
+  nerveHealthScore: 'Nerve Health Score (Withings, feet sweat-gland conductance; higher is better)',
+  extracellularWater: 'Extracellular water',
+  intracellularWater: 'Intracellular water',
+  visceralFat: 'Visceral fat index (Withings scale)',
+  basalMetabolicRate: 'Basal metabolic rate (Withings estimate)',
+  metabolicAge: 'Metabolic age (Withings estimate)',
+  electrochemicalSkinConductance: 'Electrochemical skin conductance (Withings)',
+  urinePh: 'Urine pH (Withings U-Scan)',
+  urineSpecificGravity: 'Urine specific gravity (Withings U-Scan)',
+  urineNitrites: 'Urine nitrites (Withings U-Scan)',
+  urineKetones: 'Urine ketones (Withings U-Scan)',
+  urineVitaminC: 'Urine vitamin C (Withings U-Scan)',
+  urineCalcium: 'Urine calcium (Withings U-Scan)',
+  urineCreatinine: 'Urine creatinine (Withings U-Scan)',
+  urineCalciumCreatinineRatio: 'Urine calcium/creatinine ratio (Withings U-Scan)',
+};
+
 /** Metriche che si sommano nel giorno (le altre: media; i sintomi: il valore più alto). */
 export const EXTRA_CUMULATIVE: ReadonlySet<ExtraMetricType> = new Set<ExtraMetricType>([
   'elevationGained',
@@ -722,6 +767,7 @@ export const EXTRA_LABELS: Readonly<Record<string, string>> = Object.fromEntries
   ...HK_EXTRA_CATEGORIES.map((x) => [x.type, x.label] as const),
   ['stateOfMind', 'State of mind (Apple, -1 very unpleasant … +1 very pleasant)'] as const,
   ...Object.entries(HC_ONLY_LABELS),
+  ...Object.entries(WITHINGS_ONLY_LABELS),
 ]);
 
 /** Il tipo esiste nella versione di iOS indicata? */
